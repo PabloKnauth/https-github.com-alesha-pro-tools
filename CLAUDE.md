@@ -87,6 +87,10 @@ Videos **sin rostro** (audio del cliente + tomas de producto del Drive). Plantil
   (pausa < 0,5 s → 0,12 s; larga → 0,26 s; sin respiraciones), quita muletillas/repeticiones, recorta el silencio inicial con el primer tiempo de Whisper
   (el video 2 conserva 1,3 s para la intro), EQ + compresión. **Whisper marca "huecos" falsos en pausas largas**: no cortes por tiempos de palabras.
   Parchar palabras con tomas de otra grabación solo si un A/B con Whisper mejora; las palabras mal dichas sin remedio se re-graban (lista al cliente).
+- **Repeticiones** (frase dicha dos veces, p. ej. "Visita… Visita"): `gj_voice.py` transcribe cada tramo de voz por separado y quita el primer
+  intento si se parece (por letras, ≥ 60 %) al inicio del siguiente. Whisper sobre el audio completo las fusiona y no se ven.
+- **Efectos de voz** (`sfx/gj_vfx.py`): ecos estéreo en palabras clave de cierre, +1,5 dB en destacadas, reverb leve, filtro "llamada" en "celular";
+  riser antes de la URL. Subtítulos y chips se ajustan al ancho real medido (margen 15 %) para no salirse del widget.
 - Audios del cliente llegan a 0 dBFS y a veces con ruido de fondo (a2, a5 ≈ −32 dBFS): mezcla final a −14 LUFS / −1,2 dBTP (`gj_voice` + `mix.py`).
 
 ## Sesiones en la nube (claude.ai/code)

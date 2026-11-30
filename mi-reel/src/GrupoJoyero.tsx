@@ -80,6 +80,19 @@ const Flash: React.FC<{ at: number[] }> = ({ at }) => {
   return o > 0 ? <AbsoluteFill style={{ background: G.cream, opacity: o }} /> : null;
 };
 
+// mide el ancho real del texto con la fuente cargada, para ajustar el tamaño y que nunca se salga del widget
+let _ctx: CanvasRenderingContext2D | null = null;
+const textW = (txt: string, size: number, opt: { italic?: boolean; weight?: number; family?: string } = {}) => {
+  if (!_ctx && typeof document !== "undefined") _ctx = document.createElement("canvas").getContext("2d");
+  if (!_ctx) return txt.length * size * 0.6;
+  _ctx.font = `${opt.italic ? "italic " : ""}${opt.weight ?? 600} ${size}px ${opt.family ?? SERIF}`;
+  return _ctx.measureText(txt).width * 1.15;   // margen: la fuente web puede no estar lista al medir
+};
+const fitSize = (parts: { t: string; italic?: boolean; weight?: number }[], base: number, avail: number, gap: number, min = 40) => {
+  const w = parts.reduce((a, p) => a + textW(p.t, base, p), 0) + gap * Math.max(0, parts.length - 1);
+  return w <= avail ? base : Math.max(min, Math.floor(base * avail / w));
+};
+
 // ---------- subtítulos ----------
 const pageCache = new WeakMap<Word[], [number, number][]>();
 const pagesOf = (W: Word[]) => {
@@ -98,12 +111,14 @@ const Captions: React.FC<{ p: GJProps }> = ({ p }) => {
   if (cur < 0) return null;
   const [a, b] = pg[cur], ws = W.slice(a, b), hl = new Set((p.highlight ?? []).map(bare));
   const q = sp(frame, fps, W[a][0], 18);
+  // tamaño que cabe en la cápsula (980 - márgenes), contando la palabra activa agrandada 5 %
+  const fs = fitSize(ws.map(([, , w]) => ({ t: w, italic: hl.has(bare(w)), weight: hl.has(bare(w)) ? 700 : 600 })), 76, (980 - 92) / 1.06 - 24, 20);
   return (
     <div style={{ position: "absolute", top: p.captionY ?? 1330, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `translateY(${(1 - q) * 20}px) scale(${0.95 + 0.05 * q})` }}>
       <div style={{ ...glass({ borderRadius: 999, padding: "20px 46px 22px", maxWidth: 980 }), display: "flex", gap: 20, alignItems: "baseline", flexWrap: "nowrap" }}>
         {ws.map(([s, e, w], k) => {
           const on = t >= s - 0.02, now = on && t < e + 0.02, key = hl.has(bare(w));
-          return <span key={k} style={{ fontFamily: SERIF, fontWeight: key ? 700 : 600, fontStyle: key ? "italic" : "normal", fontSize: 76, lineHeight: 1.1, whiteSpace: "nowrap",
+          return <span key={k} style={{ fontFamily: SERIF, fontWeight: key ? 700 : 600, fontStyle: key ? "italic" : "normal", fontSize: fs, lineHeight: 1.1, whiteSpace: "nowrap",
             color: key || now ? G.gold : G.cream, opacity: on ? 1 : 0.3, textShadow: "0 3px 12px rgba(0,0,0,0.5)", transform: `scale(${now ? 1.05 : 1})`, display: "inline-block" }}>{w}</span>;
         })}
       </div>
@@ -247,7 +262,7 @@ const Chips: React.FC<{ c: Extract<Card, { type: "chips" }> }> = ({ c }) => {
       <div style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "flex-start" }}>
         {c.items.map(([at, text], k) => { if (t < at) return null; const q = sp(frame, fps, at, 13);
           return <div key={k} style={{ ...glass({ borderRadius: 999, padding: "16px 40px 18px" }), opacity: q, transform: `translateX(${(1 - q) * -90}px)` }}>
-            <span style={{ fontFamily: SERIF, fontWeight: 700, fontStyle: "italic", fontSize: 66, color: G.cream }}>{text}</span></div>; })}
+            <span style={{ fontFamily: SERIF, fontWeight: 700, fontStyle: "italic", fontSize: fitSize([{ t: text, italic: true, weight: 700 }], 66, 1080 - 120 - 80, 0), color: G.cream, whiteSpace: "nowrap" }}>{text}</span></div>; })}
       </div>
     </div>
   );

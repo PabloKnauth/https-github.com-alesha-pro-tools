@@ -63,6 +63,50 @@ for i, w in enumerate(W):
     elif nx and len(kw) >= 2 and norm(nx[2]).startswith(kw) and kw != norm(nx[2]) and p < 0.75: bad = True
     if bad: dropped.append((w[0], w[1]))
 for a, b in OPS.get("drop", []): dropped.append((a, b))
+# ---- repeticiones (frases que se dicen dos veces): se transcribe cada tramo de voz POR SEPARADO, porque Whisper sobre el
+# audio completo suele fusionar la repetición; si un tramo se repite al inicio del siguiente, se quita el primero.
+def chunk_repeats():
+    from faster_whisper import WhisperModel
+    from scipy.signal import resample_poly
+    import difflib
+    mdl = WhisperModel(os.environ.get("GJ_WHISPER", "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/wm/m"), device="cpu", compute_type="int8")
+    dbx = env_db(x); thr = (np.percentile(dbx, 10) + np.percentile(dbx, 60)) / 2      # umbral entre ruido y voz (sirve con ruido alto)
+    sp = np.convolve(dbx > thr, np.ones(20), "same") > 0                              # suaviza 0,1 s
+    ch, i, n = [], 0, len(sp)
+    while i < n:                                                                      # tramos separados por silencios >= 0,3 s
+        if sp[i]:
+            j = i
+            while j < n and (sp[j] or (j + 60 < n and sp[j:j + 60].any())): j += 1
+            if (j - i) * STEP > 0.2: ch.append((max(0.0, i * STEP - 0.05), min(len(x) / SR, j * STEP + 0.05)))
+            i = j
+        else: i += 1
+    toks = []
+    for a, b in ch:
+        seg = resample_poly(x[int(a * SR):int(b * SR)], 1, 3).astype(np.float32)
+        segs, _ = mdl.transcribe(seg, language="es", word_timestamps=True, beam_size=5, condition_on_previous_text=False, vad_filter=False)
+        toks.append([(norm(w.word), a + w.start, a + w.end) for s_ in segs for w in s_.words if norm(w.word)])
+    drops = []
+    R = lambda u, v: difflib.SequenceMatcher(None, u, v).ratio()
+    for k in range(len(toks) - 1):
+        A, B = toks[k], toks[k + 1]
+        if not A or not B: continue
+        a, b = "".join(t[0] for t in A), "".join(t[0] for t in B)
+        if len(a) >= 5 and len(a) <= len(b) and R(a, b[:len(a)]) >= 0.6:            # el tramo A es un arranque fallido de B
+            drops.append((ch[k][0], A[-1][2] + 0.04, " ".join(t[0] for t in A))); continue
+        for m in range(min(len(A), len(B)) - 1, 0, -1):                                 # la cola de A se repite al inicio de B
+            ta, tb = "".join(t[0] for t in A[-m:]), "".join(t[0] for t in B[:m])
+            if len(ta) >= 4 and R(ta, tb) >= 0.75:
+                drops.append((A[-m][1] - 0.03, A[-1][2] + 0.04, " ".join(t[0] for t in A[-m:]))); break
+    for T in toks:                                                                      # "X X" dentro de un tramo -> "X"
+        for nn in range(5, 0, -1):
+            for i_ in range(len(T) - 2 * nn + 1):
+                u, v = "".join(t[0] for t in T[i_:i_ + nn]), "".join(t[0] for t in T[i_ + nn:i_ + 2 * nn])
+                if len(u) >= 3 and R(u, v) >= 0.85:
+                    drops.append((T[i_][1] - 0.03, T[i_ + nn][1] - 0.02, " ".join(t[0] for t in T[i_:i_ + nn])))
+    return drops
+if os.environ.get("GJ_REPEATS", "1") == "1":
+    for a, b, txt in chunk_repeats():
+        print(f"repetición quitada: '{txt}' ({a:.2f}-{b:.2f}s)"); dropped.append((a, b))
 for a, b in dropped: edits.append((snap(fwd(a), -0.06, 0.0), snap(fwd(b), 0.0, 0.06), None))
 def gain_to(seg, ref): return seg * float(np.clip((np.sqrt((ref ** 2).mean()) + 1e-9) / (np.sqrt((seg ** 2).mean()) + 1e-9), 0.5, 2.0))
 for r in OPS.get("replace", []):

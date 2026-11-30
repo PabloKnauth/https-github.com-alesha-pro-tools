@@ -86,7 +86,7 @@ elif V == "v4":
              URLC(at("Visita") - 0.05, at("realiza") - 0.05),
              {"type": "phone", "at": at("realiza") - 0.05, "until": end("pedido.") + 0.25, "from": 0.34, "to": 0.62}]
     hl = ["emprender", "invertir", "negocio?", "400", "catálogo", "mayoreo", "descuentos", "$999", "grupojoyero.mx", "pedido."]; last = "pedido."
-else:   # v5
+elif V == "v5":
     shots = [(None, "IMG_9439.MOV", 2.0, .5), (("Taxco,", 1, -0.1), "IMG_9058.MOV", 5.0, .5), (("En", 1, -0.05), "IMG_9406.MOV", 12.0, .5), (("Ahora", 1, -0.05), "IMG_8695.MOV", 3.0, .45),
              (("favoritos", 1, 0.0), "IMG_9393.MOV", 6.0, .5), (("Contamos", 1, -0.05), "IMG_9445.MOV", 1.0, .5), (("Ingresa", 1, -0.05), "IMG_9128.MOV", 4.0, .5)]
     cards = [{"type": "map", "at": at("Taxco,") - 0.1, "until": end("viajar?") + 0.2, "title": "Taxco, Guerrero", "sub": "JOYERÍA DE PLATA DE", "mode": "taxco"},
@@ -96,6 +96,20 @@ else:   # v5
              {"type": "chips", "at": at("envíos") - 0.1, "until": end("Canadá.") + 0.2, "title": "ENVÍOS A", "y": 300, "items": [[at("México,"), "México"], [at("Estados"), "Estados Unidos"], [at("Canadá.") - 0.05, "Canadá"]]},
              URLC(at("Ingresa") - 0.05, words[-1][1] + 0.3)]
     hl = ["surtir", "Taxco,", "viajar?", "15", "años", ".925", "catálogo,", "favoritos", "México,", "Canadá.", "grupojoyero.mx"]; last = "negocio."
+else:   # v6: surtir desde el celular
+    shots = [(None, "IMG_9058.MOV", 3.0, .5), (("Ingresa", 1, -0.05), "IMG_8695.MOV", 2.0, .45), (("explora", 1, -0.05), "IMG_9441.MOV", 0.0, .5),
+             (("selecciona", 1, -0.05), "IMG_9393.MOV", 3.0, .5), (("Entre", 1, -0.05), "IMG_9126.MOV", 5.0, .45), (("Realiza", 1, -0.05), "IMG_0454.MOV", 18.0, .5),
+             (("directamente", 1, -0.1), "IMG_9406.MOV", 30.0, .5), (("Visita", 1, -0.05), "IMG_9128.MOV", 1.0, .5)]
+    cards = [{"type": "chips", "at": at("venta") - 0.1, "until": at("celular.") - 0.25, "title": "SI VENDES JOYERÍA", "y": 300, "items": [[at("venta"), "Venta de joyería"], [at("surtir") - 0.05, "Surte tu negocio"]]},
+             {"type": "phone", "at": at("celular.") - 0.2, "until": end("Joyero,") + 0.25, "from": 0.0, "to": 0.12},
+             {"type": "strip", "at": at("explora") - 0.1, "until": end("categorías,") + 0.4, "y": 420, "items": [[n, img] for n, d, img, k in CATS] + [["Juegos", "gj/prod/juegos.jpg"]]},
+             {"type": "chips", "at": at("selecciona") - 0.1, "until": end("carrito.") + 0.2, "title": "ASÍ DE FÁCIL", "y": 300, "items": [[at("selecciona"), "Selecciona tus modelos"], [at("agrégalos"), "Agrégalos al carrito"]]},
+             {"type": "tiers", "at": at("Entre") - 0.1, "until": end("descuento.") + 0.7, "title": "ENTRE MAYOR TU COMPRA, MAYOR TU DESCUENTO", "y": 270,
+              "items": [[at("Entre"), "5%", "Desde $999"], [at("compra,"), "8%", "Desde $10,000"], [at("será"), "13%", "Desde $20,000"]]},
+             {"type": "chips", "at": at("pago") - 0.1, "until": at("directamente") - 0.1, "y": 420, "items": [[at("pago"), "Pago en línea"], [at("recibe"), "Recibe tu mercancía"]]},
+             {"type": "map", "at": at("directamente") - 0.05, "until": end("Guerrero.") + 0.35, "title": "Taxco, Guerrero", "sub": "DIRECTO DESDE", "mode": "taxco"},
+             URLC(at("Visita") - 0.05, words[-1][1] + 0.3)]
+    hl = ["celular.", "categorías,", "carrito.", "descuento.", "pago", "Taxco,", "Guerrero.", "grupojoyero.mx", "mayoreo."]; last = "mayoreo."
 cut_t = []
 for a, *_ in shots:     # cada ancla se busca DESPUÉS del corte anterior (evita confundir palabras comunes como "En")
     cut_t.append(0.0 if a is None else round(at(a[0], a[1], (cut_t[-1] + 0.3) if cut_t else 0.0) + a[2], 2))
@@ -113,6 +127,6 @@ props = {"duration": DUR, "shots": sh, "words": words, "highlight": hl, "cards":
 if intro: props["intro"] = intro
 json.dump(props, open(f"{D}/props_{V}.json", "w"), ensure_ascii=False); json.dump(shots_json, open(f"{D}/shots_{V}.json", "w"))
 ev = {"duration": DUR, "whoosh": cut_t[1:], "pop": [c2[0] for c in cards if c["type"] in ("cats", "chips", "tiers") for c2 in c["items"]],
-      "hit": [c["at"] + 0.05 for c in cards if c["type"] in ("badge", "stat")], "type": [[c["at"] + 0.15, c["at"] + 1.2] for c in cards if c["type"] == "url"], "riser": [], "music": False, "sfx_db": -22}
+      "hit": [c["at"] + 0.05 for c in cards if c["type"] in ("badge", "stat")], "type": [[c["at"] + 0.15, c["at"] + 1.2] for c in cards if c["type"] == "url"], "riser": [c["at"] for c in cards if c["type"] == "url"][:1], "music": False, "sfx_db": -22}
 json.dump(ev, open(f"{D}/events_{V}.json", "w"))
 print(V, "duración", DUR, "| cortes", cut_t)
