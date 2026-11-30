@@ -14,3 +14,4 @@ public/*.webm
 public/**/*.mp4
 public/**/*.mov
 public/**/*.MOV
+__pycache__/
