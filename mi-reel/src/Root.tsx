@@ -8,6 +8,7 @@ import { BodegaRenta } from "./BodegaRenta";
 import { BodegaChica } from "./BodegaChica";
 import { MotoRokaCalidad } from "./MotoRokaCalidad";
 import { calcPinky, PinkyAd, PinkyProps } from "./PinkyAd";
+import { calcGJ, GJProps, GrupoJoyero } from "./GrupoJoyero";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -78,6 +79,16 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={{ clip: "pinky/v2/clip.mp4", duration: 10, words: [] } as PinkyProps}
+      />
+      <Composition
+        id="GrupoJoyero"
+        component={GrupoJoyero}
+        calculateMetadata={calcGJ}
+        durationInFrames={300}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ duration: 10, shots: [], words: [] } as GJProps}
       />
     </>
   );

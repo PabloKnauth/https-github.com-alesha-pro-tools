@@ -72,6 +72,18 @@ Estilo tomado de 3 anuncios de referencia del usuario (ad_1, ad_2, ad_4; 18–25
 Al transcribir, pasá estos nombres en `initial_prompt` de faster-whisper. Si una palabra clave sale
 con probabilidad baja, preguntale al usuario en vez de adivinar.
 
+### Grupo Joyero (cliente: joyería de plata .925 al mayoreo, Taxco, Guerrero; tienda grupojoyero.mx)
+
+Videos **sin rostro** (audio del cliente + tomas de producto del Drive). Plantilla `mi-reel/src/GrupoJoyero.tsx` + `sfx/gj_specs.py`
+(alinea el texto del guion con Whisper y ancla cada widget a una palabra) + `sfx/gj_shots.py` (recorte 9:16 de las tomas).
+- **Marca (de la tienda)**: negro cálido `#17150F`, crema `#F1EDE6`, dorado `#D9B860` (logo ≈ `#BF9F4D`); Fraunces (titulares) + Manrope.
+  Logos en `public/gj/` (descargados de grupojoyero.mx). Widgets de vidrio oscuro con filo dorado; subtítulos en cápsula de vidrio.
+- **Datos reales de la tienda** (no inventar): Anillos 129, Aretes 163, Collares y Cadenas 53, Pulseras y Esclavas 67, Dijes 18, Juegos ~14 modelos;
+  descuentos 5 % desde $999, 8 % desde $10,000, 13 % desde $20,000; "Plata .925 a precio de mayoreo"; envíos a todo México (guion 5: también EE. UU. y Canadá).
+- **Evitar en tomas/fotos**: marcas ajenas visibles (Pandora, Cartier, Van Cleef, Tous, Disney en fotos de producto; letrero "…ANDOR" al fondo de IMG_0366),
+  textos quemados de TikTok, nombres personalizados en pulseras, y las tomas con la presentadora (el cliente pidió "faceoff").
+- Descarga del Drive: `drive.usercontent.google.com/download?id=…&export=download&confirm=t`; listado con `search_files` (paginado).
+
 ## Sesiones en la nube (claude.ai/code)
 
 El contenedor tiene un proxy de red que bloquea algunos hosts. Lo que funciona:
