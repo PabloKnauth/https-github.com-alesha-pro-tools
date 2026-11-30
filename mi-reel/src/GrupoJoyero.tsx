@@ -28,7 +28,8 @@ export type Card =
   | { type: "phone"; at: number; until: number; from?: number; to?: number }
   | { type: "url"; at: number; until: number; text: string; y?: number }
   | { type: "strip"; at: number; until: number; items: [string, string][]; y?: number }
-  | { type: "chips"; at: number; until: number; items: [number, string][]; y?: number; title?: string };
+  | { type: "chips"; at: number; until: number; items: [number, string][]; y?: number; title?: string }
+  | { type: "tiers"; at: number; until: number; title: string; items: [number, string, string][]; y?: number };
 export type GJProps = {
   duration: number; shots: Shot[]; words: Word[]; highlight?: string[]; cards?: Card[];
   intro?: { until: number }; outro?: { at: number; line: string; sub: string }; captionY?: number;
@@ -116,9 +117,9 @@ const StatCard: React.FC<{ c: Extract<Card, { type: "stat" }> }> = ({ c }) => {
   const n = parseInt(c.value.replace(/\D/g, "")) || 0, shown = c.value.includes("+") ? Math.round(interpolate(t, [c.at + 0.1, c.at + 0.9], [0, n], { ...cl, easing: Easing.out(Easing.cubic) })) : null;
   return (
     <div style={{ position: "absolute", left: 60, top: c.y ?? 250, opacity: a, transform: `translateY(${(1 - q) * 50}px) scale(${0.93 + 0.07 * q})`, transformOrigin: "left top" }}>
-      <div style={{ ...glass(), padding: "28px 52px 34px" }}>
+      <div style={{ ...glass(), padding: "28px 52px 34px", maxWidth: 960 }}>
         <Label>{c.label}</Label>
-        <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 210, lineHeight: 1, marginTop: 4, ...goldText }}>{shown !== null ? `+${shown}` : c.value}</div>
+        <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: c.value.length > 7 ? 118 : c.value.length > 4 ? 150 : 210, lineHeight: 1.05, marginTop: 4, ...goldText }}>{shown !== null ? `+${shown}` : c.value}</div>
         <div style={{ fontFamily: SERIF, fontWeight: 600, fontStyle: "italic", fontSize: 58, color: G.cream, marginTop: -6 }}>{c.sub}</div>
       </div>
     </div>
@@ -252,6 +253,33 @@ const Chips: React.FC<{ c: Extract<Card, { type: "chips" }> }> = ({ c }) => {
   );
 };
 
+const Tiers: React.FC<{ c: Extract<Card, { type: "tiers" }> }> = ({ c }) => {
+  const { t, frame, fps } = useT(); const a = life(t, c.at, c.until); if (a <= 0) return null;
+  const q0 = sp(frame, fps, c.at, 16);
+  return (
+    <div style={{ position: "absolute", left: 60, right: 60, top: c.y ?? 250, opacity: a, transform: `translateY(${(1 - q0) * 60}px)` }}>
+      <div style={{ ...glass(), padding: "26px 36px 22px" }}>
+        <Label>{c.title}</Label>
+        <div style={{ marginTop: 10 }}>
+          {c.items.map(([at, pct, desde], k) => {
+            const q = sp(frame, fps, at, 13); if (t < at - 0.05) return <div key={k} style={{ height: 150 }} />;
+            const best = k === c.items.length - 1;
+            return (
+              <div key={k} style={{ height: 150, display: "flex", alignItems: "center", gap: 30, opacity: q, transform: `translateX(${(1 - q) * 80}px)`, borderTop: k ? "1.5px solid rgba(217,184,96,0.3)" : "none" }}>
+                <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 118, lineHeight: 1, minWidth: 250, ...goldText }}>{pct}</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 26, letterSpacing: 4, color: G.gold }}>{best ? "EL MEJOR PRECIO" : "DE DESCUENTO"}</div>
+                  <div style={{ fontFamily: SERIF, fontWeight: 600, fontStyle: "italic", fontSize: 56, color: G.cream }}>{desde}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const Intro: React.FC<{ until: number }> = ({ until }) => {
   const { t, frame, fps } = useT(); if (t >= until) return null;
   const q = sp(frame, fps, 0.05, 18), o = interpolate(t, [until - 0.35, until], [1, 0], cl);
@@ -289,7 +317,7 @@ export const GrupoJoyero: React.FC<GJProps> = (p) => {
         </div>
       )}
       {cards.map((c, i) => c.type === "stat" ? <StatCard key={i} c={c} /> : c.type === "cats" ? <CatsCard key={i} c={c} /> : c.type === "badge" ? <Badge key={i} c={c} /> :
-        c.type === "map" ? <MapCard key={i} c={c} /> : c.type === "phone" ? <Phone key={i} c={c} /> : c.type === "strip" ? <Strip key={i} c={c} /> : c.type === "chips" ? <Chips key={i} c={c} /> : null)}
+        c.type === "map" ? <MapCard key={i} c={c} /> : c.type === "phone" ? <Phone key={i} c={c} /> : c.type === "strip" ? <Strip key={i} c={c} /> : c.type === "chips" ? <Chips key={i} c={c} /> : c.type === "tiers" ? <Tiers key={i} c={c} /> : null)}
       {!outroOn && <Captions p={p} />}
       {cards.map((c, i) => c.type === "url" ? <Url key={`u${i}`} c={c} /> : null)}
       {p.intro && <Intro until={p.intro.until} />}

@@ -83,6 +83,11 @@ Videos **sin rostro** (audio del cliente + tomas de producto del Drive). Plantil
 - **Evitar en tomas/fotos**: marcas ajenas visibles (Pandora, Cartier, Van Cleef, Tous, Disney en fotos de producto; letrero "…ANDOR" al fondo de IMG_0366),
   textos quemados de TikTok, nombres personalizados en pulseras, y las tomas con la presentadora (el cliente pidió "faceoff").
 - Descarga del Drive: `drive.usercontent.google.com/download?id=…&export=download&confirm=t`; listado con `search_files` (paginado).
+- **Limpieza de voz** (`mi-reel/sfx/gj_voice.py`): NR moderada (`GJ_NR=0.5`; con 0.85 los consonantes se dañan), pausas reales por energía
+  (pausa < 0,5 s → 0,12 s; larga → 0,26 s; sin respiraciones), quita muletillas/repeticiones, recorta el silencio inicial con el primer tiempo de Whisper
+  (el video 2 conserva 1,3 s para la intro), EQ + compresión. **Whisper marca "huecos" falsos en pausas largas**: no cortes por tiempos de palabras.
+  Parchar palabras con tomas de otra grabación solo si un A/B con Whisper mejora; las palabras mal dichas sin remedio se re-graban (lista al cliente).
+- Audios del cliente llegan a 0 dBFS y a veces con ruido de fondo (a2, a5 ≈ −32 dBFS): mezcla final a −14 LUFS / −1,2 dBTP (`gj_voice` + `mix.py`).
 
 ## Sesiones en la nube (claude.ai/code)
 
