@@ -22,7 +22,7 @@ type Widget =
   | { type: "chat"; t0: number; t1: number; q: string; a: string; ta: number }
   | { type: "recap"; t0: number; t1: number; rows: string[] }
   // fotos tipo instantánea: "stack" las va apilando; "cycle" muestra una a la vez (carrusel). ok=false -> ✗ coral, ok=true -> ✓ menta
-  | { type: "photos"; t0: number; t1: number; mode: "stack" | "cycle"; ok: boolean; label: string; side: "l" | "r"; y: number; w: number;
+  | { type: "photos"; t0: number; t1: number; mode: "stack" | "cycle"; ok: boolean; label: string; heart?: boolean; side: "l" | "r"; y: number; w: number;
       items: { src: string; t: number; fit?: "cover" | "contain"; bg?: string }[] };
 export type YahirProps = { video: string; duration: number; clipDur: number; words: Word[]; zooms: Zoom[]; widgets: Widget[]; capY?: number };
 
@@ -239,7 +239,12 @@ const W: React.FC<{ w: Widget }> = ({ w }) => {
   return null;
 };
 
-const Badge: React.FC<{ ok: boolean; p: number }> = ({ ok, p }) => (
+const Badge: React.FC<{ ok: boolean; p: number; heart?: boolean }> = ({ ok, p, heart }) => heart ? (
+  <svg width={92} height={92} viewBox="0 0 48 48" style={{ transform: `scale(${0.4 + 0.6 * p}) rotate(${(1 - p) * 30}deg)` }}>
+    <circle cx={24} cy={24} r={22} fill={Y.coral} stroke={Y.cream} strokeWidth={3} />
+    <path d="M24 35 C14 28 11 23 11 19 C11 15 14 12.5 17.5 12.5 C20.5 12.5 22.5 14.5 24 17 C25.5 14.5 27.5 12.5 30.5 12.5 C34 12.5 37 15 37 19 C37 23 34 28 24 35 Z" fill={Y.cream} />
+  </svg>
+) : (
   <svg width={92} height={92} viewBox="0 0 48 48" style={{ transform: `scale(${0.4 + 0.6 * p}) rotate(${(1 - p) * -90}deg)` }}>
     <circle cx={24} cy={24} r={22} fill={ok ? Y.mint : Y.coral} stroke={Y.cream} strokeWidth={3} />
     {ok ? <path d="M14 25 l7 7 l13 -15" fill="none" stroke={Y.ink} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />
@@ -281,7 +286,7 @@ const Photos: React.FC<{ w: Extract<Widget, { type: "photos" }> }> = ({ w }) => 
           <span style={{ fontFamily: DISPLAY, fontSize: 46, letterSpacing: 1.5, color: w.ok ? Y.mint : Y.cream, whiteSpace: "nowrap" }}>{w.label}</span>
         </div>
       </div>}
-      <div style={{ position: "absolute", top: -30, [w.side === "r" ? "left" : "right"]: -26 }}><Badge ok={w.ok} p={k} /></div>
+      <div style={{ position: "absolute", top: -30, [w.side === "r" ? "left" : "right"]: -26 }}><Badge ok={w.ok} p={k} heart={w.heart} /></div>
     </div>
   );
 };

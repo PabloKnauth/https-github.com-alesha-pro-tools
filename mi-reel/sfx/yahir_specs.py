@@ -95,6 +95,12 @@ W.append({"type": "photos", "t0": t_apr - 0.3, "t1": t_flo - 0.08, "mode": "stac
           "items": [{"src": IMG + "apretada1.jpg", "t": t_apr - 0.3}, {"src": IMG + "apretada2.jpg", "t": t_apr + 0.15}], **{**PH, "side": "l", "w": 300}})  # lado "APRETADA" del medidor
 W.append({"type": "photos", "t0": t_flo - 0.08, "t1": t_flo_e + 0.12, "mode": "stack", "ok": False, "label": "FLOTANDO",
           "items": [{"src": IMG + "flotando1.jpg", "t": t_flo - 0.08}, {"src": IMG + "flotando2.jpg", "t": t_flo + 0.25}], **PH})
+# gancho: "…porque trae el LOGO que te gusta" -> logos de marcas con corazón a ambos lados; salen en "Mejor fíjate"
+cursor[0] = 0; t_lg = at("logo"); t_gu = at("gusta."); t_me = at("mejor")
+for side, src, tt in (("l", "logo_barbas.jpg", t_lg - 0.12), ("r", "logo_newera.jpg", t_lg + 0.2)):
+    W.append({"type": "photos", "t0": tt, "t1": t_me - 0.06, "mode": "stack", "ok": True, "heart": True, "label": "",
+              "items": [{"src": IMG + src, "t": tt, "fit": "contain"}], **{**PH, "side": side, "y": 250, "w": 260}})  # arriba: en el gancho la cara está alta
+EV["pop"] += [t_lg - 0.12, t_lg + 0.2]; EV["hit"].append(t_gu)
 EV["pop"] += [t_hil - 0.2, t_dob - 0.25, t_apr - 0.3, t_apr + 0.15, t_flo - 0.08, t_flo + 0.25]
 t_ours = t_flo_e + 0.12; n_ours = 6; step = (t_si - 0.3 - t_ours) / n_ours
 # repartidas a ambos lados de la persona: pares a la izquierda (con la etiqueta), impares a la derecha

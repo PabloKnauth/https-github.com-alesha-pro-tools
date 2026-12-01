@@ -142,4 +142,6 @@ Estándar de edición: `mi-reel/src/YahirShop.tsx` + `sfx/yahir_specs.py` (zooms
 - **Fotos** (widget `photos`, tarjeta tipo instantánea pegada al borde para no tocar la cara con zoom; derecha w 340, izquierda w 300):
   ✗ coral para defectos (`public/yahir/img/mal_bordado`, `mal_visera`, `apretada1-2`, `flotando1-2`) al decirlos (apretadas a la IZQUIERDA, lado "APRETADA" del medidor; flojas a la derecha), y ✓ menta
   "ASÍ, PERFECTA" en carrusel repartido a ambos lados de la persona con gorras de la tienda (`nuestra1-6`, del zip gorras-frente) desde el ajuste justo hasta "Si tienes duda".
+- **Gancho**: en "…el LOGO que te gusta" entran logos de marcas de gorras (`logo_barbas`, `logo_newera`) con corazón coral, arriba
+  (y 250, w 260: en esa toma la cara está alta) a ambos lados; salen en "Mejor fíjate".
 - Pendiente: sus efectos de sonido originales (videos anteriores) y logos del manual de marca; mientras, `pinky_lib`.
