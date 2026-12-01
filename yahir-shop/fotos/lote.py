@@ -9,7 +9,7 @@ os.makedirs(salida, exist_ok=True)
 por_tam = {}
 for l in open(manif):
     r = json.loads(l); por_tam.setdefault(r["size"], []).append(r["title"].split(".")[0])
-hechos = {os.path.basename(f)[:-4] for f in glob.glob(salida + "/*.jpg")}
+hechos = {os.path.basename(f)[:-4] for f in glob.glob(os.path.dirname(os.path.abspath(salida)) + "/lote*/*.jpg")}
 filas = []
 for f in glob.glob(blobs + "/mcp-Google_Drive-blob-*.bin"):
     t = por_tam.get(os.path.getsize(f))
