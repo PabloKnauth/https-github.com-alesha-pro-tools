@@ -132,6 +132,8 @@ Estándar de edición: `mi-reel/src/YahirShop.tsx` + `sfx/yahir_specs.py` (zooms
 - **Sus videos ya vienen cortados: no recortes pausas** (el recorte comió "comprar" al final). Prep: LUT + `scale=1080:1920:flags=lanczos`
   a CRF 6 (el original es 720p); zoom máximo ≈ 1.22 (`ZOOM_GAIN`), `OffthreadVideo transparent` y render `--image-format=png --crf=12`:
   con JPEG intermedio + zooms de 1.38 el cliente notó la imagen sin definición.
-- Voz: NR 0.6 con perfil de ruido de pausas y se silencian los golpes del micrófono fuera de las palabras
-  (margen +0,06 s; última palabra +0,45 s); adeclick + EQ + compresión; −14 LUFS.
+- Voz: `sfx/yahir_voice.py audio.wav words.json out.wav`. Su micro de solapa roza la gorra: paso alto 95 Hz (su f0 va de
+  107 a 193 Hz), reparación espectral de chasquidos (en pausas o con graves; las "k/t" no se tocan), supresor de
+  transitorios (picos > p90 de la voz vecina + 3 dB) y limitador de graves para golpes; NR 0,6 y silenciado fuera de
+  palabras. En el video 1 el golpe de 17,6 s llegaba a −0,9 dBFS (16 dB sobre la voz). Verificá con Whisper que no falte nada.
 - Pendiente: sus efectos de sonido originales (videos anteriores) y logos del manual de marca; mientras, `pinky_lib`.
