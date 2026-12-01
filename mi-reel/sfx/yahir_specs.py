@@ -92,13 +92,16 @@ W.append({"type": "photos", "t0": t_hil - 0.2, "t1": t_n2 - 0.06, "mode": "stack
 W.append({"type": "photos", "t0": t_dob - 0.25, "t1": t_n3 - 0.06, "mode": "stack", "ok": False, "label": "VISERA DAÑADA",
           "items": [{"src": IMG + "mal_visera.jpg", "t": t_dob - 0.25}], **PH})
 W.append({"type": "photos", "t0": t_apr - 0.3, "t1": t_flo - 0.08, "mode": "stack", "ok": False, "label": "MUY APRETADA",
-          "items": [{"src": IMG + "apretada1.jpg", "t": t_apr - 0.3}, {"src": IMG + "apretada2.jpg", "t": t_apr + 0.15}], **PH})
+          "items": [{"src": IMG + "apretada1.jpg", "t": t_apr - 0.3}, {"src": IMG + "apretada2.jpg", "t": t_apr + 0.15}], **{**PH, "side": "l", "w": 300}})  # lado "APRETADA" del medidor
 W.append({"type": "photos", "t0": t_flo - 0.08, "t1": t_flo_e + 0.12, "mode": "stack", "ok": False, "label": "FLOTANDO",
           "items": [{"src": IMG + "flotando1.jpg", "t": t_flo - 0.08}, {"src": IMG + "flotando2.jpg", "t": t_flo + 0.25}], **PH})
 EV["pop"] += [t_hil - 0.2, t_dob - 0.25, t_apr - 0.3, t_apr + 0.15, t_flo - 0.08, t_flo + 0.25]
 t_ours = t_flo_e + 0.12; n_ours = 6; step = (t_si - 0.3 - t_ours) / n_ours
-W.append({"type": "photos", "t0": t_ours, "t1": t_si - 0.06, "mode": "cycle", "ok": True, "label": "ASÍ, PERFECTA",
-          "items": [{"src": IMG + f"nuestra{k + 1}.jpg", "t": round(t_ours + k * step, 3), "fit": "contain"} for k in range(n_ours)], **PH})
+# repartidas a ambos lados de la persona: pares a la izquierda (con la etiqueta), impares a la derecha
+for side, ks, lab in (("l", range(0, n_ours, 2), "ASÍ, PERFECTA"), ("r", range(1, n_ours, 2), "")):
+    W.append({"type": "photos", "t0": t_ours + ks[0] * step, "t1": t_si - 0.06, "mode": "cycle", "ok": True, "label": lab,
+              "items": [{"src": IMG + f"nuestra{k + 1}.jpg", "t": round(t_ours + k * step, 3), "fit": "contain"} for k in ks],
+              **{**PH, "side": side, "w": 300 if side == "l" else PH["w"]}})
 EV["sparkle"].append(t_ours + 0.1); EV["whoosh"] += [round(t_ours + k * step, 3) for k in range(1, n_ours)]
 
 # hard cuts: alternate framing so every jump cut reads as a camera move

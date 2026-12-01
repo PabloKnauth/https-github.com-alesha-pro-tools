@@ -274,13 +274,13 @@ const Photos: React.FC<{ w: Extract<Widget, { type: "photos" }> }> = ({ w }) => 
             </div>
           </div>);
       })}
-      <div style={{ position: "absolute", left: 0, right: 0, top: w.w + 40 + (w.mode === "stack" ? (shown.length - 1) * 46 : 0), display: "flex", justifyContent: "center",
+      {w.label && <div style={{ position: "absolute", left: 0, right: 0, top: w.w + 40 + (w.mode === "stack" ? (shown.length - 1) * 46 : 0), display: "flex", justifyContent: "center",
         alignItems: "center", gap: 10, opacity: Math.min(1, pl * 1.4), transform: `translateY(${(1 - pl) * 20}px)` }}>
         <div style={{ ...glass, borderRadius: 999, padding: "10px 26px 10px 12px", display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ width: 56, height: 56, display: "flex", alignItems: "center", justifyContent: "center" }}><div style={{ transform: "scale(0.62)" }}><Badge ok={w.ok} p={k} /></div></div>
           <span style={{ fontFamily: DISPLAY, fontSize: 46, letterSpacing: 1.5, color: w.ok ? Y.mint : Y.cream, whiteSpace: "nowrap" }}>{w.label}</span>
         </div>
-      </div>
+      </div>}
       <div style={{ position: "absolute", top: -30, [w.side === "r" ? "left" : "right"]: -26 }}><Badge ok={w.ok} p={k} /></div>
     </div>
   );

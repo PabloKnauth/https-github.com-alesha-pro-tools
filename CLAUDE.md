@@ -139,7 +139,7 @@ Estándar de edición: `mi-reel/src/YahirShop.tsx` + `sfx/yahir_specs.py` (zooms
   **Sostiene la gorra contra el micro**: la voz se apaga (−5…−7 dB) y retumba. Por eso hay EQ dinámico contra su timbre típico,
   filtro fino de golpes de manejo (graves/medios > p95 de su voz limpia), nivelador y nivelación por palabra.
   Medí por palabra (nivel, graves−medios) antes y después, y verificá con Whisper que no falte nada.
-- **Fotos** (widget `photos`, tarjeta tipo instantánea a la derecha, w 340, pegada al borde para no tocar la cara con zoom):
-  ✗ coral para defectos (`public/yahir/img/mal_bordado`, `mal_visera`, `apretada1-2`, `flotando1-2`) al decirlos, y ✓ menta
-  "ASÍ, PERFECTA" en carrusel con gorras de la tienda (`nuestra1-6`, del zip gorras-frente) desde el ajuste justo hasta "Si tienes duda".
+- **Fotos** (widget `photos`, tarjeta tipo instantánea pegada al borde para no tocar la cara con zoom; derecha w 340, izquierda w 300):
+  ✗ coral para defectos (`public/yahir/img/mal_bordado`, `mal_visera`, `apretada1-2`, `flotando1-2`) al decirlos (apretadas a la IZQUIERDA, lado "APRETADA" del medidor; flojas a la derecha), y ✓ menta
+  "ASÍ, PERFECTA" en carrusel repartido a ambos lados de la persona con gorras de la tienda (`nuestra1-6`, del zip gorras-frente) desde el ajuste justo hasta "Si tienes duda".
 - Pendiente: sus efectos de sonido originales (videos anteriores) y logos del manual de marca; mientras, `pinky_lib`.
