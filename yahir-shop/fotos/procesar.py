@@ -73,7 +73,7 @@ def componer(img, alfa):
     return lienzo.clip(0, 255).astype(np.uint8)
 
 
-def completar(img, prob):
+def completar(img, prob, modo="gorra"):
     """Segundo paso: el modelo suele perder viseras oscuras o de camuflaje (las confunde con la mesa).
     GrabCut usa la máscara del modelo como semilla y el color de la mesa como fondo seguro, y rescata la pieza completa."""
     H, W = prob.shape; esc = 1100 / max(H, W)
@@ -93,7 +93,7 @@ def completar(img, prob):
     m[cerca & (pm >= 0.12)] = cv2.GC_PR_FGD
     # visera oscura o de camuflaje que el modelo no vio: partes más oscuras que la mesa, pegadas a la pieza y a ras de mesa
     visera = np.zeros(pm.shape, bool)
-    if mesa.sum() > 3000:
+    if modo == "gorra" and mesa.sum() > 3000:
         mas_oscuro = (lab[..., 0] < 0.6 * mu[0]) & (pm < 0.12)
         ys, _ = np.where(pm > 0.5)
         if len(ys):
@@ -147,15 +147,15 @@ def recortada(alfa):
     b = alfa > 0.4; k = 12
     return bool(b[:k].any() or b[-k:].any() or b[:, :k].any() or b[:, -k:].any())
 
-def procesar(entrada, salida, ruta_modelo):
+def procesar(entrada, salida, ruta_modelo, modo="gorra"):
     im = ImageOps.exif_transpose(Image.open(entrada)).convert("RGB")
     im.thumbnail((2600, 2600), Image.LANCZOS)
     img = np.array(im)
     cruda = mascara(img, ruta_modelo)
-    alfa = afinar(img, completar(img, cruda))
+    alfa = afinar(img, completar(img, cruda, modo))
     out = componer(balance(img, alfa), alfa)
     Image.fromarray(out).save(salida, quality=90, optimize=True, subsampling=0)
     return recortada(cruda)
 
 if __name__ == "__main__":
-    print("CORTADA" if procesar(sys.argv[2], sys.argv[3], sys.argv[1]) else "ok")
+    print("CORTADA" if procesar(sys.argv[2], sys.argv[3], sys.argv[1], sys.argv[4] if len(sys.argv) > 4 else "gorra") else "ok")
