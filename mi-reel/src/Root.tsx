@@ -9,6 +9,7 @@ import { BodegaChica } from "./BodegaChica";
 import { MotoRokaCalidad } from "./MotoRokaCalidad";
 import { calcPinky, PinkyAd, PinkyProps } from "./PinkyAd";
 import { calcGJ, GJProps, GrupoJoyero } from "./GrupoJoyero";
+import { calcYahir, YahirProps, YahirShop } from "./YahirShop";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -89,6 +90,16 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={{ duration: 10, shots: [], words: [] } as GJProps}
+      />
+      <Composition
+        id="YahirShop"
+        component={YahirShop}
+        calculateMetadata={calcYahir}
+        durationInFrames={300}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ video: "", duration: 10, clipDur: 10, words: [], zooms: [], widgets: [] } as YahirProps}
       />
     </>
   );

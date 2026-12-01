@@ -122,3 +122,13 @@ El contenedor tiene un proxy de red que bloquea algunos hosts. Lo que funciona:
 - **Respuestas:** breves; sin resúmenes de lo ya dicho ni listas de opciones que no se van a usar.
 - **Sesiones:** una sesión por tema. Si una conversación se alarga, sugiere `/compact` o abrir una nueva.
 - **Graphify:** sin hooks automáticos; usa `/graphify` o `graphify query` solo para preguntas de código.
+
+### Yahir (tienda de gorras; talking head)
+
+Estándar de edición: `mi-reel/src/YahirShop.tsx` + `sfx/yahir_specs.py` (zooms, widgets y SFX anclados a palabras).
+- **Imagen intacta**: solo LUT HLG→SDR (`pinky_prep.py`), sin degradados, viñetas ni destellos. Dinamismo con cámara:
+  cada corte (detectado por escena) cambia de encuadre y los movimientos suaves van a la gorra al hablar del producto.
+- Vidrio ahumado + oro `#FFC83D`, coral `#FF6B5B`, menta `#5BE3B0`; Anton (subtítulos/títulos) + Outfit.
+- Voz: `pinky_prep.py --gap 0.12 --pad 0.05`, NR 0.6 con perfil de ruido de pausas, y se silencian los golpes del
+  micrófono fuera de las palabras; adeclick + EQ + compresión; −14 LUFS.
+- Pendiente: sus efectos de sonido originales (videos anteriores) y logos del manual de marca; mientras, `pinky_lib`.
