@@ -58,7 +58,7 @@ const camera = (zs: Zoom[], t: number) => {
   const lerp = (a: number, b: number) => a + (b - a) * p;
   // deriva lenta dentro de cada toma: la cámara "respira" hacia adelante
   let lastHard = 0; for (let k = 0; k <= i; k++) if (zs[k].ease === 0) lastHard = zs[k].t;
-  const drift = 1 + Math.min(0.05, (t - lastHard) * 0.011);
+  const drift = 1 + Math.min(0.03, (t - lastHard) * 0.008);
   return { s: lerp(prev.s, cur.s) * drift, x: lerp(prev.x, cur.x), y: lerp(prev.y, cur.y) };
 };
 
@@ -246,7 +246,7 @@ export const YahirShop: React.FC<YahirProps> = ({ video, duration, clipDur, word
   const t = f / fps;
   const c = camera(zooms, Math.min(t, clipDur - 0.04));
   const last = Math.floor(clipDur * fps) - 2;
-  const vid = <OffthreadVideo src={staticFile(video)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
+  const vid = <OffthreadVideo src={staticFile(video)} muted transparent style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <AbsoluteFill style={{ transform: `scale(${Math.max(1, c.s)})`, transformOrigin: `${c.x}% ${c.y}%` }}>

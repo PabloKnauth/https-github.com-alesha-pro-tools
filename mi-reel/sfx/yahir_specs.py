@@ -93,6 +93,9 @@ for k, c in enumerate(cuts):
     Z.append({"t": c, "s": round(s, 3), "x": base["x"], "y": base["y"], "ease": 0})
     EV["whoosh"].append(c)
 Z.sort(key=lambda q: q["t"])
+# definición: el original es 720p; zoom máximo ≈ 1.22 para no ablandar la imagen
+ZOOM_GAIN = 0.6
+for q in Z: q["s"] = round(1 + (q["s"] - 1) * ZOOM_GAIN, 3)
 # a smooth move that started just before a cut would be cut off: keep the cut framing but let later moves continue
 
 EV["whoosh"] = sorted(set(round(x, 3) for x in EV["whoosh"]))
