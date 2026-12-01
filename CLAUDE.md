@@ -135,5 +135,8 @@ Estándar de edición: `mi-reel/src/YahirShop.tsx` + `sfx/yahir_specs.py` (zooms
 - Voz: `sfx/yahir_voice.py audio.wav words.json out.wav`. Su micro de solapa roza la gorra: paso alto 95 Hz (su f0 va de
   107 a 193 Hz), reparación espectral de chasquidos (en pausas o con graves; las "k/t" no se tocan), supresor de
   transitorios (picos > p90 de la voz vecina + 3 dB) y limitador de graves para golpes; NR 0,6 y silenciado fuera de
-  palabras. En el video 1 el golpe de 17,6 s llegaba a −0,9 dBFS (16 dB sobre la voz). Verificá con Whisper que no falte nada.
+  palabras. En el video 1 el golpe de 17,6 s llegaba a −0,9 dBFS (16 dB sobre la voz).
+  **Sostiene la gorra contra el micro**: la voz se apaga (−5…−7 dB) y retumba. Por eso hay EQ dinámico contra su timbre típico,
+  filtro fino de golpes de manejo (graves/medios > p95 de su voz limpia), nivelador y nivelación por palabra.
+  Medí por palabra (nivel, graves−medios) antes y después, y verificá con Whisper que no falte nada.
 - Pendiente: sus efectos de sonido originales (videos anteriores) y logos del manual de marca; mientras, `pinky_lib`.

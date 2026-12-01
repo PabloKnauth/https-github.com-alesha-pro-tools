@@ -91,8 +91,82 @@ y = nr.reduce_noise(y=x, sr=sr, y_noise=noise, prop_decrease=0.6, stationary=Tru
 fy = y[: m * 480].reshape(m, 480); ly = 20 * np.log10(np.sqrt((fy ** 2).mean(1)) + 1e-9)
 gg = np.ones(m); gg[[i for i in range(m) if not speech[i] and ly[i] > -40]] = 0.08
 gs = np.repeat(np.convolve(gg, np.ones(3) / 3, "same"), 480); gs = np.concatenate([gs, np.ones(len(y) - len(gs))])
+y = y * gs
+
+# 3b. micro tapado / rozado por la gorra (la sostiene a la altura del micro de solapa): EQ dinámico que compara cada
+#     instante con el timbre típico de SU voz (mediana de cuadros con voz) y corrige la desviación suavizada (~150 ms):
+#     graves de más -> se quitan (hasta -12 dB), agudos de menos -> se devuelven (hasta +10 dB). Solo actúa con voz.
+f3, t3, Z3 = stft(y, sr, nperseg=2048, noverlap=1536); P3 = np.abs(Z3) ** 2 + 1e-18
+dbs = lambda e: 10 * np.log10(e)
+EQB = [80, 160, 250, 400, 630, 1000, 1600, 2500, 4000, 6300, 10000]
+ref = dbs(P3[(f3 >= 300) & (f3 < 3000)].mean(0))
+tw = np.zeros(len(t3), bool)
+for s0, e0, *_ in W: tw |= (t3 >= s0) & (t3 <= e0)
+voiced3 = tw & (ref > np.percentile(ref[tw], 25))
+G3 = np.zeros_like(P3); dev_rep = []
+for lo_, hi_ in zip(EQB, EQB[1:]):
+    sel = (f3 >= lo_) & (f3 < hi_)
+    r = dbs(P3[sel].mean(0)) - ref
+    tmpl = np.median(r[voiced3])
+    d = np.where(voiced3, r - tmpl, 0.0)
+    d = uniform_filter1d(d, 15)                      # ~150 ms
+    vw = uniform_filter1d(voiced3.astype(float), 15)
+    if hi_ <= 400:   corr = -np.clip(d - 3, 0, 12)    # solo quita retumbo
+    elif lo_ >= 1600: corr = np.clip(-d - 2, 0, 10)   # solo devuelve brillo
+    else:            corr = np.clip(-d, -4, 4) * 0.5
+    corr *= np.clip(vw * 1.5, 0, 1)
+    G3[sel] = corr; dev_rep.append((lo_, round(float(corr.min()), 1), round(float(corr.max()), 1)))
+y = istft(Z3 * 10 ** (G3 / 20), sr, nperseg=2048, noverlap=1536)[1][: len(y)]
+print("EQ dinámico por banda (Hz, mín dB, máx dB):", dev_rep)
+
+# 3e. golpes de manejo (mueve la gorra junto al micro): en cuadros de ~5 ms, si la relación graves(60-350 Hz)/medios
+#     supera el p95 de su voz limpia + 2 dB, la banda grave baja ese exceso (ataque inmediato, liberación ~40 ms).
+f5, t5, Z5 = stft(y, sr, nperseg=1024, noverlap=768); P5 = np.abs(Z5) ** 2 + 1e-18
+lb = (f5 >= 60) & (f5 < 350)
+lo5 = 10 * np.log10(P5[lb].sum(0)); mi5 = 10 * np.log10(P5[(f5 >= 500) & (f5 < 4000)].sum(0)); tot5 = 10 * np.log10(P5.sum(0))
+r5 = lo5 - mi5
+clean5 = (t5 < max(3.0, min(14.0, W[len(W) // 2][0]))) & (tot5 > np.percentile(tot5, 40))
+thr5 = np.percentile(r5[clean5], 95) + 2
+ex = np.where((r5 > thr5) & (lo5 > np.percentile(lo5, 40)), r5 - thr5, 0)
+ex = np.maximum.accumulate(np.c_[ex, np.r_[ex[1:], 0]].max(1)[None, :], axis=0)[0]  # cubre el cuadro siguiente
+rel = np.zeros_like(ex)
+for i in range(len(ex)): rel[i] = max(ex[i], rel[i - 1] * 0.82 if i else 0)  # liberación ~40 ms
+G5 = np.zeros_like(P5); G5[lb] = -np.minimum(rel, 18)[None, :]
+y = istft(Z5 * 10 ** (G5 / 20), sr, nperseg=1024, noverlap=768)[1][: len(y)]
+zz = []
+for tt in t5[rel > 3]:
+    if not zz or tt - zz[-1] > 0.08: zz.append(round(float(tt), 2))
+print("golpes de manejo atenuados en:", zz)
+
+# 3c. nivelador: volumen de la voz en ventanas de 0,4 s hacia la mediana de toda la toma (-4…+9 dB), suave.
+hop = int(0.05 * sr); m3 = len(y) // hop
+lv = 20 * np.log10(np.sqrt((y[: m3 * hop].reshape(m3, hop) ** 2).mean(1)) + 1e-9)
+tv = np.arange(m3) * 0.05 + 0.025
+inw = np.array([any(s0 - 0.05 <= q <= e0 + 0.05 for s0, e0, *_ in W) for q in tv])
+act = inw & (lv > np.percentile(lv[inw], 30))
+lvs = np.array([np.percentile(lv[max(0, i - 3): i + 4][act[max(0, i - 3): i + 4]], 75) if act[max(0, i - 3): i + 4].any() else np.nan for i in range(m3)])
+target = np.nanmedian(lvs)
+gl = np.clip(target - lvs, -4, 9); gl = np.where(np.isnan(gl), 0, gl)
+gl = uniform_filter1d(gl, 7)
+gain3 = np.interp(np.arange(len(y)) / sr, tv, 10 ** (gl / 20))
+print("nivelador: subidas > 2 dB en", sorted(set(round(float(q), 1) for q in tv[gl > 2]))[:40])
+y = y * gain3
+
+# 3d. nivelación por palabra: palabras de contenido (≥ 0,25 s) más de 2 dB por debajo de la mediana suben hasta 6 dB.
+wl = []
+for s0, e0, w0, _ in W:
+    seg_ = y[int(s0 * sr): int(e0 * sr)]
+    if e0 - s0 >= 0.25 and len(seg_): wl.append((s0, e0, 20 * np.log10(np.sqrt((seg_ ** 2).mean()) + 1e-9), w0))
+med = np.median([q[2] for q in wl]); gw = np.zeros(len(y)); up = []
+for s0, e0, l0, w0 in wl:
+    if med - l0 > 2:
+        db_ = min(6, med - l0 - 1); i0, i1 = int((s0 - 0.03) * sr), int((e0 + 0.05) * sr)
+        ramp = np.minimum(1, np.minimum(np.arange(i1 - i0), np.arange(i1 - i0)[::-1]) / (0.03 * sr))
+        gw[i0:i1] = np.maximum(gw[i0:i1], db_ * ramp); up.append((w0, round(db_, 1)))
+print("palabras niveladas (+dB):", up)
+y = y * 10 ** (gw / 20)
 tmp = a.out + ".tmp.wav"
-wavfile.write(tmp, sr, (np.clip(y * gs, -1, 1) * 32767).astype(np.int16))
+wavfile.write(tmp, sr, (np.clip(y, -1, 1) * 32767).astype(np.int16))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af",
                 "adeclick,equalizer=f=200:t=q:w=1:g=-2,equalizer=f=3000:t=q:w=1.2:g=2,highshelf=f=9000:g=1.5,"
                 "acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2,alimiter=limit=0.9",
