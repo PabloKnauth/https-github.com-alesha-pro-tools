@@ -3,7 +3,7 @@ import "@fontsource/anton/400.css";
 import "@fontsource/outfit/500.css";
 import "@fontsource/outfit/700.css";
 import "@fontsource/outfit/800.css";
-import { AbsoluteFill, CalculateMetadataFunction, Easing, Freeze, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, CalculateMetadataFunction, Easing, Freeze, Img, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 
 // Yahir: estándar de edición (talking head en tienda de gorras). Vidrio ahumado + oro + acentos joviales.
 // La imagen original no se toca (sin degradados, viñetas ni destellos): solo zoom/encuadre y gráficos encima.
@@ -20,7 +20,10 @@ type Widget =
   | { type: "meter"; t0: number; t1: number; left: number; right: number; settle: number }
   | { type: "quality"; t0: number; t1: number }
   | { type: "chat"; t0: number; t1: number; q: string; a: string; ta: number }
-  | { type: "recap"; t0: number; t1: number; rows: string[] };
+  | { type: "recap"; t0: number; t1: number; rows: string[] }
+  // fotos tipo instantánea: "stack" las va apilando; "cycle" muestra una a la vez (carrusel). ok=false -> ✗ coral, ok=true -> ✓ menta
+  | { type: "photos"; t0: number; t1: number; mode: "stack" | "cycle"; ok: boolean; label: string; side: "l" | "r"; y: number; w: number;
+      items: { src: string; t: number; fit?: "cover" | "contain"; bg?: string }[] };
 export type YahirProps = { video: string; duration: number; clipDur: number; words: Word[]; zooms: Zoom[]; widgets: Widget[]; capY?: number };
 
 export const calcYahir: CalculateMetadataFunction<YahirProps> = ({ props }) => ({ durationInFrames: Math.round(props.duration * 30) });
@@ -232,7 +235,55 @@ const W: React.FC<{ w: Widget }> = ({ w }) => {
             <Check p={p} size={62} /><span style={{ fontFamily: DISPLAY, fontSize: 84, color: Y.cream, letterSpacing: 2, lineHeight: 1 }}>{`0${i + 1}  ${r}`}</span></div>; })}
       </div>)}</Card>
   );
+  if (w.type === "photos") return <Photos w={w} />;
   return null;
+};
+
+const Badge: React.FC<{ ok: boolean; p: number }> = ({ ok, p }) => (
+  <svg width={92} height={92} viewBox="0 0 48 48" style={{ transform: `scale(${0.4 + 0.6 * p}) rotate(${(1 - p) * -90}deg)` }}>
+    <circle cx={24} cy={24} r={22} fill={ok ? Y.mint : Y.coral} stroke={Y.cream} strokeWidth={3} />
+    {ok ? <path d="M14 25 l7 7 l13 -15" fill="none" stroke={Y.ink} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />
+      : <path d="M16 16 L32 32 M32 16 L16 32" stroke={Y.cream} strokeWidth={5.5} strokeLinecap="round" />}
+  </svg>
+);
+const Photos: React.FC<{ w: Extract<Widget, { type: "photos" }> }> = ({ w }) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = f / fps;
+  if (t < w.t0 - 0.05 || t > w.t1) return null;
+  const out = interpolate(t, [w.t1 - 0.2, w.t1], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease });
+  const shown = w.items.map((it, i) => ({ ...it, i })).filter((it) => t >= it.t - 0.02);
+  const vis = w.mode === "cycle" ? shown.slice(-2) : shown;
+  const x0 = w.side === "r" ? 1080 - w.w - 22 : 22;
+  const lastT = shown.length ? shown[shown.length - 1].t : w.t0;
+  const pl = spring({ frame: f - (w.items[0].t + 0.15) * fps, fps, config: { damping: 12, stiffness: 220 } });
+  const k = Math.min(1, spring({ frame: f - (lastT + 0.12) * fps, fps, config: { damping: 11, stiffness: 240 } }));
+  return (
+    <div style={{ position: "absolute", left: x0, top: w.y, width: w.w, opacity: out }}>
+      {vis.map((it, j) => {
+        const p = spring({ frame: f - it.t * fps, fps, config: { damping: 13, stiffness: 190, mass: 0.9 } });
+        const leaving = w.mode === "cycle" && j < vis.length - 1;
+        const pn = leaving ? spring({ frame: f - vis[j + 1].t * fps, fps, config: { damping: 14, stiffness: 200 } }) : 0;
+        const rot = (it.i % 2 ? 1 : -1) * (3 + (it.i % 3)) * (w.side === "r" ? 1 : -1);
+        const off = w.mode === "stack" ? it.i * 46 : 0;
+        const dir = w.side === "r" ? 1 : -1;
+        return (
+          <div key={it.i} style={{ position: "absolute", left: 0, top: off, width: w.w, background: "#FBF8F2", padding: "16px 16px 22px", borderRadius: 18,
+            boxShadow: "0 26px 60px rgba(0,0,0,0.38)", opacity: Math.min(1, p * 1.6) * (1 - pn),
+            transform: `translateX(${(1 - p) * 420 * dir - pn * 380 * dir}px) rotate(${rot * (0.4 + 0.6 * p) - (1 - p) * 14 * dir}deg) scale(${0.9 + 0.1 * p})` }}>
+            <div style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: 10, overflow: "hidden", background: it.bg || "#fff" }}>
+              <Img src={staticFile(it.src)} style={{ width: "100%", height: "100%", objectFit: it.fit || "cover" }} />
+            </div>
+          </div>);
+      })}
+      <div style={{ position: "absolute", left: 0, right: 0, top: w.w + 40 + (w.mode === "stack" ? (shown.length - 1) * 46 : 0), display: "flex", justifyContent: "center",
+        alignItems: "center", gap: 10, opacity: Math.min(1, pl * 1.4), transform: `translateY(${(1 - pl) * 20}px)` }}>
+        <div style={{ ...glass, borderRadius: 999, padding: "10px 26px 10px 12px", display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ width: 56, height: 56, display: "flex", alignItems: "center", justifyContent: "center" }}><div style={{ transform: "scale(0.62)" }}><Badge ok={w.ok} p={k} /></div></div>
+          <span style={{ fontFamily: DISPLAY, fontSize: 46, letterSpacing: 1.5, color: w.ok ? Y.mint : Y.cream, whiteSpace: "nowrap" }}>{w.label}</span>
+        </div>
+      </div>
+      <div style={{ position: "absolute", top: -30, [w.side === "r" ? "left" : "right"]: -26 }}><Badge ok={w.ok} p={k} /></div>
+    </div>
+  );
 };
 
 const Progress: React.FC<{ d: number }> = ({ d }) => {

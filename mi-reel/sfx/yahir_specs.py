@@ -84,6 +84,23 @@ dur = round(clip_dur + TAIL, 3)
 W.append({"type": "recap", "t0": t_asi - 0.02, "t1": dur + 1, "rows": ["BORDADO", "VISERA", "AJUSTE"]})
 EV["riser"].append(t_asi - 0.02); EV["hit"] += [t_asi + 0.25 + i * 0.22 for i in range(3)]
 
+# fotos (video 1): defectos que NO debe tener la gorra (✗) y, al llegar al ajuste justo, gorras de la tienda (✓)
+IMG = "yahir/img/"
+PH = dict(side="r", y=500, w=340)  # pegado al borde: con zoom la cara llega a x≈670
+W.append({"type": "photos", "t0": t_hil - 0.2, "t1": t_n2 - 0.06, "mode": "stack", "ok": False, "label": "HILOS SUELTOS",
+          "items": [{"src": IMG + "mal_bordado.jpg", "t": t_hil - 0.2}], **PH})
+W.append({"type": "photos", "t0": t_dob - 0.25, "t1": t_n3 - 0.06, "mode": "stack", "ok": False, "label": "VISERA DAÑADA",
+          "items": [{"src": IMG + "mal_visera.jpg", "t": t_dob - 0.25}], **PH})
+W.append({"type": "photos", "t0": t_apr - 0.3, "t1": t_flo - 0.08, "mode": "stack", "ok": False, "label": "MUY APRETADA",
+          "items": [{"src": IMG + "apretada1.jpg", "t": t_apr - 0.3}, {"src": IMG + "apretada2.jpg", "t": t_apr + 0.15}], **PH})
+W.append({"type": "photos", "t0": t_flo - 0.08, "t1": t_flo_e + 0.12, "mode": "stack", "ok": False, "label": "FLOTANDO",
+          "items": [{"src": IMG + "flotando1.jpg", "t": t_flo - 0.08}, {"src": IMG + "flotando2.jpg", "t": t_flo + 0.25}], **PH})
+EV["pop"] += [t_hil - 0.2, t_dob - 0.25, t_apr - 0.3, t_apr + 0.15, t_flo - 0.08, t_flo + 0.25]
+t_ours = t_flo_e + 0.12; n_ours = 6; step = (t_si - 0.3 - t_ours) / n_ours
+W.append({"type": "photos", "t0": t_ours, "t1": t_si - 0.06, "mode": "cycle", "ok": True, "label": "ASÍ, PERFECTA",
+          "items": [{"src": IMG + f"nuestra{k + 1}.jpg", "t": round(t_ours + k * step, 3), "fit": "contain"} for k in range(n_ours)], **PH})
+EV["sparkle"].append(t_ours + 0.1); EV["whoosh"] += [round(t_ours + k * step, 3) for k in range(1, n_ours)]
+
 # hard cuts: alternate framing so every jump cut reads as a camera move
 for k, c in enumerate(cuts):
     prev = [q for q in Z if q["t"] <= c]
