@@ -427,5 +427,21 @@
    "IMG_0011",
    "IMG_0012"
   ]
+ },
+ {
+  "handle": "31-hats-concrete-jungle",
+  "titulo": "31 Hats Concrete Jungle",
+  "confianza": "A",
+  "fotos": [
+   "IMG_9764",
+   "IMG_9765",
+   "IMG_9766",
+   "IMG_9767",
+   "IMG_9768",
+   "IMG_9769",
+   "IMG_9770",
+   "IMG_9771"
+  ],
+  "nota": "Confirmado por el cliente (G13)"
  }
 ]
