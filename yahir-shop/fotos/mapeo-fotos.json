@@ -443,5 +443,29 @@
    "IMG_9771"
   ],
   "nota": "Confirmado por el cliente (G13)"
+ },
+ {
+  "handle": "innedit-glow-in-the-dark",
+  "titulo": "Innedit Glow in the Dark",
+  "confianza": "A",
+  "fotos": [
+   "IMG_9818",
+   "IMG_9819",
+   "IMG_9820",
+   "IMG_9821"
+  ],
+  "nota": "Confirmado por el cliente (I1)"
+ },
+ {
+  "handle": "innedit-cactus-jack",
+  "titulo": "Innedit Cactus Jack",
+  "confianza": "A",
+  "fotos": [
+   "IMG_9822",
+   "IMG_9823",
+   "IMG_9824",
+   "IMG_9825"
+  ],
+  "nota": "Confirmado por el cliente (I2)"
  }
 ]
