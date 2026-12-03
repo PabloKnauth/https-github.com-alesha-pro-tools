@@ -87,3 +87,6 @@ LUFS y true peak.
 Probada contra un video nuestro con verdad conocida (Yahir v7: props y eventos exactos):
 cortes 8/8 exactos; zooms ±0,01; subtítulos: Anton, relleno #FFF6E6, resaltado #FFC83D como palabra activa, vidrio oscuro, y=0,87 (real 0,87),
 3 palabras/página; detrás de persona: sí en clip sintético, no en el real; efectos: 46/48 eventos encontrados; tecleo detectado.
+Ciclo completo (analizar → aplicar → comparar) sobre el clip sin editar: 16/22 → 20/22 → **22/22**. Lo que la tabla NO mide y se
+ajusta mirando: `dim` (en esa referencia las palabras por venir van al 38 %), widgets/tarjetas propios de la marca (van en `textos`
+o en una plantilla del cliente) y la curva exacta de entrada.
