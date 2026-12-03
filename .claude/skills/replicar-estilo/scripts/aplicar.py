@@ -64,17 +64,23 @@ def paginas(words, sub, font_path, W=1080):
     return out
 
 
+_SEG = []
+
+
 def cara(clip, t, meta):
-    """Centro de la cara (en %) en el instante t; si no hay cara, centro de la persona; si no, el centro."""
-    f = frame_at(clip, t, width=540, meta=meta)
+    """Centro aproximado de la cabeza (en %) en el instante t con la máscara de persona: parte alta de la silueta.
+    Sin persona, el centro-alto del cuadro."""
+    f = frame_at(clip, t, width=360, meta=meta)
     if f is None: return 50, 40
-    g = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY)
-    cc = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-    fs = cc.detectMultiScale(g, 1.1, 5, minSize=(40, 40))
-    if len(fs):
-        x, y, w, h = max(fs, key=lambda r: r[2] * r[3])
-        return round((x + w / 2) / f.shape[1] * 100, 1), round((y + h / 2) / f.shape[0] * 100, 1)
-    return 50, 40
+    if not _SEG: _SEG.append(seg_model())
+    m = person_mask(_SEG[0], f) > 0.5
+    ys = np.where(m.any(1))[0]
+    if len(ys) < 10: return 50, 40
+    top = ys.min(); alto = ys.max() - top
+    banda = m[top:top + max(4, int(0.18 * alto))]
+    xs = np.where(banda)[1]
+    cy = top + 0.09 * alto
+    return round(float(xs.mean()) / f.shape[1] * 100, 1), round(float(cy) / f.shape[0] * 100, 1)
 
 
 def plan_camara(clip, meta, cortes, pages, cam, est):
