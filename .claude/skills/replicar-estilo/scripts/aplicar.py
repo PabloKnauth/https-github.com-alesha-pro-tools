@@ -32,30 +32,37 @@ def ancho_texto(font_path, size, txt, tracking=0):
     return F.getlength(txt) + tracking * len(txt)
 
 
-def paginas(words, sub, font_path, W=1080):
-    """Agrupa palabras en páginas: máx. N palabras (medido), corta en puntuación o pausa > 0.3 s y si la línea no cabe."""
+def paginas(words, sub, font_path, W=1080, min_escala=0.8):
+    """Agrupa palabras en páginas: N palabras (medido), corta en puntuación o pausa > 0.3 s. Si la página no cabe en una línea,
+    primero reduce SU tamaño hasta `min_escala` (como hacen las plantillas que ajustan la letra al largo) y solo después la parte."""
     n = max(1, sub.get("palabras_por_pagina", 3)); lines = max(1, sub.get("lineas", 1))
     maxw = sub["maxW"] * W - 2 * sub["box"].get("padX", 0)
-    up = sub.get("upper", True)
+    up = sub.get("upper", True); base = sub["size"]
+    def ancho(items, size):
+        t = " ".join(x["text"] for x in items); t = t.upper() if up else t
+        return ancho_texto(font_path, size, t, sub.get("tracking", 0)) + sub.get("gap", 18) * (len(items) - 1)
+    def cabe(items):
+        return lines > 1 or ancho(items, base * min_escala) <= maxw
     out, cur = [], []
     def cierra():
         if not cur: return
-        # repartir en líneas que quepan
-        ls, ln = [], []
-        for w in cur:
-            t = " ".join(x["text"] for x in ln + [w]); t = t.upper() if up else t
-            if ln and ancho_texto(font_path, sub["size"], t, sub.get("tracking", 0)) + sub.get("gap", 18) * len(ln) > maxw:
-                ls.append(ln); ln = []
-            ln.append(w)
-        if ln: ls.append(ln)
-        out.append({"t0": cur[0]["t0"], "t1": cur[-1]["t1"] + 0.35, "lines": ls}); cur.clear()
+        size = base
+        if lines == 1:
+            while ancho(cur, size) > maxw and size > base * min_escala: size -= 1
+            out.append({"t0": cur[0]["t0"], "t1": cur[-1]["t1"] + 0.35, "lines": [list(cur)], **({"size": size} if size != base else {})})
+        else:
+            ls, ln = [], []
+            for w in cur:
+                if ln and ancho(ln + [w], base) > maxw: ls.append(ln); ln = []
+                ln.append(w)
+            if ln: ls.append(ln)
+            out.append({"t0": cur[0]["t0"], "t1": cur[-1]["t1"] + 0.35, "lines": ls})
+        cur.clear()
     for k, w in enumerate(words):
         txt = re.sub(r"[.,;:!?¡¿\"“”]", "", w[2]).strip()
         if not txt: continue
         item = {"t0": round(w[0], 3), "t1": round(w[1], 3), "text": txt}
-        trial = " ".join(x["text"] for x in cur + [item]); trial = trial.upper() if up else trial
-        if cur and (len(cur) >= n * lines or (lines == 1 and ancho_texto(font_path, sub["size"], trial) + sub.get("gap", 18) * len(cur) > maxw)):
-            cierra()
+        if cur and (len(cur) >= n * lines or not cabe(cur + [item])): cierra()
         cur.append(item)
         nxt = words[k + 1] if k + 1 < len(words) else None
         if re.search(r"[.,;:!?]$", w[2]) or (nxt and nxt[0] - w[1] > 0.3): cierra()

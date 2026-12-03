@@ -6,7 +6,7 @@ import { AbsoluteFill, CalculateMetadataFunction, continueRender, delayRender, E
 // -> textos/gráficos -> destellos. Nada está fijo en el código: si la referencia no lo tiene, el estilo lo apaga.
 
 export type RWord = { t0: number; t1: number; text: string; key?: boolean };
-export type RPage = { t0: number; t1: number; lines: RWord[][] };
+export type RPage = { t0: number; t1: number; lines: RWord[][]; size?: number };
 export type RZoom = { t: number; s: number; x: number; y: number; ease: number; curve?: "suave" | "rapida" | "lineal" | "rebote" };
 export type RFont = { family: string; src?: string; weight?: number };
 export type RBox = { kind: "ninguna" | "solida" | "vidrio" | "barra" | "palabra"; color: string; radius: number; padX: number; padY: number; blur?: number; border?: string; shadow?: string };
@@ -132,7 +132,8 @@ const Captions: React.FC<{ pages: RPage[]; s: RSub }> = ({ pages, s }) => {
   const f = useCurrentFrame(); const { fps, width, height } = useVideoConfig(); const t = f / fps;
   const k = pages.findIndex((p, i) => t >= p.t0 && t < (pages[i + 1] ? Math.min(p.t1, pages[i + 1].t0) : p.t1));
   if (k < 0 || !s.on) return null;
-  return <Page p={pages[k]} s={s} next={pages[k + 1]} W={width} H={height} />;
+  const p = pages[k];
+  return <Page p={p} s={p.size ? { ...s, size: p.size } : s} next={pages[k + 1]} W={width} H={height} />;
 };
 
 const Texts: React.FC<{ texts: RText[]; base: RSub }> = ({ texts, base }) => {

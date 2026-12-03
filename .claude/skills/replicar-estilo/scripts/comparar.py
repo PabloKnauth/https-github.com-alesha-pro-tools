@@ -63,7 +63,9 @@ def main():
         fila("sonido: nivel efectos vs voz (dB)", RSO.get("nivel_efectos_vs_voz_db"), SO.get("nivel_efectos_vs_voz_db"), 3),
         fila("sonido: música", RSO["musica"]["hay_musica"], SO["musica"]["hay_musica"], None, "igual"),
         fila("sonido: LUFS", RSO["sonoridad"].get("lufs"), SO["sonoridad"].get("lufs"), 1.0),
-        fila("sonido: true peak", RSO["sonoridad"].get("true_peak"), SO["sonoridad"].get("true_peak"), 0.6),
+        # true peak es un techo: quedar por debajo no cambia el estilo; solo falla si lo supera
+        {**fila("sonido: true peak (techo)", RSO["sonoridad"].get("true_peak"), SO["sonoridad"].get("true_peak"), 0.3),
+         "ok": SO["sonoridad"].get("true_peak", 0) <= RSO["sonoridad"].get("true_peak", 0) + 0.3},
     ]
     ok = sum(r["ok"] for r in T)
     save_json({"puntaje": f"{ok}/{len(T)}", "tabla": T, "render": {"subtitulos": S, "camara": C["resumen"], "sonido": {k: SO[k] for k in ("conteo", "por_10s", "musica", "sonoridad")}}},
