@@ -93,6 +93,14 @@ Videos **sin rostro** (audio del cliente + tomas de producto del Drive). Plantil
   riser antes de la URL. Subtítulos y chips se ajustan al ancho real medido (margen 15 %) para no salirse del widget.
 - Audios del cliente llegan a 0 dBFS y a veces con ruido de fondo (a2, a5 ≈ −32 dBFS): mezcla final a −14 LUFS / −1,2 dBTP (`gj_voice` + `mix.py`).
 
+## Replicar estilo de una referencia (`.claude/skills/replicar-estilo`)
+
+Para "que se vea igual que esta referencia": `analizar.py` (mide subtítulos, fuente, cámara, efectos y sonoridad; separa la voz con
+MDX-Net para extraer los efectos limpios) → revisar `hojas/` con Read y corregir `estilo.json` → `aplicar.py --render` (plantilla
+`mi-reel/src/Replica.tsx`, subtítulos detrás de la persona con `matte.py`) → `comparar.py` hasta que todo esté ✓.
+Modelos en `~/.cache/replica/` (u2net_human_seg, Kim_Vocal_2 desde GitHub releases; Whisper small copiado ahí).
+Las reglas de cada cliente de este archivo mandan sobre la referencia.
+
 ## Sesiones en la nube (claude.ai/code)
 
 El contenedor tiene un proxy de red que bloquea algunos hosts. Lo que funciona:

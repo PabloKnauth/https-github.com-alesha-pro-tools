@@ -1,0 +1,176 @@
+import React from "react";
+import { AbsoluteFill, CalculateMetadataFunction, continueRender, delayRender, Easing, Freeze, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+
+// Plantilla genérica de la skill replicar-estilo: TODO el estilo viene medido de la referencia (estilo.json).
+// Capas: video (con cámara) -> subtítulos "detrás" -> persona recortada (matte con alfa, misma cámara) -> subtítulos delante
+// -> textos/gráficos -> destellos. Nada está fijo en el código: si la referencia no lo tiene, el estilo lo apaga.
+
+export type RWord = { t0: number; t1: number; text: string; key?: boolean };
+export type RPage = { t0: number; t1: number; lines: RWord[][] };
+export type RZoom = { t: number; s: number; x: number; y: number; ease: number; curve?: "suave" | "rapida" | "lineal" | "rebote" };
+export type RFont = { family: string; src?: string; weight?: number };
+export type RBox = { kind: "ninguna" | "solida" | "vidrio" | "barra" | "palabra"; color: string; radius: number; padX: number; padY: number; blur?: number; border?: string; shadow?: string };
+export type RSub = {
+  on: boolean; font: RFont; size: number; upper: boolean; tracking: number; lineH: number; gap: number;
+  fill: string; hi: string | null; hiMode: "activa" | "clave" | "ninguno" | "barra" | "acumulada";
+  dim: number; // opacidad de las palabras que aún no se dicen (1 = todas visibles; 0 = aparecen al decirse)
+  stroke: { color: string; px: number } | null; shadow: { color: string; dx: number; dy: number; blur: number } | null;
+  box: RBox; y: number; maxW: number; align: "center" | "left";
+  enter: { kind: "corte" | "pop" | "crece" | "desliza" | "fundido" | "escritura"; frames: number; s0: number; dy0: number; bounce: boolean };
+  exit: { kind: "corte" | "desvanece"; frames: number };
+  wordPop: number; wordEnter: "ninguna" | "pop" | "sube"; behind: boolean; keyColor?: string; keyScale?: number;
+};
+export type RText = { t0: number; t1: number; text: string; x: number; y: number; style?: Partial<RSub> };
+export type REstilo = {
+  sub: RSub; flash?: { color: string; frames: number; opacity: number };
+  grade?: string; vignette?: number; grain?: number; shake?: number; drift?: number; fonts?: RFont[];
+};
+export type ReplicaProps = {
+  video: string; matte?: string; duration: number; clipDur: number; width?: number; height?: number;
+  pages: RPage[]; zooms: RZoom[]; flashes: number[]; texts: RText[]; estilo: REstilo;
+};
+
+export const calcReplica: CalculateMetadataFunction<ReplicaProps> = ({ props }) => ({
+  durationInFrames: Math.max(1, Math.round(props.duration * 30)), width: props.width ?? 1080, height: props.height ?? 1920,
+});
+
+// ---------- fuentes: cargadas desde public/ (las baja fuente.py) ----------
+const loaded = new Set<string>();
+const useFonts = (fonts: RFont[]) => {
+  const [h] = React.useState(() => delayRender("fuentes"));
+  React.useEffect(() => {
+    const todo = fonts.filter((f) => f.src && !loaded.has(f.family + f.weight));
+    Promise.all(todo.map((f) => new FontFace(f.family, `url(${staticFile(f.src!)})`, { weight: String(f.weight ?? 400) }).load()
+      .then((ff) => { document.fonts.add(ff); loaded.add(f.family + f.weight); })))
+      .then(() => continueRender(h)).catch((e) => { console.error(e); continueRender(h); });
+  }, [fonts, h]);
+};
+
+// ---------- cámara ----------
+const EASES = {
+  suave: Easing.bezier(0.45, 0, 0.2, 1), rapida: Easing.bezier(0.2, 0.9, 0.1, 1), lineal: (x: number) => x,
+  rebote: Easing.bezier(0.3, 1.45, 0.5, 1),
+};
+const camera = (zs: RZoom[], t: number, drift: number) => {
+  if (!zs.length) return { s: 1, x: 50, y: 50 };
+  let i = 0;
+  while (i + 1 < zs.length && zs[i + 1].t <= t) i++;
+  const cur = zs[i], prev = zs[Math.max(0, i - 1)];
+  const e = EASES[cur.curve ?? "suave"];
+  const p = cur.ease > 0 && i > 0 ? e(Math.min(1, Math.max(0, (t - cur.t) / cur.ease))) : 1;
+  const lerp = (a: number, b: number) => a + (b - a) * p;
+  let lastHard = 0; for (let k = 0; k <= i; k++) if (zs[k].ease === 0) lastHard = zs[k].t;
+  const d = 1 + Math.min(drift * 4, (t - lastHard) * drift);
+  return { s: lerp(prev.s, cur.s) * d, x: lerp(prev.x, cur.x), y: lerp(prev.y, cur.y) };
+};
+const noise = (t: number, seed: number) => Math.sin(t * 12.9898 + seed) * 0.5 + Math.sin(t * 7.233 + seed * 3.1) * 0.3 + Math.sin(t * 23.71 + seed * 1.7) * 0.2;
+
+// ---------- subtítulos ----------
+const textStyle = (s: RSub): React.CSSProperties => ({
+  fontFamily: s.font.family, fontWeight: s.font.weight ?? 400, fontSize: s.size, lineHeight: s.lineH, letterSpacing: s.tracking,
+  whiteSpace: "nowrap", display: "inline-block",
+  WebkitTextStroke: s.stroke && s.stroke.px > 0 ? `${s.stroke.px * 2}px ${s.stroke.color}` : undefined,
+  paintOrder: "stroke fill",
+  textShadow: s.shadow ? `${s.shadow.dx}px ${s.shadow.dy}px ${s.shadow.blur}px ${s.shadow.color}` : undefined,
+});
+const boxStyle = (b: RBox): React.CSSProperties => b.kind === "ninguna" || b.kind === "palabra" ? {} : {
+  background: b.color, borderRadius: b.radius, padding: `${b.padY}px ${b.padX}px`,
+  backdropFilter: b.blur ? `blur(${b.blur}px) saturate(140%)` : undefined, WebkitBackdropFilter: b.blur ? `blur(${b.blur}px)` : undefined,
+  border: b.border, boxShadow: b.shadow,
+};
+
+const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number }> = ({ p, s, next, W, H }) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = f / fps;
+  const end = next ? Math.min(p.t1, next.t0) : p.t1;
+  const fi = f - p.t0 * fps;
+  const en = s.enter;
+  const a = en.kind === "corte" ? 1 : en.bounce
+    ? spring({ frame: fi, fps, config: { damping: 11, stiffness: 260 }, durationInFrames: Math.max(2, en.frames) })
+    : interpolate(fi, [0, Math.max(1, en.frames)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASES.rapida });
+  const ex = s.exit.kind === "desvanece" ? interpolate(f, [end * fps - s.exit.frames, end * fps], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
+  let tr = "", op = 1, clip: string | undefined;
+  if (en.kind === "pop" || en.kind === "crece") tr = `scale(${en.s0 + (1 - en.s0) * a})`;
+  if (en.kind === "desliza") tr = `translateY(${(1 - a) * en.dy0}px)`;
+  if (en.kind === "fundido" || en.kind === "pop" || en.kind === "crece" || en.kind === "desliza") op = Math.min(1, a * 1.6);
+  if (en.kind === "escritura") clip = `inset(0 ${(1 - a) * 100}% 0 0)`;
+  const all = p.lines.flat();
+  const activeIdx = all.findIndex((w, i) => t >= w.t0 - 0.03 && (i === all.length - 1 || t < all[i + 1].t0 - 0.03));
+  let k = -1;
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: s.y * H, transform: "translateY(-50%)", display: "flex", justifyContent: s.align === "left" ? "flex-start" : "center", paddingLeft: s.align === "left" ? 0.06 * W : 0 }}>
+      <div style={{ ...boxStyle(s.box), maxWidth: s.maxW * W, transform: tr, opacity: op * ex, clipPath: clip, display: "flex", flexDirection: "column", alignItems: s.align === "left" ? "flex-start" : "center" }}>
+        {p.lines.map((ln, li) => (
+          <div key={li} style={{ display: "flex", gap: s.gap, justifyContent: "center", flexWrap: "nowrap" }}>
+            {ln.map((w) => {
+              k++;
+              const on = t >= w.t0 - 0.03;
+              const act = k === activeIdx;
+              const key = !!w.key;
+              const wf = f - (w.t0 - 0.03) * fps;
+              const pop = spring({ frame: wf, fps, config: { damping: 10, stiffness: 300 } });
+              let color = s.fill;
+              if (s.hi && ((s.hiMode === "activa" && act) || (s.hiMode === "acumulada" && on) || (s.hiMode === "clave" && key))) color = s.hi;
+              if (key && s.keyColor) color = s.keyColor;
+              const sc = (act && s.wordPop !== 1 ? 1 + (s.wordPop - 1) * Math.min(1, pop) : 1) * (key && s.keyScale ? s.keyScale : 1);
+              const wop = on ? 1 : s.dim;
+              const wtr = s.wordEnter === "pop" && on ? `scale(${0.6 + 0.4 * Math.min(1.08, pop)})` : s.wordEnter === "sube" && on ? `translateY(${(1 - Math.min(1, pop)) * 0.25 * s.size}px)` : "";
+              const txt = s.upper ? w.text.toUpperCase() : w.text;
+              const bar = s.box.kind === "palabra" && (s.hiMode === "barra" ? act : true);
+              return (
+                <span key={k} style={{ ...textStyle(s), color, opacity: wop, transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
+                  ...(bar ? { background: s.box.color, borderRadius: s.box.radius, padding: `${s.box.padY}px ${s.box.padX}px` } : {}) }}>{txt}</span>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const Captions: React.FC<{ pages: RPage[]; s: RSub }> = ({ pages, s }) => {
+  const f = useCurrentFrame(); const { fps, width, height } = useVideoConfig(); const t = f / fps;
+  const k = pages.findIndex((p, i) => t >= p.t0 && t < (pages[i + 1] ? Math.min(p.t1, pages[i + 1].t0) : p.t1));
+  if (k < 0 || !s.on) return null;
+  return <Page p={pages[k]} s={s} next={pages[k + 1]} W={width} H={height} />;
+};
+
+const Texts: React.FC<{ texts: RText[]; base: RSub }> = ({ texts, base }) => {
+  const f = useCurrentFrame(); const { fps, width, height } = useVideoConfig(); const t = f / fps;
+  return <>{texts.filter((x) => t >= x.t0 && t < x.t1).map((x, i) => {
+    const s = { ...base, ...x.style, enter: { ...base.enter, ...(x.style?.enter ?? {}) } } as RSub;
+    const pg: RPage = { t0: x.t0, t1: x.t1, lines: x.text.split("\n").map((l) => l.split(" ").map((w) => ({ t0: x.t0, t1: x.t1, text: w }))) };
+    return <div key={i} style={{ position: "absolute", inset: 0, transform: `translateX(${(x.x - 0.5) * width}px)` }}>
+      <Page p={pg} s={{ ...s, y: x.y, hiMode: "ninguno", dim: 1, wordPop: 1 }} W={width} H={height} />
+    </div>;
+  })}</>;
+};
+
+export const Replica: React.FC<ReplicaProps> = (P) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = f / fps;
+  const E = P.estilo;
+  useFonts(React.useMemo(() => [E.sub.font, ...(E.fonts ?? [])], [E]));
+  const cam = camera(P.zooms, t, E.drift ?? 0);
+  const sh = E.shake ? { x: noise(t, 1) * E.shake, y: noise(t, 2) * E.shake } : { x: 0, y: 0 };
+  const camStyle: React.CSSProperties = { transform: `translate(${sh.x}px, ${sh.y}px) scale(${cam.s})`, transformOrigin: `${cam.x}% ${cam.y}%` };
+  const frozen = t > P.clipDur;
+  const vid = (src: string, transparent?: boolean) => {
+    const v = <OffthreadVideo src={staticFile(src)} transparent={transparent} muted={transparent} style={{ width: "100%", height: "100%", objectFit: "cover" }} />;
+    return frozen ? <Freeze frame={Math.floor(P.clipDur * fps) - 1}>{v}</Freeze> : v;
+  };
+  const fl = E.flash && P.flashes.some((x) => t >= x && t < x + E.flash!.frames / fps)
+    ? E.flash.opacity * (1 - (t - P.flashes.filter((x) => t >= x).slice(-1)[0]) * fps / E.flash.frames) : 0;
+  return (
+    <AbsoluteFill style={{ backgroundColor: "black", overflow: "hidden" }}>
+      <AbsoluteFill style={{ ...camStyle, filter: E.grade }}>{vid(P.video, true)}</AbsoluteFill>
+      {E.vignette ? <AbsoluteFill style={{ background: `radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,${E.vignette}) 100%)` }} /> : null}
+      {E.sub.behind && P.matte ? <Captions pages={P.pages} s={E.sub} /> : null}
+      {E.sub.behind && P.matte ? <AbsoluteFill style={{ ...camStyle, filter: E.grade }}>{vid(P.matte, true)}</AbsoluteFill> : null}
+      {!(E.sub.behind && P.matte) ? <Captions pages={P.pages} s={E.sub} /> : null}
+      <Texts texts={P.texts} base={E.sub} />
+      {fl > 0 ? <AbsoluteFill style={{ background: E.flash!.color, opacity: fl }} /> : null}
+      {E.grain ? <AbsoluteFill style={{ opacity: E.grain, mixBlendMode: "overlay",
+        backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' seed='${f % 8}'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")` }} /> : null}
+    </AbsoluteFill>
+  );
+};
