@@ -84,9 +84,10 @@ def proponer_estilo(A, meta, out, publico):
         font = {"family": familia(fid), "weight": w, "src": f"replica/fonts/{os.path.basename(fp)}"}
         # tamaño: altura de mayúscula medida / proporción de mayúscula de la fuente
         alto = [c["top"][0][3].get("alto_tinta_px") for c in A["fuente_candidatas"] if c["top"][0][3].get("alto_tinta_px")]
-        if alto: sub["size"] = int(round(np.median(alto) * esc / cap_ratio(fp)))
+        sub["size_por_mayuscula"] = int(round(np.median(alto) * esc / cap_ratio(fp))) if alto else None
+    # tamaño: la caja del OCR mide ≈ 0.95 × font-size (calibrado midiendo nuestros renders); más estable que la mayúscula
+    sub["size"] = int(round(lh / 0.95))
     sub["font"] = font
-    sub.setdefault("size", int(round(lh * 0.95)))
     est["sub"] = sub
     # cámara
     tomas = C["tomas"]; cortes = C["cortes"]

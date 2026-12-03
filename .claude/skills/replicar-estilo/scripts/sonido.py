@@ -113,8 +113,8 @@ def musica(x, palabras, dur, v=None):
     per = int(round(60 / float(np.atleast_1d(tempo)[0]) * 22050 / 512))
     reg = float(ac[per]) if 0 < per < len(ac) else 0.0
     chroma = librosa.feature.chroma_cqt(y=y, sr=22050)
-    estab = float(np.mean(np.max(chroma, 0)))
-    hay = bed > -32 and (reg > 0.25 or estab > 0.55)
+    estab = float(np.mean(np.std(chroma, 1)))  # variación de la armonía (informativa)
+    hay = bed > -30 and reg > 0.3
     return {"hay_musica": bool(hay), "nivel_huecos_vs_voz_db": round(bed, 1), "bpm": round(float(np.atleast_1d(tempo)[0]), 1),
             "regularidad": round(reg, 2), "tonalidad_estable": round(estab, 2)}
 

@@ -376,9 +376,11 @@ def resumen(items, meta):
     if not S: return {"hay_subtitulos": False}
     rell = _grupos_color([x["colores"]["relleno"] for x in S if x["colores"].get("relleno")])
     acc = _grupos_color([x["colores"]["acento"] for x in S if x["colores"].get("acento")])
-    fill = rell[0][0] if rell else None
-    # si el acento más común coincide con un "relleno" minoritario, son páginas de una sola palabra activa
     resaltado = acc[0][0] if acc else (rell[1][0] if len(rell) > 1 and rell[1][1] >= 0.15 * len(S) else None)
+    # relleno: el grupo más frecuente que no sea el resaltado (en páginas cortas la palabra activa domina el recorte)
+    dist = lambda a, b: float(np.linalg.norm(np.array([int(a[i:i + 2], 16) - int(b[i:i + 2], 16) for i in (1, 3, 5)])))
+    noacc = [r for r in rell if not resaltado or dist(r[0], resaltado) > 45]
+    fill = (noacc[0][0] if noacc and noacc[0][1] >= 0.15 * len(S) else (rell[0][0] if rell else None))
     alto = float(np.median([x["alto_linea_px"] for x in S]))
     out = {"hay_subtitulos": True, "paginas": len(S),
            "y_centro_norm": round(float(np.median([x["y_centro_norm"] for x in S])), 4),

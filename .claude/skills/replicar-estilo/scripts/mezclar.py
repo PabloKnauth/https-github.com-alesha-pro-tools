@@ -16,10 +16,17 @@ def leer(p):
     return np.frombuffer(b, np.float32).reshape(-1, 2).copy()
 
 
+HOP = 240  # 5 ms, igual que sonido.py
+
+
+def env5(x):
+    m = x.mean(1) if x.ndim == 2 else x; n = len(m) // HOP
+    return np.sqrt((m[:n * HOP].reshape(n, HOP) ** 2).mean(1))
+
+
 def rms_activo(x):
-    m = x.mean(1); n = len(m) // 2400
-    e = np.sqrt((m[:n * 2400].reshape(n, 2400) ** 2).mean(1))
-    return float(np.percentile(e[e > 0], 80)) if (e > 0).any() else 1e-3
+    e = env5(x)
+    return float(np.percentile(e[e > 0], 90)) if (e > 0).any() else 1e-3
 
 
 def mezclar(voz, plan, out, lufs=-14.0, tp=-1.2):
@@ -34,11 +41,8 @@ def mezclar(voz, plan, out, lufs=-14.0, tp=-1.2):
         k = e["archivo"]
         if k not in cache: cache[k] = leer(os.path.join(P["biblioteca"], k + ".wav"))
         s = cache[k]
-        sr_ = np.sqrt((s.mean(1) ** 2).mean()) + 1e-9
-        # el nivel se refiere al RMS de la parte fuerte del efecto (±60 ms del pico)
         pk = int(idx.get(k, {}).get("peak_at", 0) * SR)
-        core = s[max(0, pk - 2880):pk + 2880]
-        cr = np.sqrt((core.mean(1) ** 2).mean()) + 1e-9 if len(core) else sr_
+        cr = float(env5(s).max()) + 1e-9  # pico de energía en 5 ms (como lo mide sonido.py)
         g = vr * 10 ** (e.get("db", -12) / 20) / cr
         off = {"pico": pk, "inicio": 0, "fin": len(s)}.get(e.get("alinear", "pico"), pk)
         i = int(e["t"] * SR) - off

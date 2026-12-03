@@ -69,6 +69,8 @@ def analizar(path, meta=None):
         rn = max(res[max(1, i - 3):i].max() if i > 1 else 0, res[i + 1:i + 4].max() if i + 1 < n else 0)
         jump = res[i] > max(rmed + 8 * rmad, 3.0) and res[i] > 2.0 * max(rn, 0.5)
         if strong or (hd[i] > 0.35 and d[i] > 2 * max(neigh, 1)) or jump:
+            # zoom rápido de cámara (mismo contenido, transformación limpia): residuo bajo frente al cambio -> no es corte
+            if T[i][4] > 0.5 and res[i] < 0.45 * d[i] and abs(T[i][0] - 1) > 0.01: continue
             cuts.append(i)
     # fundidos: cambio gradual sostenido (opcional, informativo)
     lap = np.array([cv2.Laplacian(g, cv2.CV_64F).var() for g in G])
@@ -91,7 +93,7 @@ def analizar(path, meta=None):
             return float(np.sqrt(((v - sm) ** 2).mean()))
         # golpes de zoom dentro de la toma (zoom digital rápido): cambio > 4 % en <= 3 cuadros
         punches = []
-        for i in range(3, len(S)):
+        for i in range(6, len(S) - 2):  # lejos del borde de la toma: ahí el "zoom" es el propio corte
             r = S[i] / S[i - 3]
             if abs(r - 1) > 0.04 and (not punches or (a + i) / fps - punches[-1]["t"] > 0.25):
                 punches.append({"t": round((a + i - 3) / fps, 3), "ratio": round(float(r), 3), "frames": 3})
