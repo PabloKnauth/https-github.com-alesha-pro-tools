@@ -387,6 +387,7 @@ def resumen(items, meta):
            "ancho_max_norm": round(float(np.percentile([x["ancho_norm"] for x in S], 90)), 3),
            "palabras_por_pagina": {"mediana": float(np.median([x["palabras"] for x in S])), "max": int(max(x["palabras"] for x in S))},
            "lineas_max": int(max(x["lineas"] for x in S)),
+           "lineas_tipicas": int(round(float(np.median([x["lineas"] for x in S])))),
            "mayusculas": bool(np.median([x["mayusculas"] for x in S]) > 0.8),
            "relleno": fill, "resaltado": resaltado, "colores_relleno": rell[:4], "colores_acento": acc[:4],
            "modo_resaltado": _moda([x.get("acento_modo") for x in S]),

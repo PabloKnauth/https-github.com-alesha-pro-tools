@@ -38,7 +38,7 @@ def proponer_estilo(A, meta, out, publico):
            "hiMode": {"palabra activa (se mueve)": "activa", "palabra clave fija": "clave"}.get(S.get("modo_resaltado"), "ninguno"),
            "dim": 1.0, "y": S.get("y_centro_norm", 0.75), "maxW": min(0.92, (S.get("ancho_max_norm") or 0.8) + 0.08), "align": "center",
            "stroke": None, "shadow": None, "wordPop": 1.0, "wordEnter": "ninguna", "behind": bool(S.get("detras_de_persona")),
-           "palabras_por_pagina": int(S.get("palabras_por_pagina", {}).get("mediana", 3) or 3), "lineas": int(S.get("lineas_max", 1) or 1),
+           "palabras_por_pagina": int(S.get("palabras_por_pagina", {}).get("mediana", 3) or 3), "lineas": int(S.get("lineas_tipicas") or round(np.median([p["lineas"] for p in A["subtitulos"]["paginas"] if p["es_subtitulo"]] or [1]))),
            "enter": {"kind": "corte", "frames": 4, "s0": 0.85, "dy0": 30, "bounce": False}, "exit": {"kind": "corte", "frames": 3}}
     if S.get("hi") is None and sub["hi"] is None: sub["hiMode"] = "ninguno"
     if S.get("contorno"): sub["stroke"] = {"color": S["contorno"], "px": round((S.get("contorno_px") or 3) * esc)}
