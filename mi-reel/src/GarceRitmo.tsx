@@ -150,14 +150,14 @@ const Title: React.FC<{ t: GRText }> = ({ t }) => {
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-start" }}>
       <div style={{ position: "absolute", top: `${t.y * 100}%`, transform: "translateY(-50%)", width: "100%", textAlign: "center",
-        color: "#fff", textShadow: "0 3px 16px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.35)", opacity: 1 - exitK,
+        color: "#fff", textShadow: "0 3px 18px rgba(0,0,0,0.62), 0 1px 4px rgba(0,0,0,0.45)", opacity: 1 - exitK,
         filter: exitK > 0.02 ? `blur(${exitK * 10}px)` : undefined }}>
         {t.lines.map((ln, li) => (
           <div key={li} style={{ lineHeight: 1.05, marginTop: li ? 6 : 0 }}>
             {ln.map((w, i) => {
               const d = wi++ * 3;
               const k = interpolate(f, [d, d + 10], [0, 1], { ...cl, easing: outQ });
-              const ks = w.kind === "clave" ? 1.45 : w.kind === "acento" ? 1.1 : 0.72;
+              const ks = w.kind === "clave" ? 1.4 : w.kind === "acento" ? 1.12 : 1.0;
               let st: React.CSSProperties = { display: "inline-block", margin: "0 0.14em", fontSize: size * ks, ...WORD_STYLE[w.kind] };
               if (t.anim === "desenfoque") st = { ...st, opacity: k, filter: `blur(${(1 - k) * 14}px)`, letterSpacing: `${0.02 + (1 - k) * 0.35}em`, transform: `scale(${1 + 0.1 * (1 - k)})` };
               else if (t.anim === "barrido") st = { ...st, clipPath: `inset(0 ${(1 - k) * 100}% 0 0)`, transform: `translateX(${(1 - k) * -18}px)` };
