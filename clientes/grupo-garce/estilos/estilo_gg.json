@@ -3,14 +3,14 @@
   "on": true,
   "upper": false,
   "tracking": -1.5,
-  "keyTracking": -7,
-  "lineH": 0.98,
+  "keyTracking": -9,
+  "lineH": 1.08,
   "gap": 13,
   "fill": "#FAFAF7",
   "hi": null,
   "hiMode": "ninguno",
   "dim": 1.0,
-  "y": 0.5,
+  "y": 0.31,
   "maxW": 0.86,
   "align": "center",
   "stroke": null,
@@ -52,7 +52,7 @@
    "weight": 700,
    "src": "replica/fonts/poppins-latin-700-normal.woff"
   },
-  "keyScale": 3.6,
+  "keyScale": 5.2,
   "altFont": {
    "family": "Playfair Display",
    "weight": 600,
@@ -62,8 +62,9 @@
   "palabras_por_pagina": 1,
   "lineas": 3,
   "keyColor": "#DCE23C",
-  "keyOpacity": 0.8,
-  "keyFit": 0.6
+  "keyOpacity": 0.82,
+  "keyFit": 0.56,
+  "keyMaxW": 0.98
  },
  "camara": {
   "cambio_encuadre_en_cortes": 1.08,

@@ -18,7 +18,7 @@ export type RSub = {
   box: RBox; y: number; maxW: number; align: "center" | "left";
   enter: { kind: "corte" | "pop" | "crece" | "desliza" | "fundido" | "escritura" | "desenfoque"; frames: number; s0: number; dy0: number; bounce: boolean; blur0?: number };
   exit: { kind: "corte" | "desvanece"; frames: number };
-  wordPop: number; wordEnter: "ninguna" | "pop" | "sube"; behind: boolean | "clave"; keyColor?: string; keyOpacity?: number; keyFit?: number; keyScale?: number;
+  wordPop: number; wordEnter: "ninguna" | "pop" | "sube"; behind: boolean | "clave"; keyColor?: string; keyOpacity?: number; keyFit?: number; keyMaxW?: number; keyScale?: number;
   // tipografía de dos niveles: palabra clave con otra fuente/peso (keyFont) y acentos (alt) con una tercera (altFont)
   keyFont?: RFont; altFont?: RFont; keyTracking?: number;
 };
@@ -102,11 +102,12 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number; la
   let k = -1;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: s.y * H, transform: "translateY(-50%)", display: "flex", justifyContent: s.align === "left" ? "flex-start" : "center", paddingLeft: s.align === "left" ? 0.06 * W : 0 }}>
-      <div style={{ ...boxStyle(s.box), maxWidth: s.maxW * W, transform: tr, opacity: op * ex, clipPath: clip, filter: fil, display: "flex", flexDirection: "column", alignItems: s.align === "left" ? "flex-start" : "center" }}>
+      <div style={{ ...boxStyle(s.box), maxWidth: Math.max(s.maxW, s.keyMaxW ?? 0) * W, transform: tr, opacity: op * ex, clipPath: clip, filter: fil, display: "flex", flexDirection: "column", alignItems: s.align === "left" ? "flex-start" : "center" }}>
         {p.lines.map((ln, li) => (
           <div key={li} style={{ display: "flex", gap: s.gap, justifyContent: "center", flexWrap: "nowrap" }}>
             {ln.map((w) => {
               k++;
+              const kc = ln.filter((x) => x.key).reduce((n, x) => n + x.text.length + 1, -1); // letras de las claves del renglón
               const on = t >= w.t0 - 0.03;
               const act = k === activeIdx;
               const key = !!w.key;
@@ -116,9 +117,8 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number; la
               if (s.hi && ((s.hiMode === "activa" && act) || (s.hiMode === "acumulada" && on) || (s.hiMode === "clave" && key))) color = s.hi;
               if (key && s.keyColor) color = s.keyColor;
               const sc = act && s.wordPop !== 1 ? 1 + (s.wordPop - 1) * Math.min(1, pop) : 1;
-              const txt0 = s.upper ? w.text.toUpperCase() : w.text;
               let fz = s.size * (key && s.keyScale ? s.keyScale : 1); // tamaño real (no transform) para que el renglón ocupe su lugar
-              if (key && s.keyFit) fz = Math.min(fz, (s.maxW * W) / Math.max(1, txt0.length * s.keyFit)); // clave gigante que cabe a lo ancho
+              if (key && s.keyFit) fz = Math.min(fz, ((s.keyMaxW ?? s.maxW) * W) / Math.max(1, kc * s.keyFit)); // clave gigante que cabe a lo ancho
               const hide = (layer === "atras" && !key) || (layer === "frente" && key);
               const wop = (on ? 1 : s.dim) * (key && s.keyOpacity !== undefined ? s.keyOpacity : 1);
               const wtr = s.wordEnter === "pop" && on ? `scale(${0.6 + 0.4 * Math.min(1.08, pop)})` : s.wordEnter === "sube" && on ? `translateY(${(1 - Math.min(1, pop)) * 0.25 * s.size}px)` : "";

@@ -39,7 +39,7 @@ description: Videos de Grupo Garce (inmobiliaria en Querétaro): recorridos y an
 |---|---|---|
 | anuncio1 | a1_7416 + a1_7418 | aprobado |
 | anuncio2 | a2_7420 | aprobado |
-| anuncio3 (lona VENTA) | a3_7422 | v3: pausas ≤0,45 s, golpes al bolsillo recuperados (50,1 y 50,5 s) con monedas/billetes + tintineo |
+| anuncio3 (lona VENTA) | a3_7422 | v4: palabra clave amarilla traslúcida detrás de la persona (en revisión; los otros 2 anuncios esperan a que se apruebe este). v3: pausas ≤0,45 s, golpes al bolsillo recuperados (50,1 y 50,5 s) con monedas/billetes + tintineo |
 | video1 (Casa Esencia) | v1_1 | v2: sin repetición del patio, "También" completo, zonas iluminadas |
 | amenidades | amen_7393 + `musica.py` | aprobado |
 | ritmo A cinemática / B energética | amen + v1 + omar + a2 | v2 con efectos (GarceRitmo) |
@@ -76,3 +76,9 @@ Desde `.claude/skills/replicar-estilo/scripts` (W = `clientes/grupo-garce`, ruta
 3. `tomas.py tomas_A.json mi-reel/public/replica/ritmo2` (tomas exactas al cuadro, rampas `vel:[v0,v1]`, brillo de zonas).
 4. `sfx_mix.py cancion.mp3 sfx_A.json 24.967 mi-reel/public/replica/ritmo2/mix_A.wav` (whoosh/golpe/impacto/subida sintetizados, −14 LUFS).
 5. `npx remotion render GarceRitmo out.mp4 --props=props_A.json …` (desde `mi-reel/`).
+
+## Palabra clave amarilla detrás de la persona (pedido del cliente, dic 2026)
+Como en sus referencias: la clave gigante en amarillo lima traslúcido `#DCE23C` (opacidad 0,82) **detrás** de la persona y las palabras
+chicas blancas delante. En `estilo_gg*.json`: `behind: "clave"`, `keyScale 5.2`, `keyFit 0.56` (ancho por renglón de claves),
+`keyMaxW 0.98`, `keyTracking -9`, `y 0.31` (a la altura de cabeza/hombros: en el torso la tapa casi entera), `lineH 1.08`.
+`Replica.tsx` dibuja dos capas (claves bajo el matte, resto encima). Previsualizar con `npx remotion still … --frame=N --scale=0.33`.
