@@ -153,3 +153,12 @@ Estándar de edición: `mi-reel/src/YahirShop.tsx` + `sfx/yahir_specs.py` (zooms
 - **Gancho**: en "…el LOGO que te gusta" entran logos de marcas de gorras (`logo_barbas`, `logo_newera`) con corazón coral, arriba
   (y 250, w 260: en esa toma la cara está alta) a ambos lados; salen en "Mejor fíjate".
 - Pendiente: sus efectos de sonido originales (videos anteriores) y logos del manual de marca; mientras, `pinky_lib`.
+
+### Grupo Garce (cliente: inmobiliaria en Querétaro; venta de propiedades)
+
+- Nombre confirmado por el usuario: **Grupo Garce** (Whisper lo oye "Garse"). En los guiones la "luna" es la **lona** de VENTA.
+- Estilo (referencias del cliente, recorridos de casas): tipografía de dos niveles — palabra suelta Poppins 300 con corte seco al centro,
+  clave Poppins 700 ×2 y acento Playfair Display itálica; sin caja ni contorno, sombra suave. Ver `replicar-estilo` → "Casos aprendidos".
+- Imagen intacta (solo LUT HLG→SDR). Quitar trabas/repeticiones cortando por tramos buenos; cambio de encuadre 1.08 en cada unión.
+- `v1_1` (Casa Esencia) trae la burbuja de selfie grabada arriba a la derecha: para tomas limpias recortar `crop=777:1382:0:538`.
+- Música: pista original 117 BPM bajo la voz (−10 dB del p90); en montajes de puras imágenes, la canción que mande el cliente con cortes al pulso exacto.
