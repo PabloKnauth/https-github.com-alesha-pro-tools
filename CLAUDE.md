@@ -25,7 +25,7 @@ Whisper y preguntar al usuario las palabras dudosas (prob < 0,5); nada con copyr
 (biblioteca en `mi-reel/sfx/myinstants/` con `index.json` por clase: whoosh, pop, dinero…; agregar ahí los nuevos, recortados y
 anotando la URL; descartar los de videojuegos/marcas/series). No sintetizar efectos ni usar los extraídos de referencias.
 **Los subtítulos nunca tapan la cara** de quien habla (ver `clientes/grupo-garce/scripts/subir_claves.py`).
-**Voz a cámara clara y sin eco**: `clientes/grupo-garce/scripts/voz_limpia.py` (WPE + EQ) y pasar `--voz` a `aplicar.py`.
+**Voz a cámara**: el usuario prefirió la voz original (solo `--limpiar-voz` ligero) a la desreverberada con `clientes/grupo-garce/scripts/voz_limpia.py`; usar esta solo si la piden.
 
 ## Replicar estilo de una referencia (`.claude/skills/replicar-estilo`)
 
