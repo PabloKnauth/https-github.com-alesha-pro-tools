@@ -39,7 +39,7 @@ description: Videos de Grupo Garce (inmobiliaria en Querétaro): recorridos y an
 |---|---|---|
 | anuncio1 | a1_7416 + a1_7418 | aprobado |
 | anuncio2 | a2_7420 | aprobado |
-| anuncio3 (lona VENTA) | a3_7422 | v4: palabra clave amarilla traslúcida detrás de la persona (en revisión; los otros 2 anuncios esperan a que se apruebe este). v3: pausas ≤0,45 s, golpes al bolsillo recuperados (50,1 y 50,5 s) con monedas/billetes + tintineo |
+| anuncio3 (lona VENTA) | a3_7422 | v6: sin el conteo inicial (empieza en "Oye, Mar"), voz sin eco (`voz_limpia.py`), sonidos de myinstants (monedas en golpes vía `--sfx-extra specs/a3_sfx_extra.json`), clave amarillo tornasol tipo mica, subtítulos nunca sobre la cara. v4: palabra clave amarilla traslúcida detrás de la persona (en revisión; los otros 2 anuncios esperan a que se apruebe este). v3: pausas ≤0,45 s, golpes al bolsillo recuperados (50,1 y 50,5 s) con monedas/billetes + tintineo |
 | video1 (Casa Esencia) | v1_1 | v2: sin repetición del patio, "También" completo, zonas iluminadas |
 | amenidades | amen_7393 + `musica.py` | aprobado |
 | ritmo A cinemática / B energética | amen + v1 + omar + a2 | v2 con efectos (GarceRitmo) |
@@ -86,3 +86,11 @@ chicas blancas delante. En `estilo_gg*.json`: `behind: "clave"`, `keyScale 5.2`,
 `python3 $W/scripts/subir_claves.py out/X/props.json mi-reel/public/replica/gg_X/persona.webm` → mide la cabeza en el matte (con el zoom
 de cámara) y pone `y` (y `ks` si no cabe, mín. 2,6×) para que lo de antes + la clave queden arriba; lo de después puede ir al frente
 sobre la cabeza. Luego `npx remotion render … --props=out/X/props.json` + mux con `mezcla.wav` (comando en el log de aplicar). Previsualizar con `npx remotion still … --frame=N --scale=0.33`.
+
+## Pedidos del cliente vigentes (dic 2026, aplican a todo lo que sigue)
+- Subtítulos **nunca** sobre la cara: `subir_claves.py` (clave + lo de antes encima de la cabeza; lo de después baja al pecho con `ady`).
+- Clave en **amarillo tornasol / mica de visor**: `keyGrad` (degradado amarillo brillante con reflejo que corre) + `keyGlow`.
+- Voz a cámara sin eco: `voz_limpia.py corte.mov voz.wav` (WPE retardo 1, 30 coef. a 5,3 ms + supresión de reverberación tardía
+  RT60 0,5 s; medido: cola −6,7 dB a 20–80 ms) → `aplicar.py --voz voz.wav` **sin** `--limpiar-voz`.
+- Todos los efectos de sonido de myinstants.com (`mi-reel/sfx/myinstants/`); ya no se sintetizan (`sfx_monedas.py` queda obsoleto).
+- Quitar conteos ("uno, dos…") del inicio de los crudos.
