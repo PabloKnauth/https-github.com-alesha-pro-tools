@@ -1,5 +1,5 @@
 """Voz clara y sin eco para videos hablados (el cliente notó eco y voz poco clara en anuncio3 v5).
-Uso: python3 voz_limpia.py clip.mov voz_limpia.wav [taps=30] [retardo=1] [iter=3] [rt60=0.5]
+Uso: python3 voz_limpia.py clip.mov voz_limpia.wav [taps=30] [retardo=1] [iter=3] [rt60=0.8] [sobre=2.0] [piso_db=-20]
 1) WPE (Weighted Prediction Error, desreverberación por predicción lineal retardada en STFT) escrito aquí en numpy:
    quita la cola de la sala sin tocar el sonido directo.
 2) Cadena ffmpeg: paso alto 80 Hz, −3 dB en 300 Hz (caja/encierro), +3 dB en 3,2 kHz (presencia/inteligibilidad),
@@ -14,7 +14,9 @@ K = int(sys.argv[3]) if len(sys.argv) > 3 else 30
 D = int(sys.argv[4]) if len(sys.argv) > 4 else 1
 IT = int(sys.argv[5]) if len(sys.argv) > 5 else 3
 SR, NF, HOP = 48000, 1024, 256  # trama de 5,3 ms: retardo 1 y 30 coeficientes cubren ~5–165 ms (reflexiones tempranas incluidas)
-RT60 = float(sys.argv[6]) if len(sys.argv) > 6 else 0.5   # reverberación tardía: supresión espectral (Lebart) tras WPE
+RT60 = float(sys.argv[6]) if len(sys.argv) > 6 else 0.8
+OVER = float(sys.argv[7]) if len(sys.argv) > 7 else 2.0   # sobre-resta de la cola tardía
+PISO = float(sys.argv[8]) if len(sys.argv) > 8 else -20  # dB mínimos de ganancia   # reverberación tardía: supresión espectral (Lebart) tras WPE
 x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vn", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
                                  capture_output=True).stdout, np.float32).astype(np.float64)
 _, _, Y = stft(x, SR, nperseg=NF, noverlap=NF - HOP)  # (F, T)
@@ -37,11 +39,11 @@ for f0 in range(0, F, 48):  # por bloques de frecuencia para no agotar la memori
         Zb = Yb - np.einsum("fk,ftk->ft", G.conj(), Xd)
     Z[f0:f0 + 48] = Zb
 # reverberación tardía (modelo exponencial): PSD tardía = e^(-2·δ·Td) · PSD suavizada retrasada Td; ganancia con piso −12 dB
-d = 3 * np.log(10) / RT60; Nd = int(0.05 * SR / HOP)
+d = 3 * np.log(10) / RT60; Nd = int(0.03 * SR / HOP)
 Pz = np.abs(Z) ** 2; Ps = np.zeros_like(Pz); a_ = np.exp(-2 * d * HOP / SR)
 for t in range(1, T): Ps[:, t] = a_ * Ps[:, t - 1] + (1 - a_) * Pz[:, t]
 Pl = np.zeros_like(Pz); Pl[:, Nd:] = np.exp(-2 * d * Nd * HOP / SR) * Ps[:, :-Nd]
-g = np.clip(1 - 1.2 * Pl / np.maximum(Pz, 1e-12), 10 ** (-12 / 20), 1)
+g = np.clip(1 - OVER * Pl / np.maximum(Pz, 1e-12), 10 ** (PISO / 20), 1)
 g = np.apply_along_axis(lambda r: np.convolve(r, np.ones(3) / 3, "same"), 1, g)  # sin "ruido musical"
 Z = Z * g
 _, z = istft(Z, SR, nperseg=NF, noverlap=NF - HOP)

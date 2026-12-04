@@ -39,7 +39,7 @@ description: Videos de Grupo Garce (inmobiliaria en Querétaro): recorridos y an
 |---|---|---|
 | anuncio1 | a1_7416 + a1_7418 | aprobado |
 | anuncio2 | a2_7420 | aprobado |
-| anuncio3 (lona VENTA) | a3_7422 | v6: sin el conteo inicial (empieza en "Oye, Mar"), voz sin eco (`voz_limpia.py`), sonidos de myinstants (monedas en golpes vía `--sfx-extra specs/a3_sfx_extra.json`), clave amarillo tornasol tipo mica, subtítulos nunca sobre la cara. v4: palabra clave amarilla traslúcida detrás de la persona (en revisión; los otros 2 anuncios esperan a que se apruebe este). v3: pausas ≤0,45 s, golpes al bolsillo recuperados (50,1 y 50,5 s) con monedas/billetes + tintineo |
+| anuncio3 (lona VENTA) | a3_7422 | v7: sin "¿Cómo que me pasas esta agua?" (último tramo desde 69,40) y por eso sin la toma del piso ni cámara lenta (al cliente no le gusta bajar la velocidad), voz con supresión más fuerte (RT60 0,8, sobre-resta 2, piso −20 dB), subtítulos 70 px, g/j/p sin cortar. Todo el flujo en `scripts/anuncio3_completo.sh`. v6: sin el conteo inicial (empieza en "Oye, Mar"), voz sin eco (`voz_limpia.py`), sonidos de myinstants (monedas en golpes vía `--sfx-extra specs/a3_sfx_extra.json`), clave amarillo tornasol tipo mica, subtítulos nunca sobre la cara. v4: palabra clave amarilla traslúcida detrás de la persona (en revisión; los otros 2 anuncios esperan a que se apruebe este). v3: pausas ≤0,45 s, golpes al bolsillo recuperados (50,1 y 50,5 s) con monedas/billetes + tintineo |
 | video1 (Casa Esencia) | v1_1 | v2: sin repetición del patio, "También" completo, zonas iluminadas |
 | amenidades | amen_7393 + `musica.py` | aprobado |
 | ritmo A cinemática / B energética | amen + v1 + omar + a2 | v2 con efectos (GarceRitmo) |
@@ -93,4 +93,6 @@ sobre la cabeza. Luego `npx remotion render … --props=out/X/props.json` + mux 
 - Voz a cámara sin eco: `voz_limpia.py corte.mov voz.wav` (WPE retardo 1, 30 coef. a 5,3 ms + supresión de reverberación tardía
   RT60 0,5 s; medido: cola −6,7 dB a 20–80 ms) → `aplicar.py --voz voz.wav` **sin** `--limpiar-voz`.
 - Todos los efectos de sonido de myinstants.com (`mi-reel/sfx/myinstants/`); ya no se sintetizan (`sfx_monedas.py` queda obsoleto).
-- Quitar conteos ("uno, dos…") del inicio de los crudos.
+- Quitar conteos ("uno, dos…") del inicio de los crudos y frases ajenas al guion (p. ej. "¿me pasas esta agua?").
+- **No bajar la velocidad** del video para tapar tomas: mejor recortar.
+- Subtítulos chicos a 70 px (antes 58).

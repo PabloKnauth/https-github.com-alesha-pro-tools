@@ -133,7 +133,9 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number; la
                   // amarillo tornasol tipo mica de visor: degradado brillante con reflejo que corre sobre las letras
                   ...(key && s.keyGrad ? { backgroundImage: s.keyGrad, backgroundSize: "260% 100%", backgroundPosition: `${(110 - ((t * 18) % 160))}% 0`,
                     WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent",
-                    filter: s.keyGlow ? `drop-shadow(${s.keyGlow})` : undefined } : {}), transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
+                    filter: s.keyGlow ? `drop-shadow(${s.keyGlow})` : undefined,
+                    // el degradado se recorta a la caja de la letra: holgura arriba/abajo para que no se corten g, j, p, q, y ni acentos
+                    padding: "0.12em 0.06em 0.26em", margin: "-0.12em -0.06em -0.26em" } : {}), transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
                   ...(bar ? { background: s.box.color, borderRadius: s.box.radius, padding: `${s.box.padY}px ${s.box.padX}px` } : {}) }}>{txt}</span>
               );
             })}
