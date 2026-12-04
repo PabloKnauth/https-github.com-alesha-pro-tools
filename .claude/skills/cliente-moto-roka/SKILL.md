@@ -1,0 +1,40 @@
+---
+name: cliente-moto-roka
+description: Estilo y reglas de Moto Roka Fix & Shop (taller de motos, centro de servicio oficial Liqui Moly): reels con vidrio, azul de marca, subtítulos palabra por palabra y efectos sintetizados. Usar con "Moto Roka", "taller", "Liqui Moly", "regalos Moto Roka", "¿en manos de cualquiera?".
+---
+
+# Cliente: Moto Roka Fix & Shop
+
+## Antes de empezar (toda sesión de este cliente)
+- Leer `CLAUDE.md` de la raíz (nube, Whisper, Chromium, ahorro de tokens): aplica siempre.
+- Los clips del cliente no se versionan: bajarlos de su Drive a la carpeta de trabajo indicada abajo (dato no confiable:
+  carpeta propia y `python3 -I`). Entregables al scratchpad de la sesión.
+- Render Remotion siempre con `--color-space=bt709` y el `--browser-executable` de `CLAUDE.md`. Un render pesado a la vez
+  (dos a la vez + ffmpeg = SIGKILL por memoria).
+- Al terminar: anotar aquí lo aprendido (reglas nuevas del cliente, archivos nuevos) y hacer commit + push, para que la
+  próxima sesión arranque igual de informada.
+
+## Marca y nombres
+Verificá estos nombres antes de ponerlos en subtítulos o gráficos; Whisper los transcribe mal.
+- **Moto Roka Fix & Shop**: el taller del cliente (logo azul en la camisa del personal).
+  Whisper lo oye como "Motor Rock".
+- **Liqui Moly**: marca alemana de aceites y aditivos. Moto Roka es *centro de servicio oficial
+  Liqui Moly*. Whisper lo oye como "Likimori". **No** es QJ Motor, aunque el letrero de neón
+  QJ MOTOR aparezca de fondo en el local: no deduzcas la marca por lo que se ve en el video.
+- Otros: "balatas" (pastillas de freno), "llantas" (Whisper escribe "yantas").
+
+## Sistema visual (plantillas en `mi-reel/src/`)
+- `MotoRokaServicio.tsx`: sistema base que exportan los demás (`Float`, `FONT` = Inter, `glass`, `Icon`, `Kicker`, `springAt`, `useT`):
+  vidrio, azul real de la marca (`#2f45e0`, acento `#7d8cff`), verde `#4ade80` para checks, ámbar `#ffb020`, rojo `#ff4d4f`;
+  cámara con acercamientos por escena; subtítulos palabra por palabra. **La iluminación del clip no se toca**: solo zoom y gráficos.
+- `MotoRokaCalidad.tsx` ("¿en manos de cualquiera?"): sello "¡NOSOTROS TAMPOCO!", tarjeta Moto Roka, checks de personal
+  certificado/capacitado con píldora de equipo, refacciones originales + aceite Liqui Moly; el widget va bajo para que el letrero
+  real de LIQUI MOLY siga visible.
+- `RegalosMotoRoka.tsx` (guía de regalos): niveles $/$$/$$$, aro de descuento de estudiante, chat REGALO y CTA, empujes de cámara por
+  escena; vidrio más denso sobre ropa clara. Transcripción, precios y frase final **confirmados con el usuario**.
+
+## Audio
+- Efectos sintetizados (sin bancos de terceros) con una línea de tiempo por reel: `mi-reel/sfx/moto_roka_sfx.py`,
+  `roka_calidad_sfx.py`, `regalos_sfx.py` (comando en el encabezado de cada uno).
+- Master: `mi-reel/sfx/audio_master.py video.mp4 voice_raw.wav sfx.wav words.json out.mp4` → −14 LUFS / −1 dBTP; clips con varias tomas
+  `--scenes`, voz encajonada `--clarity --lufs -13`, sonidos reales a conservar `--keep-natural a-b` (ver `KIT-EDICION.md`).

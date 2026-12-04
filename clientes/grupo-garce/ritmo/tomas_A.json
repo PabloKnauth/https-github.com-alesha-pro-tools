@@ -1,0 +1,247 @@
+{
+"fuentes": {
+"amen": {
+"clip": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/crudos/amen_7393.MOV"
+},
+"omar": {
+"clip": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/crudos/omar_bano.MOV"
+},
+"v1": {
+"clip": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/crudos/v1_1.MOV",
+"vf": "crop=777:1382:0:538"
+},
+"a2": {
+"clip": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/crudos/a2_7420.MOV"
+}
+},
+"tomas": [
+{
+"id": "A_00",
+"k": "a2",
+"ini": 0.0,
+"cuadros": 66,
+"vel": 1.0
+},
+{
+"id": "A_01",
+"k": "v1",
+"ini": 4.6,
+"cuadros": 53,
+"vel": 1.0
+},
+{
+"id": "A_02",
+"k": "v1",
+"ini": 17.6,
+"cuadros": 34,
+"vel": 1.0
+},
+{
+"id": "A_03",
+"k": "v1",
+"ini": 21.2,
+"cuadros": 55,
+"vel": 1.0
+},
+{
+"id": "A_04",
+"k": "v1",
+"ini": 34.2,
+"cuadros": 43,
+"vel": 0.72
+},
+{
+"id": "A_05",
+"k": "omar",
+"ini": 0.2,
+"cuadros": 33,
+"vel": 0.5
+},
+{
+"id": "A_06",
+"k": "v1",
+"ini": 77.9,
+"cuadros": 53,
+"vel": 1.0,
+"brillo": {
+"hsv": [
+[
+28,
+45,
+40
+],
+[
+85,
+255,
+255
+]
+],
+"color": "#F2FFC4",
+"fuerza": 0.26,
+"borde": 0.5
+}
+},
+{
+"id": "A_07",
+"k": "amen",
+"ini": 12.6,
+"cuadros": 43,
+"vel": [
+1.0,
+2.6
+]
+},
+{
+"id": "A_08",
+"k": "amen",
+"ini": 16.9,
+"cuadros": 44,
+"vel": 1.0,
+"brillo": {
+"hsv": [
+[
+96,
+140,
+70
+],
+[
+126,
+255,
+255
+]
+],
+"sin_cielo": true,
+"color": "#CFF0FF",
+"fuerza": 0.3,
+"borde": 0.5
+}
+},
+{
+"id": "A_09",
+"k": "amen",
+"ini": 22.0,
+"cuadros": 21,
+"vel": 1.0,
+"brillo": {
+"hsv": [
+[
+96,
+140,
+70
+],
+[
+126,
+255,
+255
+]
+],
+"sin_cielo": true,
+"color": "#CFF0FF",
+"fuerza": 0.3,
+"borde": 0.5
+}
+},
+{
+"id": "A_10",
+"k": "amen",
+"ini": 24.1,
+"cuadros": 22,
+"vel": 0.85
+},
+{
+"id": "A_11",
+"k": "amen",
+"ini": 29.9,
+"cuadros": 21,
+"vel": 1.0
+},
+{
+"id": "A_12",
+"k": "amen",
+"ini": 8.4,
+"cuadros": 22,
+"vel": 1.0
+},
+{
+"id": "A_13",
+"k": "amen",
+"ini": 6.1,
+"cuadros": 22,
+"vel": 1.0
+},
+{
+"id": "A_14",
+"k": "amen",
+"ini": 34.6,
+"cuadros": 22,
+"vel": 1.0
+},
+{
+"id": "A_15",
+"k": "amen",
+"ini": 45.1,
+"cuadros": 21,
+"vel": 1.0
+},
+{
+"id": "A_16",
+"k": "amen",
+"ini": 50.0,
+"cuadros": 44,
+"vel": 1.0
+},
+{
+"id": "A_17",
+"k": "amen",
+"ini": 1.4,
+"cuadros": 21,
+"vel": 1.0
+},
+{
+"id": "A_18",
+"k": "amen",
+"ini": 19.4,
+"cuadros": 11,
+"vel": 1.0,
+"brillo": {
+"hsv": [
+[
+96,
+140,
+70
+],
+[
+126,
+255,
+255
+]
+],
+"sin_cielo": true,
+"color": "#CFF0FF",
+"fuerza": 0.3,
+"borde": 0.5
+}
+},
+{
+"id": "A_19",
+"k": "amen",
+"ini": 15.0,
+"cuadros": 11,
+"vel": 1.0
+},
+{
+"id": "A_20",
+"k": "omar",
+"ini": 5.0,
+"cuadros": 11,
+"vel": 1.0
+},
+{
+"id": "A_21",
+"k": "a2",
+"ini": 0.4,
+"cuadros": 76,
+"vel": 0.9
+}
+]
+}

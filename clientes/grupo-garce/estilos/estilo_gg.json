@@ -1,0 +1,18 @@
+{
+ "sub": {"on": true, "upper": false, "tracking": -1.5, "keyTracking": -5, "lineH": 0.98, "gap": 13,
+  "fill": "#FAFAF7", "hi": null, "hiMode": "ninguno", "dim": 1.0, "y": 0.50, "maxW": 0.86, "align": "center",
+  "stroke": null, "shadow": {"color": "rgba(0,0,0,0.45)", "dx": 0, "dy": 3, "blur": 8},
+  "wordPop": 1.0, "wordEnter": "ninguna", "behind": false,
+  "enter": {"kind": "corte", "frames": 0, "s0": 1, "dy0": 0, "bounce": false}, "exit": {"kind": "corte", "frames": 0},
+  "box": {"kind": "ninguna", "color": "transparent", "radius": 0, "padX": 0, "padY": 0},
+  "size": 58, "font": {"family": "Poppins", "weight": 300, "src": "replica/fonts/poppins-latin-300-normal.woff"},
+  "keyFont": {"family": "Poppins", "weight": 700, "src": "replica/fonts/poppins-latin-700-normal.woff"}, "keyScale": 2.0,
+  "altFont": {"family": "Playfair Display", "weight": 600, "style": "italic", "src": "replica/fonts/playfair-display-latin-600-italic.woff"},
+  "palabras_por_pagina": 1, "lineas": 3},
+ "camara": {"cambio_encuadre_en_cortes": 1.08, "frac_cortes_con_cambio": 0.5, "movimientos_por_10s": 0, "golpes_por_10s": 0},
+ "shake": 0, "drift": 0, "grade": null, "vignette": null, "grain": null, "flash": null,
+ "sfx": {"biblioteca": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/ana/r4/sfx", "en_cortes": {"frac": 1.0, "clase": "whoosh"}, "en_paginas": {"frac": 0},
+         "en_grupos": {"clase": "pop", "db": -16}, "nivel_vs_voz_db": -14},
+ "sonoridad": {"lufs": -13.5, "true_peak": -1.0},
+ "notas": "Medido en r4 (VIDEO 4.1). A ojo: tipografía de 2 niveles (Poppins 300 sola por palabra con corte seco; clave Poppins 700 x2; acento Playfair itálica) según hojas; contorno medido (#9a9591 2px) es antialias, no se usa. 'tecleo' de sonido.py = hi-hats de la música (IOI 0.24-0.27 s a 117 BPM), no tic por palabra. Cámara de la ref = movimiento de mano real, no se copia; solo cambio de encuadre 1.08 alterno en las uniones para ocultar el salto. Música: pista original 117.5 BPM a -10 dB del p90 de la voz (ref r1: -9.5 dB)."
+}

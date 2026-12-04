@@ -1,0 +1,51 @@
+{
+ "salida": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/cortes/anuncio3.mov",
+ "fuentes": {
+  "m": {
+   "clip": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/crudos/a3_7422.MOV",
+   "words": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/palabras/a3_7422.tw.json"
+  }
+ },
+ "tramos": [
+  [
+   "m",
+   0,
+   5.75
+  ],
+  [
+   "m",
+   10.0,
+   16.42
+  ],
+  [
+   "m",
+   18.85,
+   27.3
+  ],
+  [
+   "m",
+   28.75,
+   33.45
+  ],
+  [
+   "m",
+   34.95,
+   37.15
+  ],
+  [
+   "m",
+   39.05,
+   49.6
+  ],
+  [
+   "m",
+   50.85,
+   54.95
+  ],
+  [
+   "m",
+   68.3,
+   81.6
+  ]
+ ]
+}

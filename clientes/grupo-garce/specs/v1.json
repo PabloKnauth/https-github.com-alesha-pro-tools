@@ -1,0 +1,33 @@
+{
+ "salida": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/cortes/video1.mov",
+ "fuentes": {
+  "m": {
+   "clip": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/crudos/v1_1.MOV",
+   "words": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/palabras/v1_1.tw.json"
+  }
+ },
+ "tramos": [
+  [
+   "m",
+   1.15,
+   23.61,
+   1
+  ],
+  [
+   "m",
+   24.27,
+   42.83,
+   1
+  ],
+  [
+   "m",
+   72.25,
+   79.35
+  ],
+  [
+   "m",
+   80.3,
+   92.4
+  ]
+ ]
+}

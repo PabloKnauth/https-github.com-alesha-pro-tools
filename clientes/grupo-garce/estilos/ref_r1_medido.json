@@ -1,0 +1,227 @@
+{
+ "formato": {
+  "ancho": 1080,
+  "alto": 1920,
+  "fps": 30,
+  "ref": [
+   1080,
+   1920,
+   30.0
+  ]
+ },
+ "sub": {
+  "on": true,
+  "upper": false,
+  "tracking": 1,
+  "lineH": 1.08,
+  "gap": 18,
+  "fill": "#FBF9F6",
+  "hi": null,
+  "hiMode": "ninguno",
+  "dim": 1.0,
+  "y": 0.5254,
+  "maxW": 0.705,
+  "align": "center",
+  "stroke": {
+   "color": "#c2cacb",
+   "px": 7
+  },
+  "shadow": {
+   "color": "rgba(0,0,0,0.45)",
+   "dx": 0,
+   "dy": 10,
+   "blur": 8
+  },
+  "wordPop": 1.0,
+  "wordEnter": "ninguna",
+  "behind": false,
+  "palabras_por_pagina": 1,
+  "lineas": 1,
+  "enter": {
+   "kind": "corte",
+   "frames": 4,
+   "s0": 0.85,
+   "dy0": 30,
+   "bounce": false
+  },
+  "exit": {
+   "kind": "corte",
+   "frames": 3
+  },
+  "box": {
+   "kind": "ninguna",
+   "color": "transparent",
+   "radius": 0,
+   "padX": 0,
+   "padY": 0
+  },
+  "size_por_mayuscula": 52,
+  "size": 78,
+  "font": {
+   "family": "Caveat",
+   "weight": 700,
+   "src": "replica/fonts/caveat-latin-700-normal.woff"
+  }
+ },
+ "camara": {
+  "cambio_encuadre_en_cortes": 1.002,
+  "frac_cortes_con_cambio": 0.15,
+  "movimientos_por_10s": 8.96,
+  "movimiento_ratio": 1.175,
+  "movimiento_dur_s": 0.57,
+  "golpes_por_10s": 10.06,
+  "golpe_ratio": 1.05,
+  "temblor_px": 7.02,
+  "deriva_pct_s": 15.81,
+  "toma_mediana_s": 1.73,
+  "cortes_por_10s": 3.14
+ },
+ "shake": 7.02,
+ "drift": 0.15810000000000002,
+ "flash": {
+  "color": "#ffffff",
+  "frames": 3,
+  "opacity": 0.85
+ },
+ "destellos_en_cortes": 0.0,
+ "sfx": {
+  "biblioteca": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/ana/r1/sfx",
+  "en_cortes": {
+   "frac": 0.7,
+   "clase": "pop"
+  },
+  "en_paginas": {
+   "frac": 0.59,
+   "clase": "tecleo"
+  },
+  "por_10s": 30.64,
+  "nivel_vs_voz_db": -4.9,
+  "tecleo": [
+   [
+    4.109,
+    5.312
+   ],
+   [
+    6.487,
+    7.94
+   ],
+   [
+    8.343,
+    9.235
+   ],
+   [
+    10.743,
+    14.008
+   ],
+   [
+    17.061,
+    18.824
+   ],
+   [
+    19.739,
+    21.257
+   ],
+   [
+    30.58,
+    31.782
+   ],
+   [
+    42.411,
+    45.638
+   ],
+   [
+    48.631,
+    49.54
+   ],
+   [
+    51.902,
+    52.838
+   ],
+   [
+    54.601,
+    57.333
+   ],
+   [
+    58.22,
+    60.158
+   ],
+   [
+    60.691,
+    62.161
+   ],
+   [
+    65.497,
+    67.276
+   ],
+   [
+    68.795,
+    71.761
+   ],
+   [
+    72.664,
+    74.161
+   ],
+   [
+    78.422,
+    81.088
+   ],
+   [
+    84.713,
+    85.905
+   ],
+   [
+    89.551,
+    91.048
+   ],
+   [
+    91.956,
+    93.399
+   ],
+   [
+    94.329,
+    95.679
+   ],
+   [
+    98.928,
+    100.751
+   ],
+   [
+    103.728,
+    105.252
+   ],
+   [
+    108.55,
+    110.057
+   ],
+   [
+    110.955,
+    112.773
+   ],
+   [
+    113.366,
+    114.824
+   ]
+  ],
+  "conteo": {
+   "pop": 96,
+   "whoosh": 15,
+   "tecleo": 195,
+   "otro": 28,
+   "golpe": 48,
+   "destello": 3,
+   "ding": 5
+  }
+ },
+ "musica": {
+  "hay_musica": true,
+  "nivel_huecos_vs_voz_db": -1.5,
+  "bpm": 99.4,
+  "regularidad": 0.46,
+  "tonalidad_estable": 0.27
+ },
+ "sonoridad": {
+  "lufs": -16.5,
+  "lra": 6.1,
+  "true_peak": 1.5
+ }
+}

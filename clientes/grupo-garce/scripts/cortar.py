@@ -1,0 +1,76 @@
+"""Arma un clip editado a partir de tramos buenos (quita trabas/repeticiones) y acorta pausas largas.
+Uso: python3 cortar.py spec.json
+spec: {"salida": "...mp4", "fuentes": {"a": {"clip": "...MOV", "words": "...json"}},
+       "tramos": [["a", t0, t1], ...], "pausa_max": 0.45, "pausa_deja": 0.22}
+Cada borde se ajusta al punto más silencioso a ±0.12 s. Las pausas > pausa_max dentro de un tramo se acortan a pausa_deja
+solo si el hueco es silencio de verdad (energía < piso + 6 dB), porque Whisper marca huecos falsos.
+Imagen: LUT HLG->SDR del iPhone (no cambia la luz), 1080x1920 lanczos, CRF 6. Audio: cruces de 12 ms.
+"""
+import json, subprocess, sys, os
+import numpy as np
+sys.path.insert(0, "/home/user/https-github.com-alesha-pro-tools/.claude/skills/replicar-estilo/scripts")
+from comun import probe, hdr_filter, audio
+
+LUT = "/home/user/https-github.com-alesha-pro-tools/mi-reel/sfx/luts/iphone_hlg2sdr.cube"
+SR = 16000
+
+
+def rms_db(y, sr=SR, win=0.01):
+    n = int(sr * win); k = len(y) // n
+    r = np.sqrt((y[:k * n].reshape(k, n) ** 2).mean(1) + 1e-12)
+    return 20 * np.log10(r)
+
+
+def quieto(db, t, rad=0.12, win=0.01):
+    i0 = max(0, int((t - rad) / win)); i1 = min(len(db), int((t + rad) / win) + 1)
+    if i1 <= i0: return t
+    seg = np.convolve(db[i0:i1], np.ones(3) / 3, mode="same")
+    return (i0 + int(np.argmin(seg))) * win
+
+
+def main():
+    sp = json.load(open(sys.argv[1]))
+    pmax = sp.get("pausa_max", 0.45); pdeja = sp.get("pausa_deja", 0.22)
+    F = {}
+    for k, f in sp["fuentes"].items():
+        y = audio(f["clip"], SR); db = rms_db(y)
+        W = json.load(open(f["words"])) if f.get("words") else []
+        F[k] = dict(f, db=db, W=W, piso=float(np.percentile(db, 10)), meta=probe(f["clip"]))
+    piezas = []
+    for tr in sp["tramos"]:
+        k, t0, t1 = tr[:3]; ex = sp.get("exacto") or (len(tr) > 3 and tr[3])  # 4º elemento: bordes exactos
+        S = F[k]; a, b = (t0, t1) if ex else (quieto(S["db"], t0), quieto(S["db"], t1))
+        cur = a
+        if sp.get("acortar", True):
+            ws = [w for w in S["W"] if w[0] >= a - 0.05 and w[1] <= b + 0.05]
+            for w1, w2 in zip(ws, ws[1:]):
+                g0, g1 = w1[1], w2[0]
+                if g1 - g0 <= pmax: continue
+                i0, i1 = int((g0 + 0.06) / 0.01), int((g1 - 0.06) / 0.01)
+                if i1 <= i0: continue
+                if np.percentile(S["db"][i0:i1], 90) > S["piso"] + 6: continue  # hay voz/sonido: hueco falso
+                c0 = g0 + pdeja / 2; c1 = g1 - pdeja / 2
+                piezas.append((k, cur, c0)); cur = c1
+        piezas.append((k, cur, b))
+    piezas = [p for p in piezas if p[2] - p[1] > 0.05]
+    dur = sum(p[2] - p[1] for p in piezas)
+    print(f"{len(piezas)} piezas, {dur:.2f} s")
+    # filtro
+    fc = []; xf = 0.012
+    for j, (k, a, b) in enumerate(piezas):
+        i = j; hf = hdr_filter(F[k]["meta"], LUT)
+        fc.append(f"[{i}:v]setpts=PTS-STARTPTS,{hf}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,format=yuv420p[v{j}]")
+        fc.append(f"[{i}:a]asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d={xf},afade=t=out:st={max(0,b-a-xf):.4f}:d={xf}[a{j}]")
+    fc.append("".join(f"[v{j}][a{j}]" for j in range(len(piezas))) + f"concat=n={len(piezas)}:v=1:a=1[v][a]")
+    fcp = sp["salida"] + ".filter"; open(fcp, "w").write(";\n".join(fc))
+    cmd = ["ffmpeg", "-y", "-v", "error"]
+    for k, a, b in piezas: cmd += ["-ss", f"{a:.4f}", "-t", f"{b - a:.4f}", "-i", F[k]["clip"]]
+    cmd += ["-filter_complex_script", fcp, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "6", "-preset", "slow",
+            "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+            "-c:a", "pcm_s16le", sp["salida"]]
+    subprocess.run(cmd, check=True)
+    json.dump({"piezas": piezas, "dur": dur}, open(sp["salida"] + ".cortes.json", "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()
