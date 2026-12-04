@@ -1,5 +1,5 @@
 """Voz clara y sin eco para videos hablados (el cliente notó eco y voz poco clara en anuncio3 v5).
-Uso: python3 voz_limpia.py clip.mov voz_limpia.wav [taps=30] [retardo=1] [iter=3] [rt60=0.8] [sobre=2.0] [piso_db=-20]
+Uso: python3 voz_limpia.py clip.mov voz_limpia.wav [taps=30] [retardo=1] [iter=3] [rt60=0.8] [sobre=2.0] [piso_db=-20] [mezcla=1.0] [cadena=clara|original]
 1) WPE (Weighted Prediction Error, desreverberación por predicción lineal retardada en STFT) escrito aquí en numpy:
    quita la cola de la sala sin tocar el sonido directo.
 2) Cadena ffmpeg: paso alto 80 Hz, −3 dB en 300 Hz (caja/encierro), +3 dB en 3,2 kHz (presencia/inteligibilidad),
@@ -16,7 +16,9 @@ IT = int(sys.argv[5]) if len(sys.argv) > 5 else 3
 SR, NF, HOP = 48000, 1024, 256  # trama de 5,3 ms: retardo 1 y 30 coeficientes cubren ~5–165 ms (reflexiones tempranas incluidas)
 RT60 = float(sys.argv[6]) if len(sys.argv) > 6 else 0.8
 OVER = float(sys.argv[7]) if len(sys.argv) > 7 else 2.0   # sobre-resta de la cola tardía
-PISO = float(sys.argv[8]) if len(sys.argv) > 8 else -20  # dB mínimos de ganancia   # reverberación tardía: supresión espectral (Lebart) tras WPE
+PISO = float(sys.argv[8]) if len(sys.argv) > 8 else -20
+WET = float(sys.argv[9]) if len(sys.argv) > 9 else 1.0      # mezcla con la voz original (1 = solo procesada)
+CAD = sys.argv[10] if len(sys.argv) > 10 else "clara"      # "original" = cadena ligera de siempre; "clara" = con EQ de presencia  # dB mínimos de ganancia   # reverberación tardía: supresión espectral (Lebart) tras WPE
 x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-vn", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
                                  capture_output=True).stdout, np.float32).astype(np.float64)
 _, _, Y = stft(x, SR, nperseg=NF, noverlap=NF - HOP)  # (F, T)
@@ -47,12 +49,14 @@ g = np.clip(1 - OVER * Pl / np.maximum(Pz, 1e-12), 10 ** (PISO / 20), 1)
 g = np.apply_along_axis(lambda r: np.convolve(r, np.ones(3) / 3, "same"), 1, g)  # sin "ruido musical"
 Z = Z * g
 _, z = istft(Z, SR, nperseg=NF, noverlap=NF - HOP)
-z = z[:len(x)]
+z = np.pad(z, (0, max(0, len(x) - len(z))))[:len(x)]
+z = z * np.sqrt((x ** 2).mean() / max((z ** 2).mean(), 1e-12))  # mismo nivel que la original antes de mezclar
+z = WET * z + (1 - WET) * x
 z = z / max(np.abs(z).max(), 1e-9) * 0.9
 tmp = out + ".wpe.wav"
 with wave.open(tmp, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((z * 32767).astype("<i2").tobytes())
-af = ("highpass=f=80,equalizer=f=300:t=q:w=1.0:g=-3,equalizer=f=3200:t=q:w=0.8:g=3,"
+af = "highpass=f=80,afftdn=nr=8:nf=-45,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2" if CAD == "original" else ("highpass=f=80,equalizer=f=300:t=q:w=1.0:g=-3,equalizer=f=3200:t=q:w=0.8:g=3,"
       "afftdn=nr=10:nf=-48,deesser=i=0.35,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2")
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", tmp, "-af", af, "-ac", "2", "-ar", str(SR), out], check=True)
 print(out, f"WPE taps={K} retardo={D} iter={IT}")

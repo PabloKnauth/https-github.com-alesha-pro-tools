@@ -37,36 +37,32 @@ description: Videos de Grupo Garce (inmobiliaria en Querétaro): recorridos y an
 ## Entregables hechos (diciembre 2026)
 | Video | Fuente | Estado |
 |---|---|---|
-| anuncio1 | a1_7416 + a1_7418 | aprobado |
-| anuncio2 | a2_7420 | aprobado |
+| anuncio1 | a1_7416 + a1_7418 | v2 con el estilo final (pausas 0,71/0,66 s recortadas); en revisión |
+| anuncio2 | a2_7420 | v2 con el estilo final (arranque 0,64 s recortado); en revisión |
 | anuncio3 (lona VENTA) | a3_7422 | **v9 APROBADO** (v8 + "Omar", no "Mar": el asesor se llama Omar; poner "Omar" en `initial_prompt` de Whisper) (= imagen de v7 + voz original con `--limpiar-voz` ligero; al cliente no le convenció la desreverberación). v7: sin "¿Cómo que me pasas esta agua?" (último tramo desde 69,40) y por eso sin la toma del piso ni cámara lenta (al cliente no le gusta bajar la velocidad), voz con supresión más fuerte (RT60 0,8, sobre-resta 2, piso −20 dB), subtítulos 70 px, g/j/p sin cortar. Todo el flujo en `scripts/anuncio3_completo.sh`. v6: sin el conteo inicial (empieza en "Oye, Mar"), voz sin eco (`voz_limpia.py`), sonidos de myinstants (monedas en golpes vía `--sfx-extra specs/a3_sfx_extra.json`), clave amarillo tornasol tipo mica, subtítulos nunca sobre la cara. v4: palabra clave amarilla traslúcida detrás de la persona (en revisión; los otros 2 anuncios esperan a que se apruebe este). v3: pausas ≤0,45 s, golpes al bolsillo recuperados (50,1 y 50,5 s) con monedas/billetes + tintineo |
 | video1 (Casa Esencia) | v1_1 | v2: sin repetición del patio, "También" completo, zonas iluminadas |
 | amenidades | amen_7393 + `musica.py` | aprobado |
 | ritmo A cinemática / B energética | amen + v1 + omar + a2 | v2 con efectos (GarceRitmo) |
 Pendiente del cliente: video de Omar hablando ("Te han hecho creer…"): su carpeta solo trae 10 s de baño. Faltan tomas de recámaras.
 
-## Flujo: videos hablados
-Desde `.claude/skills/replicar-estilo/scripts` (W = `clientes/grupo-garce`, rutas absolutas en los specs):
-1. Transcribir **por tramos**: `python3 trozos.py $W/trabajo/crudos/X.MOV $W/palabras/X.trozos.json` (Whisper sobre todo el audio estira
-   palabras y esconde tomas repetidas). Elegir tramos buenos y escribirlos en `$W/specs/X.json` (4º elemento `1` = borde exacto).
-2. Cortar: `python3 $W/scripts/cortar.py $W/specs/X.json` (LUT HLG→SDR, CRF 6, bordes al punto más silencioso ±0,12 s).
-3. **Verificar**: `trozos.py` sobre el corte (que no falte ni se repita nada) **y** mosaico de cuadros en cada unión (tomas equivocadas:
-   en a3 la pregunta se hace fuera de cuadro con el celular al piso, 68,3–69,5 s → se cubrió con 69,5–72,0 s al 0,68×, audio intacto;
-   rehacerlo con los nuevos desfases cada vez que cambien los tramos).
-   **Pausas** ("se queda pensando"): el cliente las quiere fuera. Medir energía a 20 ms y dejar ~0,12 s tras la última palabra y
-   ~0,12 s antes de la siguiente (tramos exactos); huecos de salida ≤0,45 s. **No cortar gestos con intención**: en a3 los
-   golpes al bolsillo ("dinero") caen en una pausa (50,1 y 50,5 s, transitorios de un cuadro en el audio) y v2 los había quitado.
-   Golpes al bolsillo → `$W/scripts/monedas.py corte.mov $W/specs/a3_monedas.json corte_m.mov` (monedas doradas y billetes
-   genéricos dibujados, salen del bolsillo x 0,37 y 0,80) y, tras el render, `$W/scripts/sfx_monedas.py final.mp4 "t1,t2" final_m.mp4`
-   (tintineo sintetizado; se mezcla después de `--limpiar-voz` para que no lo borre).
-4. Uniones: `json` con los tiempos acumulados de `X.mov.cortes.json` (cambio de encuadre 1.08 en cada una).
-5. Páginas: `python3 $W/scripts/paginas2n.py palabras_del_corte.json $W/guiones/X.txt $W/guiones/X.pages.json`
-   (guion marcado: `*clave*`, `_acento_`, `[grupo]`, `~oculta`).
-6. Zonas (opcional, al nombrar patio/sala/cochera/cocina): `python3 zonas.py corte.mov $W/zonas/X.json corte_z.mov`
-   (polígono en un cuadro clave + seguimiento afín, o `hsv` para pasto/agua con `sin_cielo`; luz cálida `#FFD27A` fuerza 0,4).
-7. Render: `python3 aplicar.py $W/estilos/estilo_gg.json corte.mov out/X --nombre gg_X --palabras … --paginas … --uniones …
-   --musica musica/bed_117.wav --musica-db -10 --limpiar-voz --esquivar-cara --render` (exteriores/paredes blancas: `estilo_gg_claro.json`).
-   `bed_117.wav` = `python3 $W/scripts/musica.py bed_117.wav 70 117.5` (pista original, sin derechos).
+## Flujo: videos hablados (APROBADO con anuncio3 v9 — usar siempre este)
+**Un comando:** `bash $W/scripts/anuncio_completo.sh <carpeta> <nombre> <spec.json> [estilo] [sfx_extra.json]`
+(corta → transcribe por tramos → uniones → páginas → `aplicar.py` → `subir_claves.py` → render → mux). Antes, a mano:
+1. **Revisar el crudo** con `trozos.py` + energía a 20 ms + mosaicos: quitar conteos ("uno, dos…"), frases ajenas al guion
+   ("¿me pasas esta agua?"), trabas/repeticiones (quedarse con la toma completa) y pausas de "se queda pensando".
+   Tramos exactos (4º elemento `1`): ~0,12 s tras la última palabra y ~0,12 s antes de la siguiente → huecos ≤ 0,45 s.
+   **No cortar gestos con intención** (golpes al bolsillo = dinero) y **nunca cámara lenta** para tapar tomas: recortar.
+2. Guion marcado en `$W/guiones/X.txt` (`*clave*`, `_acento_`, `[grupo]`, `~oculta`). Nombres: **Omar** (asesor), Grupo Garce.
+3. Estilo `$W/estilos/estilo_gg.json` (`estilo_gg_claro.json` en exteriores): Poppins 300 70 px blanco + Playfair itálica;
+   clave Poppins 700 **amarillo tornasol tipo mica** (`keyGrad` + `keyGlow`, opacidad 0,9), detrás de la persona (`behind: "clave"`).
+4. `subir_claves.py` (después de `aplicar.py`, antes del render): clave + lo de antes **encima de la cabeza** completa;
+   lo de después baja al pecho (`ady`); **ningún subtítulo sobre la cara**.
+5. Sonidos: **solo myinstants** (`mi-reel/sfx/myinstants/`): whoosh en cortes, pop en grupos, monedas en gestos de dinero
+   (`--sfx-extra` con `[{t, archivo, db, alinear}]`) + `monedas.py` (monedas/billetes dibujados saliendo del bolsillo).
+6. Voz: original con `--limpiar-voz` (ligera). Si piden menos eco: `voz_limpia.py corte.mov voz.wav 30 1 3 <rt60> <sobre> <piso> <mezcla> original`
+   (suave = 0.5 0.8 −8 0.6; medio = 0.6 1.2 −12 0.85) y `remezclar.py` pega el audio nuevo al video ya renderizado.
+   La versión fuerte (0.8 2.0 −20 1.0 clara) **no le gustó** al cliente.
+7. Música `musica/bed_117.wav` a −10 dB bajo la voz; máster −13,5 LUFS.
 
 ## Flujo: montaje a ritmo de música
 1. `escanear.py clip vf out.json` en cada fuente (nitidez, movimiento, temblor, manos) + hojas de contacto a 1 fps → elegir ventanas
