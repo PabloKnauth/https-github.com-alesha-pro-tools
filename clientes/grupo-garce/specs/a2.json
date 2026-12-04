@@ -1,1 +1,17 @@
-{"salida":"/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/cortes/anuncio2.mov","fuentes":{"m":{"clip":"/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/crudos/a2_7420.MOV","words":"/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/palabras/a2_7420.words.json"}},"tramos":[["m",3.15,21.88]]}
+{
+ "salida": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/cortes/anuncio2.mov",
+ "fuentes": {
+  "m": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/a2_7420.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/a2_7420.words.json"
+  }
+ },
+ "tramos": [
+  [
+   "m",
+   3.5,
+   21.93,
+   1
+  ]
+ ]
+}
