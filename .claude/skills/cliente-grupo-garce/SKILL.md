@@ -39,7 +39,7 @@ description: Videos de Grupo Garce (inmobiliaria en Querétaro): recorridos y an
 |---|---|---|
 | anuncio1 | a1_7416 + a1_7418 | aprobado |
 | anuncio2 | a2_7420 | aprobado |
-| anuncio3 (lona VENTA) | a3_7422 | v2: sin "la mayoría" doble, pregunta completa, toma del piso cubierta |
+| anuncio3 (lona VENTA) | a3_7422 | v3: pausas ≤0,45 s, golpes al bolsillo recuperados (50,1 y 50,5 s) con monedas/billetes + tintineo |
 | video1 (Casa Esencia) | v1_1 | v2: sin repetición del patio, "También" completo, zonas iluminadas |
 | amenidades | amen_7393 + `musica.py` | aprobado |
 | ritmo A cinemática / B energética | amen + v1 + omar + a2 | v2 con efectos (GarceRitmo) |
@@ -51,7 +51,14 @@ Desde `.claude/skills/replicar-estilo/scripts` (W = `clientes/grupo-garce`, ruta
    palabras y esconde tomas repetidas). Elegir tramos buenos y escribirlos en `$W/specs/X.json` (4º elemento `1` = borde exacto).
 2. Cortar: `python3 $W/scripts/cortar.py $W/specs/X.json` (LUT HLG→SDR, CRF 6, bordes al punto más silencioso ±0,12 s).
 3. **Verificar**: `trozos.py` sobre el corte (que no falte ni se repita nada) **y** mosaico de cuadros en cada unión (tomas equivocadas:
-   en a3 la pregunta se hace fuera de cuadro con el celular al piso, 68,3–69,5 s → se cubrió con 69,5–72,0 s al 0,68×, audio intacto).
+   en a3 la pregunta se hace fuera de cuadro con el celular al piso, 68,3–69,5 s → se cubrió con 69,5–72,0 s al 0,68×, audio intacto;
+   rehacerlo con los nuevos desfases cada vez que cambien los tramos).
+   **Pausas** ("se queda pensando"): el cliente las quiere fuera. Medir energía a 20 ms y dejar ~0,12 s tras la última palabra y
+   ~0,12 s antes de la siguiente (tramos exactos); huecos de salida ≤0,45 s. **No cortar gestos con intención**: en a3 los
+   golpes al bolsillo ("dinero") caen en una pausa (50,1 y 50,5 s, transitorios de un cuadro en el audio) y v2 los había quitado.
+   Golpes al bolsillo → `$W/scripts/monedas.py corte.mov $W/specs/a3_monedas.json corte_m.mov` (monedas doradas y billetes
+   genéricos dibujados, salen del bolsillo x 0,37 y 0,80) y, tras el render, `$W/scripts/sfx_monedas.py final.mp4 "t1,t2" final_m.mp4`
+   (tintineo sintetizado; se mezcla después de `--limpiar-voz` para que no lo borre).
 4. Uniones: `json` con los tiempos acumulados de `X.mov.cortes.json` (cambio de encuadre 1.08 en cada una).
 5. Páginas: `python3 $W/scripts/paginas2n.py palabras_del_corte.json $W/guiones/X.txt $W/guiones/X.pages.json`
    (guion marcado: `*clave*`, `_acento_`, `[grupo]`, `~oculta`).
