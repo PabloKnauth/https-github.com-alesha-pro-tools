@@ -11,6 +11,7 @@ import { calcPinky, PinkyAd, PinkyProps } from "./PinkyAd";
 import { calcGJ, GJProps, GrupoJoyero } from "./GrupoJoyero";
 import { calcYahir, YahirProps, YahirShop } from "./YahirShop";
 import { calcReplica, Replica, ReplicaProps } from "./Replica";
+import { calcGarceRitmo, GarceRitmo, GRProps } from "./GarceRitmo";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -101,6 +102,16 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={{ video: "", duration: 10, clipDur: 10, words: [], zooms: [], widgets: [] } as YahirProps}
+      />
+      <Composition
+        id="GarceRitmo"
+        component={GarceRitmo}
+        calculateMetadata={calcGarceRitmo}
+        durationInFrames={300}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ durationInFrames: 300, audio: "", shots: [], texts: [], flashes: [], leaks: [], strobes: [], trips: [] } as GRProps}
       />
       <Composition
         id="Replica"
