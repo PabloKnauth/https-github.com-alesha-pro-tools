@@ -41,7 +41,7 @@ def proponer_estilo(A, meta, out, publico):
            "palabras_por_pagina": int(S.get("palabras_por_pagina", {}).get("mediana", 3) or 3), "lineas": int(S.get("lineas_tipicas") or round(np.median([p["lineas"] for p in A["subtitulos"]["paginas"] if p["es_subtitulo"]] or [1]))),
            "enter": {"kind": "corte", "frames": 4, "s0": 0.85, "dy0": 30, "bounce": False}, "exit": {"kind": "corte", "frames": 3}}
     if S.get("hi") is None and sub["hi"] is None: sub["hiMode"] = "ninguno"
-    if S.get("contorno"): sub["stroke"] = {"color": S["contorno"], "px": round((S.get("contorno_px") or 3) * esc)}
+    if S.get("contorno"): sub["stroke"] = {"color": S["contorno"], "px": round(float(S.get("contorno_px") or 3) * esc)}
     if S.get("sombra"): sub["shadow"] = {"color": "rgba(0,0,0,0.45)", "dx": round(S["sombra"]["dx"] * esc), "dy": round(S["sombra"]["dy"] * esc), "blur": round(8 * esc)}
     lh = S.get("alto_linea_px", 80) * esc
     caja = S.get("caja")
@@ -176,6 +176,7 @@ def main():
     SO = sonido.analizar(a.video, pal, C["cortes"], os.path.join(a.salida, "sfx"))
     A = {"formato": meta, "camara": C, "subtitulos": {"resumen": subtitulos.resumen(P, meta), "paginas": P}, "sonido": SO}
     print("5/5 estilo y hojas…", flush=True)
+    save_json(A, os.path.join(a.salida, "analisis.json"))  # antes del estilo: si algo falla, se rehace con --reusar
     est = proponer_estilo(A, meta, a.salida, os.path.abspath(a.publico))
     hojas(a.video, meta, A, hd)
     save_json(A, os.path.join(a.salida, "analisis.json")); save_json(est, os.path.join(a.salida, "estilo.json"))

@@ -394,7 +394,7 @@ def resumen(items, meta):
            "relleno": fill, "resaltado": resaltado, "colores_relleno": rell[:4], "colores_acento": acc[:4],
            "modo_resaltado": _moda([x.get("acento_modo") for x in S]),
            "contorno": _moda([x["colores"].get("contorno") for x in S]),
-           "contorno_px": _moda([x["colores"].get("contorno_px") for x in S]),
+           "contorno_px": (lambda m: None if m is None else int(float(m)))(_moda([x["colores"].get("contorno_px") for x in S])),
            "sombra": next((x["colores"]["sombra"] for x in S if x["colores"].get("sombra")), None),
            "caja": _moda([(x["colores"].get("caja") or {}).get("tipo") for x in S]),
            "caja_color": _moda([(x["colores"].get("caja") or {}).get("color") for x in S]),

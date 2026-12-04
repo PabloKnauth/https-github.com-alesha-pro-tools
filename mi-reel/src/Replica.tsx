@@ -5,10 +5,10 @@ import { AbsoluteFill, CalculateMetadataFunction, continueRender, delayRender, E
 // Capas: video (con cámara) -> subtítulos "detrás" -> persona recortada (matte con alfa, misma cámara) -> subtítulos delante
 // -> textos/gráficos -> destellos. Nada está fijo en el código: si la referencia no lo tiene, el estilo lo apaga.
 
-export type RWord = { t0: number; t1: number; text: string; key?: boolean };
+export type RWord = { t0: number; t1: number; text: string; key?: boolean; alt?: boolean };
 export type RPage = { t0: number; t1: number; lines: RWord[][]; size?: number };
 export type RZoom = { t: number; s: number; x: number; y: number; ease: number; curve?: "suave" | "rapida" | "lineal" | "rebote" };
-export type RFont = { family: string; src?: string; weight?: number };
+export type RFont = { family: string; src?: string; weight?: number; style?: "normal" | "italic" };
 export type RBox = { kind: "ninguna" | "solida" | "vidrio" | "barra" | "palabra"; color: string; radius: number; padX: number; padY: number; blur?: number; border?: string; shadow?: string };
 export type RSub = {
   on: boolean; font: RFont; size: number; upper: boolean; tracking: number; lineH: number; gap: number;
@@ -16,9 +16,11 @@ export type RSub = {
   dim: number; // opacidad de las palabras que aún no se dicen (1 = todas visibles; 0 = aparecen al decirse)
   stroke: { color: string; px: number } | null; shadow: { color: string; dx: number; dy: number; blur: number } | null;
   box: RBox; y: number; maxW: number; align: "center" | "left";
-  enter: { kind: "corte" | "pop" | "crece" | "desliza" | "fundido" | "escritura"; frames: number; s0: number; dy0: number; bounce: boolean };
+  enter: { kind: "corte" | "pop" | "crece" | "desliza" | "fundido" | "escritura" | "desenfoque"; frames: number; s0: number; dy0: number; bounce: boolean; blur0?: number };
   exit: { kind: "corte" | "desvanece"; frames: number };
   wordPop: number; wordEnter: "ninguna" | "pop" | "sube"; behind: boolean; keyColor?: string; keyScale?: number;
+  // tipografía de dos niveles: palabra clave con otra fuente/peso (keyFont) y acentos (alt) con una tercera (altFont)
+  keyFont?: RFont; altFont?: RFont; keyTracking?: number;
 };
 export type RText = { t0: number; t1: number; text: string; x: number; y: number; style?: Partial<RSub> };
 export type REstilo = {
@@ -39,9 +41,9 @@ const loaded = new Set<string>();
 const useFonts = (fonts: RFont[]) => {
   const [h] = React.useState(() => delayRender("fuentes"));
   React.useEffect(() => {
-    const todo = fonts.filter((f) => f.src && !loaded.has(f.family + f.weight));
-    Promise.all(todo.map((f) => new FontFace(f.family, `url(${staticFile(f.src!)})`, { weight: String(f.weight ?? 400) }).load()
-      .then((ff) => { document.fonts.add(ff); loaded.add(f.family + f.weight); })))
+    const todo = fonts.filter((f) => f.src && !loaded.has(f.family + f.weight + f.style));
+    Promise.all(todo.map((f) => new FontFace(f.family, `url(${staticFile(f.src!)})`, { weight: String(f.weight ?? 400), style: f.style ?? "normal" }).load()
+      .then((ff) => { document.fonts.add(ff); loaded.add(f.family + f.weight + f.style); })))
       .then(() => continueRender(h)).catch((e) => { console.error(e); continueRender(h); });
   }, [fonts, h]);
 };
@@ -88,17 +90,18 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number }> 
     ? spring({ frame: fi, fps, config: { damping: 11, stiffness: 260 }, durationInFrames: Math.max(2, en.frames) })
     : interpolate(fi, [0, Math.max(1, en.frames)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASES.rapida });
   const ex = s.exit.kind === "desvanece" ? interpolate(f, [end * fps - s.exit.frames, end * fps], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 1;
-  let tr = "", op = 1, clip: string | undefined;
+  let tr = "", op = 1, clip: string | undefined, fil: string | undefined;
   if (en.kind === "pop" || en.kind === "crece") tr = `scale(${en.s0 + (1 - en.s0) * a})`;
   if (en.kind === "desliza") tr = `translateY(${(1 - a) * en.dy0}px)`;
   if (en.kind === "fundido" || en.kind === "pop" || en.kind === "crece" || en.kind === "desliza") op = Math.min(1, a * 1.6);
   if (en.kind === "escritura") clip = `inset(0 ${(1 - a) * 100}% 0 0)`;
+  if (en.kind === "desenfoque") { tr = `scale(${en.s0 + (1 - en.s0) * a})`; op = Math.min(1, a * 1.4); fil = a < 0.999 ? `blur(${(1 - a) * (en.blur0 ?? 14)}px)` : undefined; }
   const all = p.lines.flat();
   const activeIdx = all.findIndex((w, i) => t >= w.t0 - 0.03 && (i === all.length - 1 || t < all[i + 1].t0 - 0.03));
   let k = -1;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: s.y * H, transform: "translateY(-50%)", display: "flex", justifyContent: s.align === "left" ? "flex-start" : "center", paddingLeft: s.align === "left" ? 0.06 * W : 0 }}>
-      <div style={{ ...boxStyle(s.box), maxWidth: s.maxW * W, transform: tr, opacity: op * ex, clipPath: clip, display: "flex", flexDirection: "column", alignItems: s.align === "left" ? "flex-start" : "center" }}>
+      <div style={{ ...boxStyle(s.box), maxWidth: s.maxW * W, transform: tr, opacity: op * ex, clipPath: clip, filter: fil, display: "flex", flexDirection: "column", alignItems: s.align === "left" ? "flex-start" : "center" }}>
         {p.lines.map((ln, li) => (
           <div key={li} style={{ display: "flex", gap: s.gap, justifyContent: "center", flexWrap: "nowrap" }}>
             {ln.map((w) => {
@@ -116,8 +119,10 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number }> 
               const wtr = s.wordEnter === "pop" && on ? `scale(${0.6 + 0.4 * Math.min(1.08, pop)})` : s.wordEnter === "sube" && on ? `translateY(${(1 - Math.min(1, pop)) * 0.25 * s.size}px)` : "";
               const txt = s.upper ? w.text.toUpperCase() : w.text;
               const bar = s.box.kind === "palabra" && (s.hiMode === "barra" ? act : true);
+              const fnt = w.alt && s.altFont ? s.altFont : key && s.keyFont ? s.keyFont : null;
+              const fst: React.CSSProperties = fnt ? { fontFamily: fnt.family, fontWeight: fnt.weight ?? 400, fontStyle: fnt.style ?? "normal", letterSpacing: key && s.keyTracking !== undefined ? s.keyTracking : s.tracking } : {};
               return (
-                <span key={k} style={{ ...textStyle(s), color, opacity: wop, transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
+                <span key={k} style={{ ...textStyle(s), ...fst, color, opacity: wop, transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
                   ...(bar ? { background: s.box.color, borderRadius: s.box.radius, padding: `${s.box.padY}px ${s.box.padX}px` } : {}) }}>{txt}</span>
               );
             })}
@@ -150,7 +155,7 @@ const Texts: React.FC<{ texts: RText[]; base: RSub }> = ({ texts, base }) => {
 export const Replica: React.FC<ReplicaProps> = (P) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = f / fps;
   const E = P.estilo;
-  useFonts(React.useMemo(() => [E.sub.font, ...(E.fonts ?? [])], [E]));
+  useFonts(React.useMemo(() => [E.sub.font, ...(E.sub.keyFont ? [E.sub.keyFont] : []), ...(E.sub.altFont ? [E.sub.altFont] : []), ...(E.fonts ?? [])], [E]));
   const cam = camera(P.zooms, t, E.drift ?? 0);
   const sh = E.shake ? { x: noise(t, 1) * E.shake, y: noise(t, 2) * E.shake } : { x: 0, y: 0 };
   const camStyle: React.CSSProperties = { transform: `translate(${sh.x}px, ${sh.y}px) scale(${cam.s})`, transformOrigin: `${cam.x}% ${cam.y}%` };
