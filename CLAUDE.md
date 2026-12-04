@@ -21,6 +21,11 @@ y, al terminar, anotá ahí lo aprendido y hacé commit + push (las sesiones no 
 Reglas comunes a todos: imagen y luz intactas salvo que el cliente pida otra cosa (iPhone HLG → LUT `mi-reel/sfx/luts/iphone_hlg2sdr.cube`,
 nunca `tonemap=hable`); render con `--color-space=bt709`; no inventar datos, precios ni marcas; nombres propios en `initial_prompt` de
 Whisper y preguntar al usuario las palabras dudosas (prob < 0,5); nada con copyright (música, personajes, logos ajenos).
+**Efectos de sonido (pedido del usuario, dic 2026, para TODOS los videos):** solo de https://www.myinstants.com/es/index/es/
+(biblioteca en `mi-reel/sfx/myinstants/` con `index.json` por clase: whoosh, pop, dinero…; agregar ahí los nuevos, recortados y
+anotando la URL; descartar los de videojuegos/marcas/series). No sintetizar efectos ni usar los extraídos de referencias.
+**Los subtítulos nunca tapan la cara** de quien habla (ver `clientes/grupo-garce/scripts/subir_claves.py`).
+**Voz a cámara clara y sin eco**: `clientes/grupo-garce/scripts/voz_limpia.py` (WPE + EQ) y pasar `--voz` a `aplicar.py`.
 
 ## Replicar estilo de una referencia (`.claude/skills/replicar-estilo`)
 

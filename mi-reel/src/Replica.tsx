@@ -6,7 +6,7 @@ import { AbsoluteFill, CalculateMetadataFunction, continueRender, delayRender, E
 // -> textos/gráficos -> destellos. Nada está fijo en el código: si la referencia no lo tiene, el estilo lo apaga.
 
 export type RWord = { t0: number; t1: number; text: string; key?: boolean; alt?: boolean };
-export type RPage = { t0: number; t1: number; lines: RWord[][]; size?: number; y?: number; ks?: number };
+export type RPage = { t0: number; t1: number; lines: RWord[][]; size?: number; y?: number; ks?: number; ady?: number };
 export type RZoom = { t: number; s: number; x: number; y: number; ease: number; curve?: "suave" | "rapida" | "lineal" | "rebote" };
 export type RFont = { family: string; src?: string; weight?: number; style?: "normal" | "italic" };
 export type RBox = { kind: "ninguna" | "solida" | "vidrio" | "barra" | "palabra"; color: string; radius: number; padX: number; padY: number; blur?: number; border?: string; shadow?: string };
@@ -18,7 +18,7 @@ export type RSub = {
   box: RBox; y: number; maxW: number; align: "center" | "left";
   enter: { kind: "corte" | "pop" | "crece" | "desliza" | "fundido" | "escritura" | "desenfoque"; frames: number; s0: number; dy0: number; bounce: boolean; blur0?: number };
   exit: { kind: "corte" | "desvanece"; frames: number };
-  wordPop: number; wordEnter: "ninguna" | "pop" | "sube"; behind: boolean | "clave"; keyColor?: string; keyOpacity?: number; keyFit?: number; keyMaxW?: number; keyScale?: number;
+  wordPop: number; wordEnter: "ninguna" | "pop" | "sube"; behind: boolean | "clave"; keyColor?: string; keyOpacity?: number; keyFit?: number; keyMaxW?: number; keyGrad?: string; keyGlow?: string; keyScale?: number;
   // tipografía de dos niveles: palabra clave con otra fuente/peso (keyFont) y acentos (alt) con una tercera (altFont)
   keyFont?: RFont; altFont?: RFont; keyTracking?: number;
 };
@@ -100,11 +100,12 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number; la
   const all = p.lines.flat();
   const activeIdx = all.findIndex((w, i) => t >= w.t0 - 0.03 && (i === all.length - 1 || t < all[i + 1].t0 - 0.03));
   let k = -1;
+  const lastKey = p.lines.reduce((m, ln, i) => (ln.some((x) => x.key) ? i : m), -1); // renglones después de la clave: se pueden bajar (ady) para no tapar la cara
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: s.y * H, transform: "translateY(-50%)", display: "flex", justifyContent: s.align === "left" ? "flex-start" : "center", paddingLeft: s.align === "left" ? 0.06 * W : 0 }}>
       <div style={{ ...boxStyle(s.box), maxWidth: Math.max(s.maxW, s.keyMaxW ?? 0) * W, transform: tr, opacity: op * ex, clipPath: clip, filter: fil, display: "flex", flexDirection: "column", alignItems: s.align === "left" ? "flex-start" : "center" }}>
         {p.lines.map((ln, li) => (
-          <div key={li} style={{ display: "flex", gap: ln.some((x) => x.key) ? s.gap * 3 : s.gap, justifyContent: "center", flexWrap: "nowrap" }}>
+          <div key={li} style={{ transform: p.ady && lastKey >= 0 && li > lastKey ? `translateY(${p.ady}px)` : undefined, display: "flex", gap: ln.some((x) => x.key) ? s.gap * 3 : s.gap, justifyContent: "center", flexWrap: "nowrap" }}>
             {ln.map((w) => {
               k++;
               const kc = ln.filter((x) => x.key).reduce((n, x) => n + x.text.length + 1, -1); // letras de las claves del renglón
@@ -128,7 +129,11 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number; la
               const fst: React.CSSProperties = fnt ? { fontFamily: fnt.family, fontWeight: fnt.weight ?? 400, fontStyle: fnt.style ?? "normal", letterSpacing: key && s.keyTracking !== undefined ? s.keyTracking : s.tracking } : {};
               return (
                 <span key={k} style={{ ...textStyle(s), ...fst, fontSize: fz, color, opacity: wop, visibility: hide ? "hidden" : undefined,
-                  ...(key && s.keyOpacity !== undefined ? { textShadow: "none" } : {}), transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
+                  ...(key && s.keyOpacity !== undefined ? { textShadow: "none" } : {}),
+                  // amarillo tornasol tipo mica de visor: degradado brillante con reflejo que corre sobre las letras
+                  ...(key && s.keyGrad ? { backgroundImage: s.keyGrad, backgroundSize: "260% 100%", backgroundPosition: `${(110 - ((t * 18) % 160))}% 0`,
+                    WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent",
+                    filter: s.keyGlow ? `drop-shadow(${s.keyGlow})` : undefined } : {}), transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
                   ...(bar ? { background: s.box.color, borderRadius: s.box.radius, padding: `${s.box.padY}px ${s.box.padX}px` } : {}) }}>{txt}</span>
               );
             })}

@@ -1,0 +1,66 @@
+{
+ "whoosh_1": {
+  "clase": "whoosh",
+  "dur": 0.431,
+  "peak_at": 0.082,
+  "rms_db": -18.2,
+  "uso": "myinstants.com /media/sounds/whoosh-clean.mp3",
+  "usos": 1
+ },
+ "whoosh_2": {
+  "clase": "whoosh",
+  "dur": 0.7,
+  "peak_at": 0.436,
+  "rms_db": -16.2,
+  "uso": "myinstants.com /media/sounds/transition-whoosh.mp3",
+  "usos": 1
+ },
+ "whoosh_3": {
+  "clase": "whoosh",
+  "dur": 0.6,
+  "peak_at": 0.296,
+  "rms_db": -17.8,
+  "uso": "myinstants.com /media/sounds/fast-whoosh.mp3",
+  "usos": 1
+ },
+ "pop_1": {
+  "clase": "pop",
+  "dur": 0.251,
+  "peak_at": 0.034,
+  "rms_db": -16.3,
+  "uso": "myinstants.com /media/sounds/pop_7e9Is8L.mp3",
+  "usos": 1
+ },
+ "pop_2": {
+  "clase": "pop",
+  "dur": 0.3,
+  "peak_at": 0.017,
+  "rms_db": -21.5,
+  "uso": "myinstants.com /media/sounds/pop-sound-effect_AsEdnw2.mp3",
+  "usos": 1
+ },
+ "monedas_1": {
+  "clase": "dinero",
+  "dur": 0.75,
+  "peak_at": 0.101,
+  "rms_db": -16.5,
+  "uso": "myinstants.com /media/sounds/coinsondesk.mp3",
+  "usos": 1
+ },
+ "monedas_2": {
+  "clase": "dinero",
+  "dur": 1.0,
+  "peak_at": 0.062,
+  "rms_db": -24.7,
+  "uso": "myinstants.com /media/sounds/coin-money.mp3",
+  "usos": 1
+ },
+ "kaching_1": {
+  "clase": "dinero",
+  "dur": 1.6,
+  "peak_at": 0.509,
+  "rms_db": -28.5,
+  "uso": "myinstants.com /media/sounds/kaching-sound-fx.mp3",
+  "usos": 1
+ }
+}

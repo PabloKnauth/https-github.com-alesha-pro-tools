@@ -146,13 +146,16 @@ def plan_camara(clip, meta, cortes, pages, cam, est):
     return Z
 
 
+EXTRA = []
+
+
 def plan_sfx(est, cortes, pages, dur):
     S = est.get("sfx") or {}
     lib = S.get("biblioteca")
     if not lib or not os.path.exists(os.path.join(lib, "index.json")): return None
     idx = json.load(open(os.path.join(lib, "index.json")))
     def archivo(cl, k=0):
-        xs = sorted([n for n, v in idx.items() if v["clase"] == cl], key=lambda n: -idx[n]["usos"])
+        xs = sorted([n for n, v in idx.items() if v["clase"] == cl], key=lambda n: -idx[n].get("usos", 1))
         return xs[k % len(xs)] if xs else None
     db = S.get("nivel_vs_voz_db") or -12
     ev = []
@@ -175,6 +178,8 @@ def plan_sfx(est, cortes, pages, dur):
             if any(abs(e["t"] - p["t0"]) < 0.15 for e in ev): continue
             f = archivo(eg["clase"], k)
             if f: ev.append({"t": p["t0"], "archivo": f, "db": eg.get("db", db), "alinear": "inicio", "motivo": "grupo"})
+    for e in EXTRA:  # efectos puestos a mano (p. ej. dinero en golpes al bolsillo): {"t", "archivo", "db", "alinear"}
+        ev.append({"alinear": "inicio", "db": db, "motivo": "extra", **e})
     return {"biblioteca": lib, "eventos": sorted(ev, key=lambda e: e["t"]), "duracion": dur}
 
 
@@ -183,6 +188,7 @@ def main():
     ap.add_argument("estilo"); ap.add_argument("clip"); ap.add_argument("salida")
     ap.add_argument("--nombre", default="v1"); ap.add_argument("--palabras"); ap.add_argument("--prompt")
     ap.add_argument("--voz", help="voz ya limpia (wav); si no, la del clip"); ap.add_argument("--render", action="store_true")
+    ap.add_argument("--sfx-extra", help="json con efectos a mano [{t, archivo, db, alinear}] de la biblioteca del estilo")
     ap.add_argument("--clave", help="palabras a resaltar si el estilo usa palabra clave")
     ap.add_argument("--paginas", help="páginas ya armadas (json de RPage), p. ej. tipografía de dos niveles curada a mano")
     ap.add_argument("--uniones", help="json con los tiempos de las uniones de edición (cortes invisibles para el detector)")
@@ -191,6 +197,7 @@ def main():
     ap.add_argument("--esquivar-cara", action="store_true", help="baja el subtítulo al pecho si taparía la cara")
     ap.add_argument("--limpiar-voz", action="store_true", help="paso alto + reducción de ruido leve + compresión suave")
     a = ap.parse_args()
+    if a.sfx_extra: EXTRA.extend(json.load(open(a.sfx_extra)))
     est = json.load(open(a.estilo)); sub = est["sub"]
     os.makedirs(a.salida, exist_ok=True)
     pub = os.path.join(REEL, "public", "replica", a.nombre); os.makedirs(pub, exist_ok=True)

@@ -61,10 +61,12 @@
   },
   "palabras_por_pagina": 1,
   "lineas": 3,
-  "keyColor": "#DCE23C",
-  "keyOpacity": 0.82,
+  "keyColor": "#FFF200",
+  "keyOpacity": 0.9,
   "keyFit": 0.56,
-  "keyMaxW": 0.98
+  "keyMaxW": 0.98,
+  "keyGrad": "linear-gradient(100deg, #F2FF00 0%, #FFF200 16%, #FFFCB0 28%, #FFE100 40%, #DFFF2A 56%, #FFF200 70%, #FFFEE0 80%, #F2FF00 100%)",
+  "keyGlow": "0 0 16px rgba(255,236,0,0.55)"
  },
  "camara": {
   "cambio_encuadre_en_cortes": 1.08,
@@ -79,7 +81,7 @@
  "grain": null,
  "flash": null,
  "sfx": {
-  "biblioteca": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/ana/r4/sfx",
+  "biblioteca": "/home/user/https-github.com-alesha-pro-tools/mi-reel/sfx/myinstants",
   "en_cortes": {
    "frac": 1.0,
    "clase": "whoosh"
