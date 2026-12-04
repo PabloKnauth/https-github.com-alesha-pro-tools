@@ -93,6 +93,14 @@ LUFS y true peak.
 - **Trabas y repeticiones**: transcribir por tramos los huecos sospechosos (Whisper estira una palabra varios segundos sobre una toma repetida),
   armar tramos buenos y cortar con energía mínima ±0,12 s; luego `aplicar.py --uniones` para cambiar de encuadre en cada unión y ocultar el salto.
 - Opciones de `aplicar.py`: `--paginas`, `--uniones`, `--musica/--musica-db` (con compresión de lado), `--limpiar-voz`, `--esquivar-cara`.
+- **Verificar recortes con `trozos.py`** (transcribe cada tramo de voz por separado): Whisper sobre el audio completo estira palabras y
+  esconde tomas repetidas o palabras cortadas. Revisar también los cuadros de cada unión: a veces la pregunta se hace fuera de cuadro
+  con la cámara apuntando al piso (cubrir con la toma limpia más lenta, conservando el audio).
+- **Iluminar zonas** (patio, sala, cochera) como apoyo visual: `zonas.py` (seguimiento afín del piso desde un cuadro clave, o máscara
+  HSV para pasto/agua con `sin_cielo`), luz cálida tenue con degradado y barrido de entrada.
+- **Montajes a ritmo con efectos**: `escanear.py` (nitidez/movimiento/manos por toma) → `tomas.py` (tomas exactas al cuadro, rampas de
+  velocidad) → plantilla `GarceRitmo.tsx` (barridos, zoom, RGB, destellos, tríptico, títulos) + `sfx_mix.py` (efectos sintetizados).
+  Renderizar de uno en uno: dos renders Remotion + ffmpeg a la vez se quedan sin memoria (SIGKILL del compositor).
 - Las referencias 4K se analizan mucho más rápido con un proxy 1080×1920 (CRF 12): las medidas son normalizadas.
 
 ## Validación de la propia skill
