@@ -143,6 +143,12 @@ def plan_sfx(est, cortes, pages, dur):
             if any(abs(e["t"] - p["t0"]) < 0.12 for e in ev): continue
             f = archivo(ep["clase"], k)
             if f: ev.append({"t": p["t0"], "archivo": f, "db": db, "alinear": "inicio", "motivo": "página"})
+    eg = S.get("en_grupos", {})
+    if eg.get("clase"):
+        for k, p in enumerate([p for p in pages if len(p["lines"]) > 1]):
+            if any(abs(e["t"] - p["t0"]) < 0.15 for e in ev): continue
+            f = archivo(eg["clase"], k)
+            if f: ev.append({"t": p["t0"], "archivo": f, "db": eg.get("db", db), "alinear": "inicio", "motivo": "grupo"})
     return {"biblioteca": lib, "eventos": sorted(ev, key=lambda e: e["t"]), "duracion": dur}
 
 
@@ -152,6 +158,11 @@ def main():
     ap.add_argument("--nombre", default="v1"); ap.add_argument("--palabras"); ap.add_argument("--prompt")
     ap.add_argument("--voz", help="voz ya limpia (wav); si no, la del clip"); ap.add_argument("--render", action="store_true")
     ap.add_argument("--clave", help="palabras a resaltar si el estilo usa palabra clave")
+    ap.add_argument("--paginas", help="páginas ya armadas (json de RPage), p. ej. tipografía de dos niveles curada a mano")
+    ap.add_argument("--uniones", help="json con los tiempos de las uniones de edición (cortes invisibles para el detector)")
+    ap.add_argument("--musica", help="pista de fondo (wav) libre de derechos"); ap.add_argument("--musica-db", type=float, default=-10.0,
+                    help="nivel de la música respecto al p90 de la voz (medido en la referencia)")
+    ap.add_argument("--limpiar-voz", action="store_true", help="paso alto + reducción de ruido leve + compresión suave")
     a = ap.parse_args()
     est = json.load(open(a.estilo)); sub = est["sub"]
     os.makedirs(a.salida, exist_ok=True)
@@ -166,8 +177,8 @@ def main():
     if low: print("  revisar (prob < 0.5):", ", ".join(f"{w[2]}@{w[0]:.1f}" for w in low[:20]))
     font_path = os.path.join(REEL, "public", sub["font"]["src"]) if sub["font"].get("src") else None
     print("3/6 páginas de subtítulos…", flush=True)
-    pages = paginas(words, sub, font_path)
-    if sub.get("hiMode") == "clave":
+    pages = json.load(open(a.paginas)) if a.paginas else paginas(words, sub, font_path)
+    if sub.get("hiMode") == "clave" and not a.paginas:
         claves = set(x.strip().lower() for x in (a.clave or "").split(",") if x.strip())
         for p in pages:
             ws = [w for l in p["lines"] for w in l]
@@ -175,6 +186,10 @@ def main():
             for w in hit[:1]: w["key"] = True
     print("4/6 cortes y cámara…", flush=True)
     C = cortes_camara.analizar(clip, meta)
+    if a.uniones:
+        for t in json.load(open(a.uniones)):
+            if all(abs(c["t"] - t) > 0.2 for c in C["cortes"]): C["cortes"].append({"t": round(t, 3), "union": True})
+        C["cortes"].sort(key=lambda c: c["t"])
     Z = plan_camara(clip, meta, C["cortes"], pages, est.get("camara", {}), est)
     flashes = [c["t"] for c in C["cortes"]] if est.get("flash") and est.get("destellos_en_cortes", 0) >= 0.3 else []
     matte = None
@@ -187,7 +202,19 @@ def main():
     voz = a.voz
     if not voz:
         voz = os.path.join(a.salida, "voz.wav")
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", clip, "-vn", "-ac", "2", "-ar", "48000", voz], check=True)
+        af = ["-af", "highpass=f=80,afftdn=nr=8:nf=-45,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2"] if a.limpiar_voz else []
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", clip, "-vn", *af, "-ac", "2", "-ar", "48000", voz], check=True)
+    if a.musica:
+        # música bajo la voz al nivel medido en la referencia, con compresión de lado (se abre en los huecos)
+        import mezclar as MZ
+        v = MZ.leer(voz); g_m = 10 ** ((20 * np.log10(np.percentile(MZ.env5(v.mean(1) if v.ndim > 1 else v), 90) + 1e-9)
+                                        + a.musica_db - 20 * np.log10(np.percentile(MZ.env5(MZ.leer(a.musica).mean(1)), 90) + 1e-9)) / 20)
+        vm = os.path.join(a.salida, "voz_musica.wav"); dur0 = probe(clip)["duration"]
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", voz, "-i", a.musica, "-filter_complex",
+                        f"[1:a]atrim=0:{dur0 + 0.05:.3f},volume={g_m:.4f},afade=t=out:st={max(0, dur0 - 1.2):.3f}:d=1.2[m];"
+                        "[0:a]asplit[v1][v2];[m][v2]sidechaincompress=threshold=0.03:ratio=3:attack=20:release=350[md];"
+                        "[v1][md]amix=inputs=2:normalize=0:duration=first[o]", "-map", "[o]", "-ar", "48000", vm], check=True)
+        voz = vm
     mezcla = os.path.join(a.salida, "mezcla.wav")
     import mezclar
     if plan:
