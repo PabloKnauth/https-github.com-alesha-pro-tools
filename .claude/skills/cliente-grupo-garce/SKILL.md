@@ -81,4 +81,8 @@ Desde `.claude/skills/replicar-estilo/scripts` (W = `clientes/grupo-garce`, ruta
 Como en sus referencias: la clave gigante en amarillo lima traslúcido `#DCE23C` (opacidad 0,82) **detrás** de la persona y las palabras
 chicas blancas delante. En `estilo_gg*.json`: `behind: "clave"`, `keyScale 5.2`, `keyFit 0.56` (ancho por renglón de claves),
 `keyMaxW 0.98`, `keyTracking -9`, `y 0.31` (a la altura de cabeza/hombros: en el torso la tapa casi entera), `lineH 1.08`.
-`Replica.tsx` dibuja dos capas (claves bajo el matte, resto encima). Previsualizar con `npx remotion still … --frame=N --scale=0.33`.
+`Replica.tsx` dibuja dos capas (claves bajo el matte, resto encima).
+**El cliente pidió la clave ENCIMA de la cabeza, completa (v5):** tras `aplicar.py` (sin `--render`), correr
+`python3 $W/scripts/subir_claves.py out/X/props.json mi-reel/public/replica/gg_X/persona.webm` → mide la cabeza en el matte (con el zoom
+de cámara) y pone `y` (y `ks` si no cabe, mín. 2,6×) para que lo de antes + la clave queden arriba; lo de después puede ir al frente
+sobre la cabeza. Luego `npx remotion render … --props=out/X/props.json` + mux con `mezcla.wav` (comando en el log de aplicar). Previsualizar con `npx remotion still … --frame=N --scale=0.33`.

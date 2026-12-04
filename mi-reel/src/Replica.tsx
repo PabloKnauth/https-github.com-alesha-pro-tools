@@ -6,7 +6,7 @@ import { AbsoluteFill, CalculateMetadataFunction, continueRender, delayRender, E
 // -> textos/gráficos -> destellos. Nada está fijo en el código: si la referencia no lo tiene, el estilo lo apaga.
 
 export type RWord = { t0: number; t1: number; text: string; key?: boolean; alt?: boolean };
-export type RPage = { t0: number; t1: number; lines: RWord[][]; size?: number; y?: number };
+export type RPage = { t0: number; t1: number; lines: RWord[][]; size?: number; y?: number; ks?: number };
 export type RZoom = { t: number; s: number; x: number; y: number; ease: number; curve?: "suave" | "rapida" | "lineal" | "rebote" };
 export type RFont = { family: string; src?: string; weight?: number; style?: "normal" | "italic" };
 export type RBox = { kind: "ninguna" | "solida" | "vidrio" | "barra" | "palabra"; color: string; radius: number; padX: number; padY: number; blur?: number; border?: string; shadow?: string };
@@ -104,7 +104,7 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number; la
     <div style={{ position: "absolute", left: 0, right: 0, top: s.y * H, transform: "translateY(-50%)", display: "flex", justifyContent: s.align === "left" ? "flex-start" : "center", paddingLeft: s.align === "left" ? 0.06 * W : 0 }}>
       <div style={{ ...boxStyle(s.box), maxWidth: Math.max(s.maxW, s.keyMaxW ?? 0) * W, transform: tr, opacity: op * ex, clipPath: clip, filter: fil, display: "flex", flexDirection: "column", alignItems: s.align === "left" ? "flex-start" : "center" }}>
         {p.lines.map((ln, li) => (
-          <div key={li} style={{ display: "flex", gap: s.gap, justifyContent: "center", flexWrap: "nowrap" }}>
+          <div key={li} style={{ display: "flex", gap: ln.some((x) => x.key) ? s.gap * 3 : s.gap, justifyContent: "center", flexWrap: "nowrap" }}>
             {ln.map((w) => {
               k++;
               const kc = ln.filter((x) => x.key).reduce((n, x) => n + x.text.length + 1, -1); // letras de las claves del renglón
@@ -144,7 +144,7 @@ const Captions: React.FC<{ pages: RPage[]; s: RSub; layer?: "atras" | "frente" }
   const k = pages.findIndex((p, i) => t >= p.t0 && t < (pages[i + 1] ? Math.min(p.t1, pages[i + 1].t0) : p.t1));
   if (k < 0 || !s.on) return null;
   const p = pages[k];
-  return <Page p={p} s={{ ...s, ...(p.size ? { size: p.size } : {}), ...(p.y !== undefined ? { y: p.y } : {}) }} next={pages[k + 1]} W={width} H={height} layer={layer} />;
+  return <Page p={p} s={{ ...s, ...(p.size ? { size: p.size } : {}), ...(p.y !== undefined ? { y: p.y } : {}), ...(p.ks !== undefined ? { keyScale: p.ks } : {}) }} next={pages[k + 1]} W={width} H={height} layer={layer} />;
 };
 
 const Texts: React.FC<{ texts: RText[]; base: RSub }> = ({ texts, base }) => {
