@@ -82,6 +82,19 @@ LUFS y true peak.
   y ofrecer equivalentes libres (myinstants / pinky_lib) del mismo tipo.
 - Logos, personajes y marcas de la referencia no se copian (ver CLAUDE.md: nada con copyright).
 
+## Casos aprendidos
+
+- **"tecleo" que en realidad es la música**: si hay música y los intervalos entre "tecleos" se agrupan en la corchea del BPM
+  (p. ej. 0,24–0,27 s a 117 BPM) y no caen sobre los inicios de página (mediana > 0,2 s), son los hi-hats: **no** poner tic por palabra.
+- **Tipografía de dos niveles** (palabra suelta fina + clave gruesa grande + acento serif itálica, típica de bienes raíces):
+  `sub.keyFont`, `sub.keyScale`, `sub.altFont` en `Replica.tsx`; páginas curadas a mano con un guion marcado
+  (`*clave*`, `_acento_`, `[grupo]`, `~oculta`) → json de páginas → `aplicar.py --paginas`. Fuentes Poppins 300/700 + Playfair Display itálica.
+- **Cámara de la referencia grabada a mano**: temblor, deriva y "golpes" medidos son movimiento real del camarógrafo, no efectos: no copiarlos.
+- **Trabas y repeticiones**: transcribir por tramos los huecos sospechosos (Whisper estira una palabra varios segundos sobre una toma repetida),
+  armar tramos buenos y cortar con energía mínima ±0,12 s; luego `aplicar.py --uniones` para cambiar de encuadre en cada unión y ocultar el salto.
+- Opciones de `aplicar.py`: `--paginas`, `--uniones`, `--musica/--musica-db` (con compresión de lado), `--limpiar-voz`, `--esquivar-cara`.
+- Las referencias 4K se analizan mucho más rápido con un proxy 1080×1920 (CRF 12): las medidas son normalizadas.
+
 ## Validación de la propia skill
 
 Probada contra un video nuestro con verdad conocida (Yahir v7: props y eventos exactos):

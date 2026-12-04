@@ -102,7 +102,12 @@ def esquivar_cara(clip, meta, pages, sub, H=1920):
         ys = np.where(m.any(1))[0]
         if len(ys) < 10: continue
         top = ys.min() / m.shape[0]; alto = (ys.max() - ys.min()) / m.shape[0]
-        cab0, cab1 = top - 0.01, top + max(0.07, 0.2 * alto)           # banda de la cabeza (norm)
+        # alto de la cabeza ≈ 1.4 × su ancho (medido 4 % por debajo de la coronilla); en primeros planos la silueta
+        # está cortada por el cuadro y el 20 % del alto visible se queda corto
+        r = m[min(m.shape[0] - 1, ys.min() + int(0.04 * m.shape[0]))]; xs = np.where(r)[0]
+        ancho = (xs.max() - xs.min()) / m.shape[1] if len(xs) > 1 else 0
+        cab_h = max(0.07, 0.2 * alto, 1.4 * ancho * m.shape[1] / m.shape[0])
+        cab0, cab1 = top - 0.01, top + cab_h + 0.02                     # banda de la cabeza (norm)
         lines = p["lines"]
         hh = sum(sub["size"] * (sub.get("keyScale", 1) if any(w.get("key") for w in l) else 1) * sub.get("lineH", 1) for l in lines) / H / 2
         y = sub["y"]
