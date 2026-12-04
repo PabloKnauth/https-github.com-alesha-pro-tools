@@ -18,7 +18,7 @@ export type RSub = {
   box: RBox; y: number; maxW: number; align: "center" | "left";
   enter: { kind: "corte" | "pop" | "crece" | "desliza" | "fundido" | "escritura" | "desenfoque"; frames: number; s0: number; dy0: number; bounce: boolean; blur0?: number };
   exit: { kind: "corte" | "desvanece"; frames: number };
-  wordPop: number; wordEnter: "ninguna" | "pop" | "sube"; behind: boolean; keyColor?: string; keyScale?: number;
+  wordPop: number; wordEnter: "ninguna" | "pop" | "sube"; behind: boolean | "clave"; keyColor?: string; keyOpacity?: number; keyFit?: number; keyScale?: number;
   // tipografía de dos niveles: palabra clave con otra fuente/peso (keyFont) y acentos (alt) con una tercera (altFont)
   keyFont?: RFont; altFont?: RFont; keyTracking?: number;
 };
@@ -81,7 +81,8 @@ const boxStyle = (b: RBox): React.CSSProperties => b.kind === "ninguna" || b.kin
   border: b.border, boxShadow: b.shadow,
 };
 
-const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number }> = ({ p, s, next, W, H }) => {
+// layer: "atras" = solo palabras clave (detrás de la persona), "frente" = el resto; ambas capas conservan el mismo acomodo
+const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number; layer?: "atras" | "frente" }> = ({ p, s, next, W, H, layer }) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = f / fps;
   const end = next ? Math.min(p.t1, next.t0) : p.t1;
   const fi = f - p.t0 * fps;
@@ -115,15 +116,19 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number }> 
               if (s.hi && ((s.hiMode === "activa" && act) || (s.hiMode === "acumulada" && on) || (s.hiMode === "clave" && key))) color = s.hi;
               if (key && s.keyColor) color = s.keyColor;
               const sc = act && s.wordPop !== 1 ? 1 + (s.wordPop - 1) * Math.min(1, pop) : 1;
-              const fz = s.size * (key && s.keyScale ? s.keyScale : 1); // tamaño real (no transform) para que el renglón ocupe su lugar
-              const wop = on ? 1 : s.dim;
+              const txt0 = s.upper ? w.text.toUpperCase() : w.text;
+              let fz = s.size * (key && s.keyScale ? s.keyScale : 1); // tamaño real (no transform) para que el renglón ocupe su lugar
+              if (key && s.keyFit) fz = Math.min(fz, (s.maxW * W) / Math.max(1, txt0.length * s.keyFit)); // clave gigante que cabe a lo ancho
+              const hide = (layer === "atras" && !key) || (layer === "frente" && key);
+              const wop = (on ? 1 : s.dim) * (key && s.keyOpacity !== undefined ? s.keyOpacity : 1);
               const wtr = s.wordEnter === "pop" && on ? `scale(${0.6 + 0.4 * Math.min(1.08, pop)})` : s.wordEnter === "sube" && on ? `translateY(${(1 - Math.min(1, pop)) * 0.25 * s.size}px)` : "";
               const txt = s.upper ? w.text.toUpperCase() : w.text;
               const bar = s.box.kind === "palabra" && (s.hiMode === "barra" ? act : true);
               const fnt = w.alt && s.altFont ? s.altFont : key && s.keyFont ? s.keyFont : null;
               const fst: React.CSSProperties = fnt ? { fontFamily: fnt.family, fontWeight: fnt.weight ?? 400, fontStyle: fnt.style ?? "normal", letterSpacing: key && s.keyTracking !== undefined ? s.keyTracking : s.tracking } : {};
               return (
-                <span key={k} style={{ ...textStyle(s), ...fst, fontSize: fz, color, opacity: wop, transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
+                <span key={k} style={{ ...textStyle(s), ...fst, fontSize: fz, color, opacity: wop, visibility: hide ? "hidden" : undefined,
+                  ...(key && s.keyOpacity !== undefined ? { textShadow: "none" } : {}), transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
                   ...(bar ? { background: s.box.color, borderRadius: s.box.radius, padding: `${s.box.padY}px ${s.box.padX}px` } : {}) }}>{txt}</span>
               );
             })}
@@ -134,12 +139,12 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number }> 
   );
 };
 
-const Captions: React.FC<{ pages: RPage[]; s: RSub }> = ({ pages, s }) => {
+const Captions: React.FC<{ pages: RPage[]; s: RSub; layer?: "atras" | "frente" }> = ({ pages, s, layer }) => {
   const f = useCurrentFrame(); const { fps, width, height } = useVideoConfig(); const t = f / fps;
   const k = pages.findIndex((p, i) => t >= p.t0 && t < (pages[i + 1] ? Math.min(p.t1, pages[i + 1].t0) : p.t1));
   if (k < 0 || !s.on) return null;
   const p = pages[k];
-  return <Page p={p} s={{ ...s, ...(p.size ? { size: p.size } : {}), ...(p.y !== undefined ? { y: p.y } : {}) }} next={pages[k + 1]} W={width} H={height} />;
+  return <Page p={p} s={{ ...s, ...(p.size ? { size: p.size } : {}), ...(p.y !== undefined ? { y: p.y } : {}) }} next={pages[k + 1]} W={width} H={height} layer={layer} />;
 };
 
 const Texts: React.FC<{ texts: RText[]; base: RSub }> = ({ texts, base }) => {
@@ -171,8 +176,9 @@ export const Replica: React.FC<ReplicaProps> = (P) => {
     <AbsoluteFill style={{ backgroundColor: "black", overflow: "hidden" }}>
       <AbsoluteFill style={{ ...camStyle, filter: E.grade }}>{vid(P.video, true)}</AbsoluteFill>
       {E.vignette ? <AbsoluteFill style={{ background: `radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,${E.vignette}) 100%)` }} /> : null}
-      {E.sub.behind && P.matte ? <Captions pages={P.pages} s={E.sub} /> : null}
+      {E.sub.behind && P.matte ? <Captions pages={P.pages} s={E.sub} layer={E.sub.behind === "clave" ? "atras" : undefined} /> : null}
       {E.sub.behind && P.matte ? <AbsoluteFill style={{ ...camStyle, filter: E.grade }}>{vid(P.matte, true)}</AbsoluteFill> : null}
+      {E.sub.behind === "clave" && P.matte ? <Captions pages={P.pages} s={E.sub} layer="frente" /> : null}
       {!(E.sub.behind && P.matte) ? <Captions pages={P.pages} s={E.sub} /> : null}
       <Texts texts={P.texts} base={E.sub} />
       {fl > 0 ? <AbsoluteFill style={{ background: E.flash!.color, opacity: fl }} /> : null}

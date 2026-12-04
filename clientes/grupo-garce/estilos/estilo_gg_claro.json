@@ -3,7 +3,7 @@
   "on": true,
   "upper": false,
   "tracking": -1.5,
-  "keyTracking": -5,
+  "keyTracking": -7,
   "lineH": 0.98,
   "gap": 22,
   "fill": "#FAFAF7",
@@ -22,7 +22,7 @@
   },
   "wordPop": 1.0,
   "wordEnter": "ninguna",
-  "behind": false,
+  "behind": "clave",
   "enter": {
    "kind": "corte",
    "frames": 0,
@@ -52,7 +52,7 @@
    "weight": 700,
    "src": "replica/fonts/poppins-latin-700-normal.woff"
   },
-  "keyScale": 2.0,
+  "keyScale": 3.6,
   "altFont": {
    "family": "Playfair Display",
    "weight": 600,
@@ -60,7 +60,10 @@
    "src": "replica/fonts/playfair-display-latin-600-italic.woff"
   },
   "palabras_por_pagina": 1,
-  "lineas": 3
+  "lineas": 3,
+  "keyColor": "#DCE23C",
+  "keyOpacity": 0.8,
+  "keyFit": 0.6
  },
  "camara": {
   "cambio_encuadre_en_cortes": 1.08,
@@ -75,7 +78,7 @@
  "grain": null,
  "flash": null,
  "sfx": {
-  "biblioteca": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/ana/r4/sfx",
+  "biblioteca": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/ana/r4/sfx",
   "en_cortes": {
    "frac": 1.0,
    "clase": "whoosh"
