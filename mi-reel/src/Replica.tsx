@@ -6,7 +6,7 @@ import { AbsoluteFill, CalculateMetadataFunction, continueRender, delayRender, E
 // -> textos/gráficos -> destellos. Nada está fijo en el código: si la referencia no lo tiene, el estilo lo apaga.
 
 export type RWord = { t0: number; t1: number; text: string; key?: boolean; alt?: boolean };
-export type RPage = { t0: number; t1: number; lines: RWord[][]; size?: number };
+export type RPage = { t0: number; t1: number; lines: RWord[][]; size?: number; y?: number };
 export type RZoom = { t: number; s: number; x: number; y: number; ease: number; curve?: "suave" | "rapida" | "lineal" | "rebote" };
 export type RFont = { family: string; src?: string; weight?: number; style?: "normal" | "italic" };
 export type RBox = { kind: "ninguna" | "solida" | "vidrio" | "barra" | "palabra"; color: string; radius: number; padX: number; padY: number; blur?: number; border?: string; shadow?: string };
@@ -114,7 +114,8 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number }> 
               let color = s.fill;
               if (s.hi && ((s.hiMode === "activa" && act) || (s.hiMode === "acumulada" && on) || (s.hiMode === "clave" && key))) color = s.hi;
               if (key && s.keyColor) color = s.keyColor;
-              const sc = (act && s.wordPop !== 1 ? 1 + (s.wordPop - 1) * Math.min(1, pop) : 1) * (key && s.keyScale ? s.keyScale : 1);
+              const sc = act && s.wordPop !== 1 ? 1 + (s.wordPop - 1) * Math.min(1, pop) : 1;
+              const fz = s.size * (key && s.keyScale ? s.keyScale : 1); // tamaño real (no transform) para que el renglón ocupe su lugar
               const wop = on ? 1 : s.dim;
               const wtr = s.wordEnter === "pop" && on ? `scale(${0.6 + 0.4 * Math.min(1.08, pop)})` : s.wordEnter === "sube" && on ? `translateY(${(1 - Math.min(1, pop)) * 0.25 * s.size}px)` : "";
               const txt = s.upper ? w.text.toUpperCase() : w.text;
@@ -122,7 +123,7 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number }> 
               const fnt = w.alt && s.altFont ? s.altFont : key && s.keyFont ? s.keyFont : null;
               const fst: React.CSSProperties = fnt ? { fontFamily: fnt.family, fontWeight: fnt.weight ?? 400, fontStyle: fnt.style ?? "normal", letterSpacing: key && s.keyTracking !== undefined ? s.keyTracking : s.tracking } : {};
               return (
-                <span key={k} style={{ ...textStyle(s), ...fst, color, opacity: wop, transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
+                <span key={k} style={{ ...textStyle(s), ...fst, fontSize: fz, color, opacity: wop, transform: `${wtr} scale(${sc})`, transformOrigin: "50% 60%",
                   ...(bar ? { background: s.box.color, borderRadius: s.box.radius, padding: `${s.box.padY}px ${s.box.padX}px` } : {}) }}>{txt}</span>
               );
             })}
@@ -138,7 +139,7 @@ const Captions: React.FC<{ pages: RPage[]; s: RSub }> = ({ pages, s }) => {
   const k = pages.findIndex((p, i) => t >= p.t0 && t < (pages[i + 1] ? Math.min(p.t1, pages[i + 1].t0) : p.t1));
   if (k < 0 || !s.on) return null;
   const p = pages[k];
-  return <Page p={p} s={p.size ? { ...s, size: p.size } : s} next={pages[k + 1]} W={width} H={height} />;
+  return <Page p={p} s={{ ...s, ...(p.size ? { size: p.size } : {}), ...(p.y !== undefined ? { y: p.y } : {}) }} next={pages[k + 1]} W={width} H={height} />;
 };
 
 const Texts: React.FC<{ texts: RText[]; base: RSub }> = ({ texts, base }) => {

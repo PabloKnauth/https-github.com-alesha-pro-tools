@@ -90,6 +90,27 @@ def cara(clip, t, meta):
     return round(float(xs.mean()) / f.shape[1] * 100, 1), round(float(cy) / f.shape[0] * 100, 1)
 
 
+def esquivar_cara(clip, meta, pages, sub, H=1920):
+    """Si el bloque del subtítulo taparía la cabeza (máscara u2net), lo baja al pecho; la referencia lo pone al centro,
+    pero cuando la persona se acerca a cámara la cara queda ahí. Devuelve cuántas páginas se movieron."""
+    if not _SEG: _SEG.append(seg_model())
+    n = 0
+    for p in pages:
+        f = frame_at(clip, (p["t0"] + p["t1"]) / 2, width=270, meta=meta)
+        if f is None: continue
+        m = person_mask(_SEG[0], f) > 0.5
+        ys = np.where(m.any(1))[0]
+        if len(ys) < 10: continue
+        top = ys.min() / m.shape[0]; alto = (ys.max() - ys.min()) / m.shape[0]
+        cab0, cab1 = top - 0.01, top + max(0.07, 0.2 * alto)           # banda de la cabeza (norm)
+        lines = p["lines"]
+        hh = sum(sub["size"] * (sub.get("keyScale", 1) if any(w.get("key") for w in l) else 1) * sub.get("lineH", 1) for l in lines) / H / 2
+        y = sub["y"]
+        if y + hh > cab0 and y - hh < cab1:
+            p["y"] = round(min(0.82, cab1 + hh + 0.025), 3); n += 1
+    return n
+
+
 def plan_camara(clip, meta, cortes, pages, cam, est):
     dur = meta["duration"]
     Z = []
@@ -162,6 +183,7 @@ def main():
     ap.add_argument("--uniones", help="json con los tiempos de las uniones de edición (cortes invisibles para el detector)")
     ap.add_argument("--musica", help="pista de fondo (wav) libre de derechos"); ap.add_argument("--musica-db", type=float, default=-10.0,
                     help="nivel de la música respecto al p90 de la voz (medido en la referencia)")
+    ap.add_argument("--esquivar-cara", action="store_true", help="baja el subtítulo al pecho si taparía la cara")
     ap.add_argument("--limpiar-voz", action="store_true", help="paso alto + reducción de ruido leve + compresión suave")
     a = ap.parse_args()
     est = json.load(open(a.estilo)); sub = est["sub"]
@@ -184,6 +206,7 @@ def main():
             ws = [w for l in p["lines"] for w in l]
             hit = [w for w in ws if w["text"].lower() in claves] or ([max(ws, key=lambda w: len(w["text"]))] if not claves else [])
             for w in hit[:1]: w["key"] = True
+    if a.esquivar_cara: print(f"   {esquivar_cara(clip, meta, pages, sub)} páginas bajadas para no tapar la cara")
     print("4/6 cortes y cámara…", flush=True)
     C = cortes_camara.analizar(clip, meta)
     if a.uniones:
