@@ -95,4 +95,9 @@ sobre la cabeza. Luego `npx remotion render … --props=out/X/props.json` + mux 
 - **Recorridos con recuadro selfie (video1)** y **tomas sin personas (amenidades)**: NO usar `behind:"clave"` ni `subir_claves.py`
   (el matte toma el recuadro o los edificios y tapa la clave). En props: `behind:false`, `keyMaxW 0.86` (margen lateral) y en video1
   cada página con su borde superior en 0,295·H (debajo del recuadro, que ocupa x 0,62–1, y 0–0,28); en amenidades `y 0.24`.
+- **Luz de zonas en el piso: usar `zonas_suelo.py`** (v3 de video1, el cliente notó la de `zonas.py` "rara"): forma del polígono
+  seguido (de `zonas.py ... --solo-seguir` → `.polys.json`) SIN filo dibujado, borde difuminado hacia dentro, la mano/objetos no se
+  iluminan (oclusión por color a*b*), barrido de lejos a cerca al entrar. Se lee como luz natural. No recortar la forma por color
+  en interiores: piso y muros blancos tienen el mismo color. Uso: `zonas_suelo.py corte.mov zonas.json salida.mov --polys X.polys.json [--previa]`;
+  luego `aplicar.preparar(salida, public/replica/gg_X/clip.mp4)` y re-render (no hace falta rehacer subtítulos ni audio).
 - Al recortar pausas en un video con zonas iluminadas, remapear `zon/*.json` (corte viejo → fuente → corte nuevo) y repetir `zonas.py`.
