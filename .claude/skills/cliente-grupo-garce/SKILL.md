@@ -40,8 +40,8 @@ description: Videos de Grupo Garce (inmobiliaria en Querétaro): recorridos y an
 | anuncio1 | a1_7416 + a1_7418 | v2 con el estilo final: quitada la toma repetida "Y en Grupo Garce le vamos a ayudar." (a1_7418 6,48–8,5; queda la completa), pausas recortadas; en revisión |
 | anuncio2 | a2_7420 | v2 con el estilo final (arranque 0,64 s recortado); en revisión |
 | anuncio3 (lona VENTA) | a3_7422 | **v9 APROBADO** (v8 + "Omar", no "Mar": el asesor se llama Omar; poner "Omar" en `initial_prompt` de Whisper) (= imagen de v7 + voz original con `--limpiar-voz` ligero; al cliente no le convenció la desreverberación). v7: sin "¿Cómo que me pasas esta agua?" (último tramo desde 69,40) y por eso sin la toma del piso ni cámara lenta (al cliente no le gusta bajar la velocidad), voz con supresión más fuerte (RT60 0,8, sobre-resta 2, piso −20 dB), subtítulos 70 px, g/j/p sin cortar. Todo el flujo en `scripts/anuncio3_completo.sh`. v6: sin el conteo inicial (empieza en "Oye, Mar"), voz sin eco (`voz_limpia.py`), sonidos de myinstants (monedas en golpes vía `--sfx-extra specs/a3_sfx_extra.json`), clave amarillo tornasol tipo mica, subtítulos nunca sobre la cara. v4: palabra clave amarilla traslúcida detrás de la persona (en revisión; los otros 2 anuncios esperan a que se apruebe este). v3: pausas ≤0,45 s, golpes al bolsillo recuperados (50,1 y 50,5 s) con monedas/billetes + tintineo |
-| video1 (Casa Esencia) | v1_1 | v2: sin repetición del patio, "También" completo, zonas iluminadas |
-| amenidades | amen_7393 + `musica.py` | aprobado |
+| video1 (Casa Esencia) | v1_1 | v2 (dic 2026): pausas >0,5 s recortadas (58 s), estilo nuevo con claves al frente bajo el recuadro selfie; spec `specs/v1.json` + `specs/v1_zonas.json` |
+| amenidades | amen_7393 + `musica.py` (`aplicar.py --voz musica/amen_bed.wav`) | v2 (dic 2026): claves amarillo tornasol al frente, myinstants |
 | ritmo A cinemática / B energética | amen + v1 + omar + a2 | v2 con efectos (GarceRitmo) |
 Pendiente del cliente: video de Omar hablando ("Te han hecho creer…"): su carpeta solo trae 10 s de baño. Faltan tomas de recámaras.
 
@@ -92,3 +92,7 @@ sobre la cabeza. Luego `npx remotion render … --props=out/X/props.json` + mux 
 - Quitar conteos ("uno, dos…") del inicio de los crudos y frases ajenas al guion (p. ej. "¿me pasas esta agua?").
 - **No bajar la velocidad** del video para tapar tomas: mejor recortar.
 - Subtítulos chicos a 70 px (antes 58).
+- **Recorridos con recuadro selfie (video1)** y **tomas sin personas (amenidades)**: NO usar `behind:"clave"` ni `subir_claves.py`
+  (el matte toma el recuadro o los edificios y tapa la clave). En props: `behind:false`, `keyMaxW 0.86` (margen lateral) y en video1
+  cada página con su borde superior en 0,295·H (debajo del recuadro, que ocupa x 0,62–1, y 0–0,28); en amenidades `y 0.24`.
+- Al recortar pausas en un video con zonas iluminadas, remapear `zon/*.json` (corte viejo → fuente → corte nuevo) y repetir `zonas.py`.

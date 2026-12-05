@@ -1,33 +1,53 @@
 {
- "salida": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/cortes/video1.mov",
+ "salida": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/cortes/video1.mov",
  "fuentes": {
   "m": {
-   "clip": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/trabajo/crudos/v1_1.MOV",
-   "words": "/home/user/https-github.com-alesha-pro-tools/clientes/grupo-garce/palabras/v1_1.tw.json"
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/v1_1.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/v1_1.tw.json"
   }
  },
  "tramos": [
   [
    "m",
    1.15,
+   18.25,
+   1
+  ],
+  [
+   "m",
+   18.65,
    23.61,
    1
   ],
   [
    "m",
    24.27,
+   30.58,
+   1
+  ],
+  [
+   "m",
+   30.86,
    42.83,
    1
   ],
   [
    "m",
-   72.25,
-   79.35
+   72.34,
+   79.28,
+   1
   ],
   [
    "m",
-   80.3,
-   92.4
+   80.51,
+   89.73,
+   1
+  ],
+  [
+   "m",
+   90.67,
+   92.43,
+   1
   ]
  ]
 }
