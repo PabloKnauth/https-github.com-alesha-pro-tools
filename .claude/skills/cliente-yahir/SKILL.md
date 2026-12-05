@@ -51,3 +51,9 @@ Claves gigantes **amarillo tornasol de Grupo Garce** con la tipografía de Yahir
   Para cambiar solo el final: render `--frames=990-1082` y unir con el video previo (trim + concat) en vez de re-renderizar todo.
 - Sonidos de meme nuevos en `mi-reel/sfx/myinstants/` (clases `meme_triste`, `meme_golpe`, `meme_espera`).
 - El clip termina en "eso es justo." (la frase parece cortada en el original).
+- **v3 (pedido: "más dinámico, sin silencios entre cortes, más efectos")**: aquí SÍ se recortan pausas (lo pidió el usuario): silencios
+  ≥ 0,2 s (voz limpia < p90 − 18 dB) recortados dejando 0,07 s por lado, cortes a cuadro exacto y fundido de 8 ms en el audio;
+  palabras remapeadas y verificadas con Whisper (99/99). Las uniones van a `--uniones` (cambio de encuadre + whoosh en cada una).
+  Efectos: whoosh en cortes/uniones, `click` en ~1/3 de palabras sueltas (sin chocar con otro efecto ±0,2 s), `pop` en claves y a mano
+  (`clientes/yahir/scripts/memes_v2.py`): swoosh largo al "frenó", scratch en "fue esto.", boing en "pensaba", ding en "empieza",
+  ta-da en "empezar." + memes. 42 efectos en 33 s.
