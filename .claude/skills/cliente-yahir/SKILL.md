@@ -47,6 +47,7 @@ Claves gigantes **amarillo tornasol de Grupo Garce** con la tipografía de Yahir
 - **Memes** (`props.stickers`, `public/yahir/memes/`, NO se versionan): tarjeta blanca con rebote, abajo (y 0.76–0.80) sin tocar la cara
   ni el texto del pecho. "pocos productos" → niño llorando con estantes vacíos + `triste_2`; "precios" → "cuanto vale?" + `kaching_1`;
   "funcionan" → stonks + `boom_1`; "y qué no" → not stonks + `triste_1`; "mejorando poquito" → stonks + `boom_1`.
-  Bob Esponja quedó fuera (personaje con copyright, regla del repo).
-- Sonidos de meme nuevos en `mi-reel/sfx/myinstants/` (clases `meme_triste`, `meme_golpe`).
+  "esperando" → Bob Esponja esperando + `grillos_1` (el usuario lo pidió expresamente aun advertido del copyright; v2).
+  Para cambiar solo el final: render `--frames=990-1082` y unir con el video previo (trim + concat) en vez de re-renderizar todo.
+- Sonidos de meme nuevos en `mi-reel/sfx/myinstants/` (clases `meme_triste`, `meme_golpe`, `meme_espera`).
 - El clip termina en "eso es justo." (la frase parece cortada en el original).

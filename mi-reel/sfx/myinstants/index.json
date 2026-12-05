@@ -86,5 +86,13 @@
   "rms_db": -5.5,
   "uso": "myinstants.com /media/sounds/vine-boom.mp3",
   "usos": 0
+ },
+ "grillos_1": {
+  "clase": "meme_espera",
+  "dur": 2.8,
+  "peak_at": 1.904,
+  "rms_db": -19.9,
+  "uso": "myinstants.com /media/sounds/crickets_1.mp3 (0–2.8 s)",
+  "usos": 0
  }
 }
