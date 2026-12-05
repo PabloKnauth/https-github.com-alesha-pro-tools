@@ -94,13 +94,16 @@ for zi, z in enumerate(Z):
     lab = cv2.cvtColor(BUF[fk], cv2.COLOR_BGR2LAB).astype(np.float32)
     rk = region(Hk, u, v, 0)
     for x0, y0, x1, y1 in exc: rk[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)] = 0
-    ref = np.median(lab[rk > 0], 0)
+    if z.get("muestra"):
+        x0, y0, x1, y1 = z["muestra"]; ref = np.median(lab[y0:y1, x0:x1].reshape(-1, 3), 0)
+    else:
+        ref = np.median(lab[rk > 0], 0)
     Hs = {fk: Hk}
     for paso, rng in ((1, range(fk + 1, f1 + 1)), (-1, range(fk - 1, f0 - 1, -1))):
         Hp, prev = Hk.copy(), fk
         for f in rng:
             a = cv2.cvtColor(BUF[prev], cv2.COLOR_BGR2GRAY); b = cv2.cvtColor(BUF[f], cv2.COLOR_BGR2GRAY)
-            roi = region(Hp, u, v, 3)
+            roi = region(Hp, u, v, z.get("margen", 3))
             fm = piso(BUF[prev], ref, roi)
             for x0, y0, x1, y1 in exc: fm[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)] = 0
             S = 0.5
@@ -120,6 +123,7 @@ for zi, z in enumerate(Z):
             for x0, y0, x1, y1 in exc: fmb[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)] = 0
             P = proy(Hp, np.array([[0, 0], [1, 0], [0, 1], [1, 1]], float))
             ur, vr = (u[0] - 1, u[1] + 2), (v[0] - 1, v[1] + 2)
+            if not z.get("rejilla", True): Hs[f] = Hp.copy(); prev = f; continue
             bh = juntas(b)
             s0 = L.puntaje(Hp, cv2.GaussianBlur(bh, (0, 0), 1.0), fmb, ur, vr)
             P2, s1 = L.ajustar(P, bh, fmb, ur=ur, vr=vr, paso=1.5, sigmas=(1.5, 1.0))
@@ -152,10 +156,16 @@ def capa(zi, f, bgr):
         a = ease((t - z["t0"] - d) / dur) * k_out
         if a <= 0: continue
         cv2.fillPoly(fill, [np.int32(np.round(q * 4))], float(a), lineType=cv2.LINE_AA, shift=2)
-        lw = max(2, int(round(np.sqrt(abs(cv2.contourArea(np.float32(q)))) * 0.022)))
+        lw = max(2, int(round(np.sqrt(abs(cv2.contourArea(np.float32(q)))) * 0.022))) if z.get("rejilla", True) else z.get("grosor", 7)
         cv2.polylines(lines, [np.int32(np.round(q * 4))], True, float(a), lw, cv2.LINE_AA, shift=2)
     # solo piso
-    fm = piso(bgr, T["ref"], region(Hm, u, v, 1)).astype(np.float32) / 255
+    fm = piso(bgr, T["ref"], region(Hm, u, v, 1 if z.get("rejilla", True) else 0.02))
+    if z.get("superficie"):   # solo el color de la superficie (concreto): fuera carro, sombras muy oscuras y reflejos
+        lab = cv2.cvtColor(cv2.GaussianBlur(bgr, (7, 7), 0), cv2.COLOR_BGR2LAB).astype(np.float32); ref = T["ref"]
+        ok = (np.abs(lab[..., 1] - ref[1]) < 6) & (np.abs(lab[..., 2] - ref[2]) < 8) & (lab[..., 0] > ref[0] - 75)
+        ok = cv2.morphologyEx(cv2.morphologyEx(ok.astype(np.uint8) * 255, cv2.MORPH_OPEN, K9), cv2.MORPH_CLOSE, K9)
+        fm[ok == 0] = 0
+    fm = fm.astype(np.float32) / 255
     for x0, y0, x1, y1 in z.get("excluir", []): fm[int(y0 * H):int(y1 * H), int(x0 * W):int(x1 * W)] = 0
     fm = cv2.GaussianBlur(fm, (0, 0), 2.0)
     glow = cv2.GaussianBlur(lines, (0, 0), 5.0)
