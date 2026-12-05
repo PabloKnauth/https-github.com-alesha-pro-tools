@@ -100,7 +100,9 @@ sobre la cabeza. Luego `npx remotion render … --props=out/X/props.json` + mux 
   la cuadrícula a las juntas en cada cuadro. Cuadrícula del cuadro clave con `losetas.py`: leer 2 juntas de cada familia en la imagen
   con CLAHE (puntos de fuga) → `H_de_fugas(vA, vB, f=886, hc≈2.4–2.7)` + `fase()` + `ajustar()`; comprobar con `calibrar()` que salga
   f≈886 y error <0,01 (losetas cuadradas). La búsqueda automática de orientación NO es fiable. Specs en `specs/v1_losetas.json`
-  (sala u1–3 × v−1–8; cocina u3–8 × v3–9 frente a la tarja). Cochera y pasto: `zonas_suelo.py` (suave).
+  (v5 aprobada en dirección: sala u1–4 × v−1–10 hasta la puerta; cocina u0–8 × v1–9 de la tubería a la columna; el cliente pidió
+  áreas GRANDES). **Estacionamiento = donde está el carro** (no el andador): concreto entre la grava y el carro, zona sin rejilla
+  (`rejilla:false`, contorno + relleno, `muestra` de color en concreto en sombra). Pasto: `zonas_suelo.py` (suave).
 - (Anterior) Luz suave: `zonas_suelo.py` (v3 de video1, el cliente notó la de `zonas.py` "rara"): forma del polígono
   seguido (de `zonas.py ... --solo-seguir` → `.polys.json`) SIN filo dibujado, borde difuminado hacia dentro, la mano/objetos no se
   iluminan (oclusión por color a*b*), barrido de lejos a cerca al entrar. Se lee como luz natural. No recortar la forma por color
