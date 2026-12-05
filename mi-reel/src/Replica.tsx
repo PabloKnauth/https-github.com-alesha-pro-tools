@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, CalculateMetadataFunction, continueRender, delayRender, Easing, Freeze, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, CalculateMetadataFunction, continueRender, delayRender, Easing, Freeze, Img, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 
 // Plantilla genérica de la skill replicar-estilo: TODO el estilo viene medido de la referencia (estilo.json).
 // Capas: video (con cámara) -> subtítulos "detrás" -> persona recortada (matte con alfa, misma cámara) -> subtítulos delante
@@ -21,15 +21,18 @@ export type RSub = {
   wordPop: number; wordEnter: "ninguna" | "pop" | "sube"; behind: boolean | "clave"; keyColor?: string; keyOpacity?: number; keyFit?: number; keyMaxW?: number; keyGrad?: string; keyGlow?: string; keyScale?: number;
   // tipografía de dos niveles: palabra clave con otra fuente/peso (keyFont) y acentos (alt) con una tercera (altFont)
   keyFont?: RFont; altFont?: RFont; keyTracking?: number;
+  keyUpper?: boolean; altColor?: string; // claves en mayúsculas; color de los acentos (p. ej. menta de Yahir)
 };
 export type RText = { t0: number; t1: number; text: string; x: number; y: number; style?: Partial<RSub> };
+// stickers (memes/fotos) que entran con rebote y salen encogiéndose; x/y = centro en fracción del cuadro, w en px
+export type RSticker = { t0: number; t1: number; src: string; x: number; y: number; w: number; rot?: number; borde?: string };
 export type REstilo = {
   sub: RSub; flash?: { color: string; frames: number; opacity: number };
   grade?: string; vignette?: number; grain?: number; shake?: number; drift?: number; fonts?: RFont[];
 };
 export type ReplicaProps = {
   video: string; matte?: string; duration: number; clipDur: number; width?: number; height?: number;
-  pages: RPage[]; zooms: RZoom[]; flashes: number[]; texts: RText[]; estilo: REstilo;
+  pages: RPage[]; zooms: RZoom[]; flashes: number[]; texts: RText[]; estilo: REstilo; stickers?: RSticker[];
 };
 
 export const calcReplica: CalculateMetadataFunction<ReplicaProps> = ({ props }) => ({
@@ -117,13 +120,14 @@ const Page: React.FC<{ p: RPage; s: RSub; next?: RPage; W: number; H: number; la
               let color = s.fill;
               if (s.hi && ((s.hiMode === "activa" && act) || (s.hiMode === "acumulada" && on) || (s.hiMode === "clave" && key))) color = s.hi;
               if (key && s.keyColor) color = s.keyColor;
+              if (w.alt && s.altColor) color = s.altColor;
               const sc = act && s.wordPop !== 1 ? 1 + (s.wordPop - 1) * Math.min(1, pop) : 1;
               let fz = s.size * (key && s.keyScale ? s.keyScale : 1); // tamaño real (no transform) para que el renglón ocupe su lugar
               if (key && s.keyFit) fz = Math.min(fz, ((s.keyMaxW ?? s.maxW) * W) / Math.max(1, kc * s.keyFit)); // clave gigante que cabe a lo ancho
               const hide = (layer === "atras" && !key) || (layer === "frente" && key);
               const wop = (on ? 1 : s.dim) * (key && s.keyOpacity !== undefined ? s.keyOpacity : 1);
               const wtr = s.wordEnter === "pop" && on ? `scale(${0.6 + 0.4 * Math.min(1.08, pop)})` : s.wordEnter === "sube" && on ? `translateY(${(1 - Math.min(1, pop)) * 0.25 * s.size}px)` : "";
-              const txt = s.upper ? w.text.toUpperCase() : w.text;
+              const txt = s.upper || (key && s.keyUpper) ? w.text.toUpperCase() : w.text;
               const bar = s.box.kind === "palabra" && (s.hiMode === "barra" ? act : true);
               const fnt = w.alt && s.altFont ? s.altFont : key && s.keyFont ? s.keyFont : null;
               const fst: React.CSSProperties = fnt ? { fontFamily: fnt.family, fontWeight: fnt.weight ?? 400, fontStyle: fnt.style ?? "normal", letterSpacing: key && s.keyTracking !== undefined ? s.keyTracking : s.tracking } : {};
@@ -165,6 +169,22 @@ const Texts: React.FC<{ texts: RText[]; base: RSub }> = ({ texts, base }) => {
   })}</>;
 };
 
+const Stickers: React.FC<{ items: RSticker[] }> = ({ items }) => {
+  const f = useCurrentFrame(); const { fps, width, height } = useVideoConfig(); const t = f / fps;
+  return <>{items.filter((x) => t >= x.t0 && t < x.t1).map((x, i) => {
+    const a = spring({ frame: f - x.t0 * fps, fps, config: { damping: 9, stiffness: 220 } });
+    const out = interpolate(t, [x.t1 - 0.2, x.t1], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASES.suave });
+    const wob = Math.sin((t - x.t0) * 5) * 1.5 * Math.exp(-(t - x.t0) * 1.5);
+    return <div key={i} style={{ position: "absolute", left: x.x * width - x.w / 2, top: y0(x, height), width: x.w,
+      transform: `scale(${a * out}) rotate(${(x.rot ?? 0) + wob}deg)`, transformOrigin: "50% 50%",
+      border: `10px solid ${x.borde ?? "#FFFFFF"}`, borderRadius: 26, overflow: "hidden", lineHeight: 0,
+      boxShadow: "0 18px 40px rgba(0,0,0,0.45), 0 0 0 3px rgba(0,0,0,0.12)", background: "#fff" }}>
+      <Img src={staticFile(x.src)} style={{ width: "100%", display: "block" }} />
+    </div>;
+  })}</>;
+};
+const y0 = (x: RSticker, H: number) => x.y * H - x.w * 0.5; // centro aproximado (la altura real depende de la imagen)
+
 export const Replica: React.FC<ReplicaProps> = (P) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = f / fps;
   const E = P.estilo;
@@ -188,6 +208,7 @@ export const Replica: React.FC<ReplicaProps> = (P) => {
       {E.sub.behind === "clave" && P.matte ? <Captions pages={P.pages} s={E.sub} layer="frente" /> : null}
       {!(E.sub.behind && P.matte) ? <Captions pages={P.pages} s={E.sub} /> : null}
       <Texts texts={P.texts} base={E.sub} />
+      {P.stickers?.length ? <Stickers items={P.stickers} /> : null}
       {fl > 0 ? <AbsoluteFill style={{ background: E.flash!.color, opacity: fl }} /> : null}
       {E.grain ? <AbsoluteFill style={{ opacity: E.grain, mixBlendMode: "overlay",
         backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' seed='${f % 8}'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")` }} /> : null}

@@ -62,5 +62,29 @@
   "rms_db": -28.5,
   "uso": "myinstants.com /media/sounds/kaching-sound-fx.mp3",
   "usos": 1
+ },
+ "triste_1": {
+  "clase": "meme_triste",
+  "dur": 3.6,
+  "peak_at": 0.611,
+  "rms_db": -13.0,
+  "uso": "myinstants.com /media/sounds/fail-sad-trombone-sound-effect.mp3 (0.2–3.8 s)",
+  "usos": 0
+ },
+ "triste_2": {
+  "clase": "meme_triste",
+  "dur": 2.8,
+  "peak_at": 1.872,
+  "rms_db": -12.8,
+  "uso": "myinstants.com /media/sounds/03-sad-violin.mp3 (0–2.8 s)",
+  "usos": 0
+ },
+ "boom_1": {
+  "clase": "meme_golpe",
+  "dur": 1.25,
+  "peak_at": 0.216,
+  "rms_db": -5.5,
+  "uso": "myinstants.com /media/sounds/vine-boom.mp3",
+  "usos": 0
  }
 }

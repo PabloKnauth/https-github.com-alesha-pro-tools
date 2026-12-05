@@ -17,3 +17,5 @@ public/**/*.MOV
 public/**/*.webm
 __pycache__/
 public/replica/ritmo2/
+# Memes que manda el usuario (imágenes de terceros): no se versionan
+public/yahir/memes/

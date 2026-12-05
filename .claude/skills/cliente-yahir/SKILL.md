@@ -36,3 +36,17 @@ Estándar de edición: `mi-reel/src/YahirShop.tsx` + `sfx/yahir_specs.py` (zooms
 - **Gancho**: en "…el LOGO que te gusta" entran logos de marcas de gorras (`logo_barbas`, `logo_newera`) con corazón coral, arriba
   (y 250, w 260: en esa toma la cara está alta) a ambos lados; salen en "Mejor fíjate".
 - Pendiente: sus efectos de sonido originales (videos anteriores) y logos del manual de marca; mientras, `pinky_lib`.
+
+## Video 2 "Lo que más me frenó al empezar" (dic 2026) — estilo "claves" (pedido del usuario)
+Claves gigantes **amarillo tornasol de Grupo Garce** con la tipografía de Yahir, más jovial; texto detrás de la persona y memes.
+- Plantilla `mi-reel/src/Replica.tsx` (no YahirShop) con `clientes/yahir/estilos/estilo_yahir_claves.json`: Outfit 600 por palabra,
+  clave Anton en MAYÚSCULAS (`keyUpper`), acento Outfit 800 menta (`altColor`), entrada `pop` con rebote. Sin música.
+  Guion marcado `clientes/yahir/guiones/v2_empezar.txt` → `paginas2n.py`. Voz con `yahir_voice.py` → `aplicar.py --voz … --esquivar-cara`.
+- **Caras:** `subir_claves.py props persona.webm --ancho-max --haar clip.mp4` (su copete hace que la mediana de la punta dé una cara corta,
+  y en la toma abierta el matte tomó una gorra del estante como cabeza; `--haar` = piel dentro de la silueta → barbilla real).
+- **Memes** (`props.stickers`, `public/yahir/memes/`, NO se versionan): tarjeta blanca con rebote, abajo (y 0.76–0.80) sin tocar la cara
+  ni el texto del pecho. "pocos productos" → niño llorando con estantes vacíos + `triste_2`; "precios" → "cuanto vale?" + `kaching_1`;
+  "funcionan" → stonks + `boom_1`; "y qué no" → not stonks + `triste_1`; "mejorando poquito" → stonks + `boom_1`.
+  Bob Esponja quedó fuera (personaje con copyright, regla del repo).
+- Sonidos de meme nuevos en `mi-reel/sfx/myinstants/` (clases `meme_triste`, `meme_golpe`).
+- El clip termina en "eso es justo." (la frase parece cortada en el original).

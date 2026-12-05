@@ -1,5 +1,5 @@
 """Acomoda los subtítulos para que NUNCA tapen la cara y la palabra clave se lea completa encima de la cabeza (pedidos del cliente).
-Uso: python3 subir_claves.py props.json persona.webm [margen_px=14] [arriba_min=0.035]
+Uso: python3 subir_claves.py props.json persona.webm [margen_px=14] [arriba_min=0.035] [--ancho-max]
 Mide en el matte (alfa de la persona, con el zoom de cámara de cada instante) la cabeza: punto más alto y ancho, y de ahí la caja
 de la cara (alto ≈ 1,45 × ancho de la cabeza). Por página (unión de todos sus cuadros):
 - con clave: lo de antes + la clave terminan encima de la cabeza (si no cabe, la clave se reduce, `ks`, mín. 2,6×); los renglones
@@ -10,6 +10,13 @@ Escribe props.json en su lugar e imprime cada página movida.
 import json, subprocess, sys
 import numpy as np
 
+# --ancho-max: ancho de cabeza = máximo en más renglones (copete/peinado alto: la mediana de la punta da una cara corta; Yahir)
+ANCHO_MAX = "--ancho-max" in sys.argv; sys.argv = [a for a in sys.argv if a != "--ancho-max"]
+# --haar clip.mp4: además detecta la cara (Haar) en el clip y usa la barbilla más baja; el matte puede tomar como "cabeza" una gorra
+# de un estante (Yahir, toma abierta: el texto quedó sobre los ojos)
+HAAR = None
+if "--haar" in sys.argv:
+    k = sys.argv.index("--haar"); HAAR = sys.argv[k + 1]; del sys.argv[k:k + 2]
 pp, matte = sys.argv[1], sys.argv[2]
 MG = float(sys.argv[3]) if len(sys.argv) > 3 else 14
 TOP = float(sys.argv[4]) if len(sys.argv) > 4 else 0.035
@@ -30,15 +37,38 @@ def cara(i):
     m = A[i] > 128
     rows = np.where(m.sum(1) >= 2)[0]
     if not len(rows): return None
-    r0 = rows[0]; ws = [m[r].sum() for r in range(r0 + 2, min(h, r0 + 9))]
-    hw = float(np.median(ws)) if ws else 10
+    r0 = rows[0]; ws = [m[r].sum() for r in range(r0 + 2, min(h, r0 + (16 if ANCHO_MAX else 9)))]
+    hw = (float(np.max(ws)) if ANCHO_MAX else float(np.median(ws))) if ws else 10
     y0 = r0 / h * H; y1 = y0 + 1.45 * hw * (W / w)  # cara ≈ 1,45 × ancho de la cabeza
     z = zoom(i / FPS); oy = z["y"] / 100 * H; s = z["s"]
     return oy + (y0 - oy) * s, oy + (y1 - oy) * s
 
 
+HC = {}
+if HAAR:  # piel (YCrCb) dentro de la silueta: la mancha de piel más alta y grande = cara; su borde de abajo = barbilla
+    import cv2
+    rawc = subprocess.run(["ffmpeg", "-v", "error", "-i", HAAR, "-vf", f"fps={FPS},scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout
+    G = np.frombuffer(rawc, np.uint8).reshape(-1, h, w, 3)
+    for i, g in enumerate(G[:len(A)]):
+        ycc = cv2.cvtColor(g, cv2.COLOR_BGR2YCrCb)
+        sk = ((ycc[..., 1] > 135) & (ycc[..., 1] < 178) & (ycc[..., 2] > 80) & (ycc[..., 2] < 130) & (A[i] > 128)).astype(np.uint8)
+        sk = cv2.morphologyEx(sk, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+        n, lb, st, _ = cv2.connectedComponentsWithStats(sk, 8)
+        cs = [k for k in range(1, n) if st[k, cv2.CC_STAT_AREA] >= 12 and st[k, cv2.CC_STAT_TOP] < 0.6 * h]
+        if cs:
+            k = min(cs, key=lambda k: st[k, cv2.CC_STAT_TOP]); y0 = st[k, cv2.CC_STAT_TOP]; fh = st[k, cv2.CC_STAT_HEIGHT]
+            HC[i] = ((y0 - 0.35 * fh) / h * H, (y0 + fh) / h * H)  # con pelo .. barbilla
+
+
+def cara2(i):
+    c = cara(i); hc = HC.get(i)
+    if hc is None: return c
+    z = zoom(i / FPS); oy = z["y"] / 100 * H; s = z["s"]; hc = (oy + (hc[0] - oy) * s, oy + (hc[1] - oy) * s)
+    return hc if c is None else (min(c[0], hc[0]), max(c[1], hc[1]))
+
+
 def caja(t0, t1):
-    bs = [c for c in (cara(i) for i in range(int(t0 * FPS), min(len(A), int(t1 * FPS) + 1))) if c]
+    bs = [c for c in (cara2(i) for i in range(int(t0 * FPS), min(len(A), int(t1 * FPS) + 1))) if c]
     return (min(b[0] for b in bs), max(b[1] for b in bs)) if bs else None
 
 

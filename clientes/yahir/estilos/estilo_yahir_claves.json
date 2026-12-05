@@ -1,0 +1,104 @@
+{
+ "sub": {
+  "on": true,
+  "upper": false,
+  "tracking": -0.5,
+  "keyTracking": 1,
+  "lineH": 1.08,
+  "gap": 13,
+  "fill": "#FAFAF7",
+  "hi": null,
+  "hiMode": "ninguno",
+  "dim": 1.0,
+  "y": 0.31,
+  "maxW": 0.86,
+  "align": "center",
+  "stroke": null,
+  "shadow": {
+   "color": "rgba(0,0,0,0.5)",
+   "dx": 0,
+   "dy": 4,
+   "blur": 10
+  },
+  "wordPop": 1.0,
+  "wordEnter": "pop",
+  "behind": "clave",
+  "enter": {
+   "kind": "pop",
+   "frames": 7,
+   "s0": 0.55,
+   "dy0": 0,
+   "bounce": true
+  },
+  "exit": {
+   "kind": "corte",
+   "frames": 0
+  },
+  "box": {
+   "kind": "ninguna",
+   "color": "transparent",
+   "radius": 0,
+   "padX": 0,
+   "padY": 0
+  },
+  "size": 70,
+  "font": {
+   "family": "Outfit",
+   "weight": 600,
+   "src": "replica/fonts/outfit-latin-600-normal.woff"
+  },
+  "keyFont": {
+   "family": "Anton",
+   "weight": 400,
+   "src": "replica/fonts/anton-latin-400-normal.woff"
+  },
+  "keyScale": 5.2,
+  "altFont": {
+   "family": "Outfit",
+   "weight": 800,
+   "src": "replica/fonts/outfit-latin-800-normal.woff"
+  },
+  "palabras_por_pagina": 1,
+  "lineas": 3,
+  "keyColor": "#FFF200",
+  "keyOpacity": 0.9,
+  "keyFit": 0.5,
+  "keyMaxW": 0.98,
+  "keyGrad": "linear-gradient(100deg, #F2FF00 0%, #FFF200 16%, #FFFCB0 28%, #FFE100 40%, #DFFF2A 56%, #FFF200 70%, #FFFEE0 80%, #F2FF00 100%)",
+  "keyGlow": "0 0 16px rgba(255,236,0,0.55)",
+  "keyUpper": true,
+  "altColor": "#5BE3B0"
+ },
+ "camara": {
+  "cambio_encuadre_en_cortes": 1.1,
+  "frac_cortes_con_cambio": 1.0,
+  "movimientos_por_10s": 0,
+  "golpes_por_10s": 0
+ },
+ "shake": 0,
+ "drift": 0,
+ "grade": null,
+ "vignette": null,
+ "grain": null,
+ "flash": null,
+ "sfx": {
+  "biblioteca": "/home/user/https-github.com-alesha-pro-tools/mi-reel/sfx/myinstants",
+  "en_cortes": {
+   "frac": 1.0,
+   "clase": "whoosh"
+  },
+  "en_paginas": {
+   "frac": 0
+  },
+  "en_grupos": {
+   "clase": "pop",
+   "db": -16
+  },
+  "nivel_vs_voz_db": -14
+ },
+ "sonoridad": {
+  "lufs": -13.5,
+  "true_peak": -1.0
+ },
+ "notas": "Yahir v2 (dic 2026): claves amarillo tornasol de Grupo Garce con la tipografía de Yahir (Anton en mayúsculas detrás de la persona; Outfit 600 por palabra; acentos Outfit 800 menta). Entrada con rebote (más jovial). Memes como stickers (props.stickers). Sin música (estándar de Yahir)."
+}
