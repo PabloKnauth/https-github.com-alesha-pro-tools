@@ -88,17 +88,18 @@
    "clase": "whoosh"
   },
   "en_paginas": {
-   "frac": 0
+   "frac": 0.34,
+   "clase": "click"
   },
   "en_grupos": {
    "clase": "pop",
-   "db": -16
+   "db": -15
   },
-  "nivel_vs_voz_db": -14
+  "nivel_vs_voz_db": -15
  },
  "sonoridad": {
   "lufs": -13.5,
   "true_peak": -1.0
  },
- "notas": "Yahir v2 (dic 2026): claves amarillo tornasol de Grupo Garce con la tipografía de Yahir (Anton en mayúsculas detrás de la persona; Outfit 600 por palabra; acentos Outfit 800 menta). Entrada con rebote (más jovial). Memes como stickers (props.stickers). Sin música (estándar de Yahir)."
+ "notas": "Yahir v2 (dic 2026): claves amarillo tornasol de Grupo Garce con la tipografía de Yahir (Anton en mayúsculas detrás de la persona; Outfit 600 por palabra; acentos Outfit 800 menta). Entrada con rebote (más jovial). Memes como stickers (props.stickers). Sin música (estándar de Yahir). v2 (pedido): sin silencios entre frases (recorte a 0,07 s de la voz) y más efectos: whoosh en cada corte/unión, click en ~1 de cada 3 palabras sueltas, pop en claves, y a mano freno/boing/ding/tada + memes."
 }

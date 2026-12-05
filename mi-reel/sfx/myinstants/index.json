@@ -94,5 +94,53 @@
   "rms_db": -19.9,
   "uso": "myinstants.com /media/sounds/crickets_1.mp3 (0–2.8 s)",
   "usos": 0
+ },
+ "freno_1": {
+  "clase": "freno",
+  "dur": 0.9,
+  "peak_at": 0.123,
+  "rms_db": -16.0,
+  "uso": "myinstants.com /media/sounds/record-scratch-1.mp3 (0.45–1.35 s)",
+  "usos": 0
+ },
+ "ding_1": {
+  "clase": "ding",
+  "dur": 1.2,
+  "peak_at": 0.07,
+  "rms_db": -19.3,
+  "uso": "myinstants.com /media/sounds/bell-ding.mp3 (0.08–1.28 s)",
+  "usos": 0
+ },
+ "boing_1": {
+  "clase": "boing",
+  "dur": 1.7,
+  "peak_at": 0.045,
+  "rms_db": -25.9,
+  "uso": "myinstants.com /media/sounds/boing-2.mp3 (0.08–1.78 s)",
+  "usos": 0
+ },
+ "click_1": {
+  "clase": "click",
+  "dur": 0.3,
+  "peak_at": 0.091,
+  "rms_db": -24.8,
+  "uso": "myinstants.com /media/sounds/button-click.mp3 (0.08–0.38 s)",
+  "usos": 0
+ },
+ "whoosh_4": {
+  "clase": "whoosh_largo",
+  "dur": 1.8,
+  "peak_at": 0.839,
+  "rms_db": -11.5,
+  "uso": "myinstants.com /media/sounds/deep-swoosh.mp3 (0.6–2.4 s, sube al pico)",
+  "usos": 0
+ },
+ "tada_1": {
+  "clase": "tada",
+  "dur": 1.369,
+  "peak_at": 0.574,
+  "rms_db": -28.5,
+  "uso": "myinstants.com /media/sounds/003-ta-da.mp3 (0–1.38 s)",
+  "usos": 0
  }
 }
