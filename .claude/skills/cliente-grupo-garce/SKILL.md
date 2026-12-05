@@ -95,7 +95,13 @@ sobre la cabeza. Luego `npx remotion render … --props=out/X/props.json` + mux 
 - **Recorridos con recuadro selfie (video1)** y **tomas sin personas (amenidades)**: NO usar `behind:"clave"` ni `subir_claves.py`
   (el matte toma el recuadro o los edificios y tapa la clave). En props: `behind:false`, `keyMaxW 0.86` (margen lateral) y en video1
   cada página con su borde superior en 0,295·H (debajo del recuadro, que ocupa x 0,62–1, y 0–0,28); en amenidades `y 0.24`.
-- **Luz de zonas en el piso: usar `zonas_suelo.py`** (v3 de video1, el cliente notó la de `zonas.py` "rara"): forma del polígono
+- **Zonas del piso interior = LOSETAS (aprobado como dirección, v4 de video1):** `zonas_losetas.py clip losetas.json salida` marca
+  losetas completas con relleno + juntas iluminadas, en ola de cerca a lejos; sigue el plano del piso (LK + homografía) y re-ajusta
+  la cuadrícula a las juntas en cada cuadro. Cuadrícula del cuadro clave con `losetas.py`: leer 2 juntas de cada familia en la imagen
+  con CLAHE (puntos de fuga) → `H_de_fugas(vA, vB, f=886, hc≈2.4–2.7)` + `fase()` + `ajustar()`; comprobar con `calibrar()` que salga
+  f≈886 y error <0,01 (losetas cuadradas). La búsqueda automática de orientación NO es fiable. Specs en `specs/v1_losetas.json`
+  (sala u1–3 × v−1–8; cocina u3–8 × v3–9 frente a la tarja). Cochera y pasto: `zonas_suelo.py` (suave).
+- (Anterior) Luz suave: `zonas_suelo.py` (v3 de video1, el cliente notó la de `zonas.py` "rara"): forma del polígono
   seguido (de `zonas.py ... --solo-seguir` → `.polys.json`) SIN filo dibujado, borde difuminado hacia dentro, la mano/objetos no se
   iluminan (oclusión por color a*b*), barrido de lejos a cerca al entrar. Se lee como luz natural. No recortar la forma por color
   en interiores: piso y muros blancos tienen el mismo color. Uso: `zonas_suelo.py corte.mov zonas.json salida.mov --polys X.polys.json [--previa]`;
