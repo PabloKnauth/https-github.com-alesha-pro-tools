@@ -1,0 +1,103 @@
+{
+ "salida": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/cortes/v1p2.mov",
+ "fuentes": {
+  "a": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/v1_3.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/v1_3.words.json"
+  },
+  "b": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/v1_4.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/v1_4.words.json"
+  }
+ },
+ "tramos": [
+  [
+   "a",
+   1.42,
+   5.5,
+   1
+  ],
+  [
+   "a",
+   5.94,
+   15.2,
+   1
+  ],
+  [
+   "a",
+   43.9,
+   53.7,
+   1
+  ],
+  [
+   "a",
+   54.46,
+   61.8,
+   1
+  ],
+  [
+   "a",
+   62.24,
+   66.86,
+   1
+  ],
+  [
+   "a",
+   84.5,
+   86.72,
+   1
+  ],
+  [
+   "a",
+   88.98,
+   90.24,
+   1
+  ],
+  [
+   "a",
+   91.22,
+   93.42,
+   1
+  ],
+  [
+   "a",
+   93.86,
+   95.66,
+   1
+  ],
+  [
+   "a",
+   97.44,
+   98.86,
+   1
+  ],
+  [
+   "b",
+   2.66,
+   19.54,
+   1
+  ],
+  [
+   "b",
+   37.64,
+   54.54,
+   1
+  ]
+ ],
+ "insertos": [
+  {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/dron_2.mp4",
+   "ss": 1.0,
+   "dur": 2.6,
+   "fuente": "b",
+   "t": 37.74
+  },
+  {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/dron_1.mp4",
+   "ss": 5.0,
+   "dur": 2.5,
+   "fuente": "b",
+   "t": 52.0
+  }
+ ]
+}

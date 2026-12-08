@@ -20,8 +20,8 @@ print('inicio',R[0]['t0'],'| huecos >0.45:',[(round(a['t1'],2),round(b['t0']-a['
 python3 $G/paginas2n.py cortes/$N.words.json guion/$N.txt guion/$N.pages.json | tail -1
 X=""; [ -n "$EXTRA" ] && X="--sfx-extra $EXTRA"
 cd $RS && python3 aplicar.py $EST $S/cortes/$N.mov $S/out/$N --nombre gg_$N --palabras $S/cortes/$N.words.json --paginas $S/guion/$N.pages.json \
-  --uniones $S/cortes/$N.uniones.json --musica $S/musica/bed_117.wav --musica-db -10 --limpiar-voz --esquivar-cara $X > $S/out/${N}_prep.log 2>&1
-python3 $G/subir_claves.py $S/out/$N/props.json $R/mi-reel/public/replica/gg_$N/persona.webm > $S/out/${N}_caras.log
+  --uniones $S/cortes/$N.uniones.json --musica $S/musica/${MUSICA:-bed_117.wav} --musica-db -10 --limpiar-voz $([ -n "$SIN_CARA" ] || echo --esquivar-cara) $X > $S/out/${N}_prep.log 2>&1
+[ -n "$SIN_SUBIR" ] || python3 $G/subir_claves.py $S/out/$N/props.json $R/mi-reel/public/replica/gg_$N/persona.webm > $S/out/${N}_caras.log
 cd $R/mi-reel && npx remotion render src/index.ts Replica $S/out/$N/gg_${N}_video.mp4 --props=$S/out/$N/props.json \
   --browser-executable=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell \
   --color-space=bt709 --image-format=png --crf=12 --x264-preset=slow --concurrency=2 > $S/out/${N}_render.log 2>&1
