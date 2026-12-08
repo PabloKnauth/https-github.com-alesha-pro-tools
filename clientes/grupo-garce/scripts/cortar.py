@@ -94,6 +94,7 @@ def main():
             "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
             "-c:a", "pcm_s16le", sp["salida"]]
     subprocess.run(cmd, check=True)
+    import shutil; shutil.rmtree(tmp, ignore_errors=True)  # trozos intermedios: ~600 MB por video
     json.dump({"piezas": piezas, "dur": dur, "insertos": ins}, open(sp["salida"] + ".cortes.json", "w"), indent=1)
 
 

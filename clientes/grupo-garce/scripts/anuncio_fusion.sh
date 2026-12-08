@@ -15,8 +15,10 @@ for i in 1 2; do  # pausas > 0,45 s: recortarlas en el spec y volver a cortar
 done
 python3 - "$S/cortes/$N.mov.cortes.json" "$S/cortes/$N.uniones.json" <<'E'
 import json,sys;C=json.load(open(sys.argv[1]));o=0;U=[]
-for k,a,b in C['piezas']: o+=b-a;U.append(round(o,2))
-json.dump(U[:-1],open(sys.argv[2],'w'));print('uniones',U[:-1],'dur',round(C['dur'],2))
+for k,a,b in C['piezas']:
+  o+=b-a
+  if not U or o-U[-1]>=1.5: U.append(round(o,2))  # recortes de pausas seguidos: un solo cambio de encuadre cada 1,5 s
+U=[u for u in U if u<C['dur']-0.05];json.dump(U,open(sys.argv[2],'w'));print('uniones',U,'dur',round(C['dur'],2))
 E
 python3 $G/trozos.py cortes/$N.mov trab/${N}_chk.json 0.3 >/dev/null 2>&1
 python3 -c "
