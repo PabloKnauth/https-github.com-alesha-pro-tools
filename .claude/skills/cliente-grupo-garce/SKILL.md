@@ -17,7 +17,7 @@ description: Videos de Grupo Garce (inmobiliaria en Querétaro): recorridos y an
 ## Material (Drive del cliente)
 - Referencias de estilo: carpeta `1Y-gEHnygYttkbXLpemUfAqFUS5Lxdpob` (r1–r5: recorridos con tipografía de dos niveles y zonas coloreadas).
   (La carpeta `19Nag3…` es de Yahir Shop, compartida por error.)
-- Crudos: carpetas `1mYHHJdfiZJFbgOA8DRTobcy0GC_X9iIY` y `14RjItSfGSZkFanLu1G6XrOsA_wspHftQ` → bajar a
+- Crudos: carpetas `1mYHHJdfiZJFbgOA8DRTobcy0GC_X9iIY` y `14RjItSfGSZkFanLu1G6XrOsA_wspHftQ` (revisar SIEMPRE con `'<id>' in ancestors`: la subcarpeta "Video POV - Omar" se pasó por alto al listar solo hijos directos) → bajar a
   `clientes/grupo-garce/trabajo/crudos/` con estos nombres: `a1_7416.MOV a1_7418.MOV a2_7420.MOV a3_7422.MOV amen_7393.MOV omar_bano.MOV v1_1.MOV`
   (todos iPhone HDR HLG; `omar_bano` es 4K60). Canción de los montajes: "Tame" (la sube el usuario; no se versiona).
 - Todo lo demás de esta carpeta sí está en git: `scripts/`, `estilos/`, `guiones/` (texto marcado), `specs/` (tramos de corte),
@@ -43,6 +43,7 @@ description: Videos de Grupo Garce (inmobiliaria en Querétaro): recorridos y an
 | video1 (Casa Esencia) | v1_1 | v2 (dic 2026): pausas >0,5 s recortadas (58 s), estilo nuevo con claves al frente bajo el recuadro selfie; spec `specs/v1.json` + `specs/v1_zonas.json` |
 | amenidades | amen_7393 + `musica.py` (`aplicar.py --voz musica/amen_bed.wav`) | v2 (dic 2026): claves amarillo tornasol al frente, myinstants |
 | ritmo A cinemática / B energética | amen + v1 + omar + a2 | v3 (dic 2026): claves de los títulos en amarillo tornasol (como los hablados); A con audio arreglado (abajo) |
+| POV Omar (comedor) | `pov_3440.MOV` (carpeta "Video POV - Omar" `1fH1v_dt1K9n5ae0q7fCokZknqoQqZw33`, 4K60 HLG) | v1 (dic 2026): flujo hablado; solo hay una frase útil ("Tenemos ahora el comedor…natural."); quitada la frase cortada "Entonces, hace cuenta que ahí…" y la mano tapando la lente; cierre con Omar acercándose (6,2 s). Spec `specs/pov.json`, guion `guiones/pov.txt`. "comedor" se salía del cuadro: `ks 3.0` a mano en props (keyFit subestima palabras con m/o) |
 Pendiente del cliente: video de Omar hablando ("Te han hecho creer…"): su carpeta solo trae 10 s de baño. Faltan tomas de recámaras.
 
 ## Flujo: videos hablados (APROBADO con anuncio3 v9 — usar siempre este)
