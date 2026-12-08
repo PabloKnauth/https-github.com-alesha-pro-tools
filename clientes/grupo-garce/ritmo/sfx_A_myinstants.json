@@ -1,0 +1,180 @@
+{
+ "biblioteca": "/home/user/https-github.com-alesha-pro-tools/mi-reel/sfx/myinstants",
+ "eventos": [
+  {
+   "t": 1.04,
+   "archivo": "whoosh_4",
+   "db": 0,
+   "alinear": "pico",
+   "motivo": "relleno de pausa de la canción"
+  },
+  {
+   "t": 1.04,
+   "archivo": "subida_1",
+   "db": -4,
+   "alinear": "fin",
+   "motivo": "relleno: entrada (la canción empieza con 1 s mudo)"
+  },
+  {
+   "t": 2.16,
+   "archivo": "whoosh_4",
+   "db": 0,
+   "alinear": "pico",
+   "motivo": "relleno de pausa de la canción"
+  },
+  {
+   "t": 5.06,
+   "archivo": "whoosh_4",
+   "db": 0,
+   "alinear": "pico",
+   "motivo": "relleno de pausa de la canción"
+  },
+  {
+   "t": 5.09,
+   "archivo": "whoosh_1",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 6.94,
+   "archivo": "whoosh_2",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 7.96,
+   "archivo": "whoosh_4",
+   "db": 0,
+   "alinear": "pico",
+   "motivo": "relleno de pausa de la canción"
+  },
+  {
+   "t": 8.36,
+   "archivo": "golpe_1",
+   "db": -12,
+   "alinear": "pico"
+  },
+  {
+   "t": 9.45,
+   "archivo": "whoosh_3",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 9.45,
+   "archivo": "golpe_1",
+   "db": -12,
+   "alinear": "pico"
+  },
+  {
+   "t": 10.82,
+   "archivo": "whoosh_4",
+   "db": 0,
+   "alinear": "pico",
+   "motivo": "relleno de pausa de la canción"
+  },
+  {
+   "t": 11.22,
+   "archivo": "whoosh_1",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 12.68,
+   "archivo": "golpe_1",
+   "db": -12,
+   "alinear": "pico"
+  },
+  {
+   "t": 12.68,
+   "archivo": "impacto_1",
+   "db": -9,
+   "alinear": "pico"
+  },
+  {
+   "t": 12.68,
+   "archivo": "subida_1",
+   "db": -13,
+   "alinear": "fin"
+  },
+  {
+   "t": 14.12,
+   "archivo": "whoosh_2",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 14.84,
+   "archivo": "whoosh_3",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 14.84,
+   "archivo": "golpe_1",
+   "db": -12,
+   "alinear": "pico"
+  },
+  {
+   "t": 16.28,
+   "archivo": "whoosh_1",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 17.74,
+   "archivo": "whoosh_2",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 19.16,
+   "archivo": "whoosh_3",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 19.16,
+   "archivo": "golpe_1",
+   "db": -12,
+   "alinear": "pico"
+  },
+  {
+   "t": 20.62,
+   "archivo": "whoosh_1",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 20.62,
+   "archivo": "golpe_1",
+   "db": -12,
+   "alinear": "pico"
+  },
+  {
+   "t": 21.71,
+   "archivo": "golpe_1",
+   "db": -12,
+   "alinear": "pico"
+  },
+  {
+   "t": 22.06,
+   "archivo": "golpe_1",
+   "db": -12,
+   "alinear": "pico"
+  },
+  {
+   "t": 22.43,
+   "archivo": "whoosh_2",
+   "db": -14,
+   "alinear": "pico"
+  },
+  {
+   "t": 22.43,
+   "archivo": "whoosh_3",
+   "db": -14,
+   "alinear": "pico"
+  }
+ ],
+ "duracion": 24.967
+}

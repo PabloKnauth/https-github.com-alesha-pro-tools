@@ -42,7 +42,7 @@ description: Videos de Grupo Garce (inmobiliaria en Querétaro): recorridos y an
 | anuncio3 (lona VENTA) | a3_7422 | **v9 APROBADO** (v8 + "Omar", no "Mar": el asesor se llama Omar; poner "Omar" en `initial_prompt` de Whisper) (= imagen de v7 + voz original con `--limpiar-voz` ligero; al cliente no le convenció la desreverberación). v7: sin "¿Cómo que me pasas esta agua?" (último tramo desde 69,40) y por eso sin la toma del piso ni cámara lenta (al cliente no le gusta bajar la velocidad), voz con supresión más fuerte (RT60 0,8, sobre-resta 2, piso −20 dB), subtítulos 70 px, g/j/p sin cortar. Todo el flujo en `scripts/anuncio3_completo.sh`. v6: sin el conteo inicial (empieza en "Oye, Mar"), voz sin eco (`voz_limpia.py`), sonidos de myinstants (monedas en golpes vía `--sfx-extra specs/a3_sfx_extra.json`), clave amarillo tornasol tipo mica, subtítulos nunca sobre la cara. v4: palabra clave amarilla traslúcida detrás de la persona (en revisión; los otros 2 anuncios esperan a que se apruebe este). v3: pausas ≤0,45 s, golpes al bolsillo recuperados (50,1 y 50,5 s) con monedas/billetes + tintineo |
 | video1 (Casa Esencia) | v1_1 | v2 (dic 2026): pausas >0,5 s recortadas (58 s), estilo nuevo con claves al frente bajo el recuadro selfie; spec `specs/v1.json` + `specs/v1_zonas.json` |
 | amenidades | amen_7393 + `musica.py` (`aplicar.py --voz musica/amen_bed.wav`) | v2 (dic 2026): claves amarillo tornasol al frente, myinstants |
-| ritmo A cinemática / B energética | amen + v1 + omar + a2 | v2 con efectos (GarceRitmo) |
+| ritmo A cinemática / B energética | amen + v1 + omar + a2 | v3 (dic 2026): claves de los títulos en amarillo tornasol (como los hablados); A con audio arreglado (abajo) |
 Pendiente del cliente: video de Omar hablando ("Te han hecho creer…"): su carpeta solo trae 10 s de baño. Faltan tomas de recámaras.
 
 ## Flujo: videos hablados (APROBADO con anuncio3 v9 — usar siempre este)
@@ -109,3 +109,12 @@ sobre la cabeza. Luego `npx remotion render … --props=out/X/props.json` + mux 
   en interiores: piso y muros blancos tienen el mismo color. Uso: `zonas_suelo.py corte.mov zonas.json salida.mov --polys X.polys.json [--previa]`;
   luego `aplicar.preparar(salida, public/replica/gg_X/clip.mp4)` y re-render (no hace falta rehacer subtítulos ni audio).
 - Al recortar pausas en un video con zonas iluminadas, remapear `zon/*.json` (corte viejo → fuente → corte nuevo) y repetir `zonas.py`.
+
+## Montajes a ritmo: v3 (dic 2026)
+- Títulos de `GarceRitmo.tsx`: palabras `clave` en amarillo tornasol tipo mica (`KEY_GRAD`, mismo degradado de `estilo_gg.json`) con brillo
+  amarillo + sombra oscura doble (sobre fondos blancos se perdía). Nada más cambió en B.
+- **"En el A se corta el audio"**: "Tame" trae 1,04 s mudo al inicio y pausas casi mudas (−35 dB, ~0,7 s) antes del drop
+  (1,42–2,16; 4,30–5,06; 7,20–7,96; 10,06–10,82). En B las tapaban los efectos; en A quedaban al descubierto. Arreglo sin mover la
+  sincronía: `subida_1` que termina en 1,04 y `whoosh_4` con pico al final de cada pausa (db 0), y los efectos sintetizados de A
+  cambiados por los de myinstants (`golpe_1`, `impacto_1`, `subida_1`, whoosh). Plan en `ritmo/sfx_A_myinstants.json`
+  → `mezclar.mezclar(cancion.wav, plan, mi-reel/public/replica/ritmo2/mix_A3.wav, -14, -1.2)`; `props_A.json` apunta a `mix_A3.wav`.

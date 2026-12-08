@@ -142,6 +142,9 @@ const WORD_STYLE: Record<GRWord["kind"], React.CSSProperties> = {
   clave: { fontFamily: "Poppins", fontWeight: 800, letterSpacing: "0.01em", textTransform: "uppercase" },
   acento: { fontFamily: "Playfair Display", fontStyle: "italic", fontWeight: 600 },
 };
+// clave en amarillo tornasol tipo mica de visor (pedido del cliente, el mismo de los videos hablados): degradado con reflejo que corre
+const KEY_GRAD = "linear-gradient(100deg, #F2FF00 0%, #FFF200 16%, #FFFCB0 28%, #FFE100 40%, #DFFF2A 56%, #FFF200 70%, #FFFEE0 80%, #F2FF00 100%)";
+const KEY_GLOW = "drop-shadow(0 0 10px rgba(255,236,0,0.45)) drop-shadow(0 2px 3px rgba(0,0,0,0.55)) drop-shadow(0 4px 12px rgba(0,0,0,0.5))";
 const Title: React.FC<{ t: GRText }> = ({ t }) => {
   const f = useFrame0();
   const size = t.size ?? 86;
@@ -162,6 +165,12 @@ const Title: React.FC<{ t: GRText }> = ({ t }) => {
               if (t.anim === "desenfoque") st = { ...st, opacity: k, filter: `blur(${(1 - k) * 14}px)`, letterSpacing: `${0.02 + (1 - k) * 0.35}em`, transform: `scale(${1 + 0.1 * (1 - k)})` };
               else if (t.anim === "barrido") st = { ...st, clipPath: `inset(0 ${(1 - k) * 100}% 0 0)`, transform: `translateX(${(1 - k) * -18}px)` };
               else st = { ...st, opacity: k, transform: `translateY(${(1 - k) * 40}px) scale(${0.9 + 0.1 * k})` };
+              if (w.kind === "clave") {
+                const shine = `${110 - (((f / 30) * 18) % 160)}% 0`;
+                st = { ...st, backgroundImage: KEY_GRAD, backgroundSize: "260% 100%", backgroundPosition: shine, WebkitBackgroundClip: "text",
+                  backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent", textShadow: "none", opacity: (st.opacity as number ?? 1) * 0.92,
+                  filter: [st.filter, KEY_GLOW].filter(Boolean).join(" "), padding: "0.12em 0.06em 0.26em", margin: "-0.12em 0.08em -0.26em" };
+              }
               return <span key={i} style={st}>{w.text}</span>;
             })}
           </div>
