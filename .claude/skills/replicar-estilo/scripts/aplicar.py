@@ -218,7 +218,8 @@ def main():
             ws = [w for l in p["lines"] for w in l]
             hit = [w for w in ws if w["text"].lower() in claves] or ([max(ws, key=lambda w: len(w["text"]))] if not claves else [])
             for w in hit[:1]: w["key"] = True
-    if a.esquivar_cara: print(f"   {esquivar_cara(clip, meta, pages, sub)} páginas bajadas para no tapar la cara")
+    if a.esquivar_cara and sub.get("sinCara"): print("   sin cara (POV): no se esquiva")  # la mano se confunde con una cara
+    elif a.esquivar_cara: print(f"   {esquivar_cara(clip, meta, pages, sub)} páginas bajadas para no tapar la cara")
     print("4/6 cortes y cámara…", flush=True)
     C = cortes_camara.analizar(clip, meta)
     if a.uniones:

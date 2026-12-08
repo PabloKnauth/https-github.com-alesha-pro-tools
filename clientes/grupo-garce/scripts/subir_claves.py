@@ -21,6 +21,7 @@ pp, matte = sys.argv[1], sys.argv[2]
 MG = float(sys.argv[3]) if len(sys.argv) > 3 else 14
 TOP = float(sys.argv[4]) if len(sys.argv) > 4 else 0.035
 P = json.load(open(pp)); E = P["estilo"]["sub"]; W, H = 1080, 1920
+if E.get("sinCara"): print("sinCara (POV sin rostro): no se mueve nada"); sys.exit(0)  # la mano se toma como cara y sube todo
 FPS, w, h = 10, 135, 240
 raw = subprocess.run(["ffmpeg", "-v", "error", "-c:v", "libvpx-vp9", "-i", matte, "-vf", f"fps={FPS},scale={w}:{h}",
                       "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True).stdout
