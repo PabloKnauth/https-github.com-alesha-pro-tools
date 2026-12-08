@@ -56,11 +56,22 @@ def main():
     piezas = [p for p in piezas if p[2] - p[1] > 0.05]
     dur = sum(p[2] - p[1] for p in piezas)
     print(f"{len(piezas)} piezas, {dur:.2f} s")
+    # cada trozo se procesa solo (LUT + 1080x1920) y luego se unen: muchas entradas 4K a la vez agotan la memoria
+    tmp = sp["salida"] + ".trozos"; os.makedirs(tmp, exist_ok=True)
+    def pre(clip, a, d, out, con_audio=True):
+        hf = hdr_filter(probe(clip), LUT)
+        vf = f"{hf}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,format=yuv420p"
+        c = ["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.4f}", "-t", f"{d:.4f}", "-i", clip, "-vf", vf, "-c:v", "libx264", "-crf", "6",
+             "-preset", "fast", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
+        c += ["-c:a", "pcm_s16le"] if con_audio else ["-an"]
+        subprocess.run(c + [out], check=True); return out
+    pre_p = [pre(F[k]["clip"], a, b - a, f"{tmp}/p{j}.mov") for j, (k, a, b) in enumerate(piezas)]
+    pre_i = [pre(it["clip"], it["ss"], it["dur"], f"{tmp}/i{m}.mov", False) for m, it in enumerate(sp.get("insertos", []))]
     # filtro
     fc = []; xf = 0.012
     for j, (k, a, b) in enumerate(piezas):
-        i = j; hf = hdr_filter(F[k]["meta"], LUT)
-        fc.append(f"[{i}:v]setpts=PTS-STARTPTS,{hf}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,format=yuv420p[v{j}]")
+        i = j
+        fc.append(f"[{i}:v]setpts=PTS-STARTPTS,format=yuv420p[v{j}]")
         fc.append(f"[{i}:a]asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d={xf},afade=t=out:st={max(0,b-a-xf):.4f}:d={xf}[a{j}]")
     ins = sp.get("insertos", [])  # tomas de apoyo (stock) SOLO imagen sobre la voz: {"clip","ss","dur","fuente","t"}
     vout = "[v0c]" if ins else "[v]"
@@ -73,13 +84,12 @@ def main():
         raise SystemExit(f"inserto fuera de los tramos: {k} {t}")
     for m, it in enumerate(ins):
         i = len(piezas) + m; t = a_salida(it["fuente"], it["t"]); it["en"] = round(t, 3)
-        hf = hdr_filter(probe(it["clip"]), LUT); nxt = "[v]" if m == len(ins) - 1 else f"[v{m+1}c]"
-        fc.append(f"[{i}:v]setpts=PTS-STARTPTS+{t:.4f}/TB,{hf}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,format=yuv420p[ins{m}]")
+        nxt = "[v]" if m == len(ins) - 1 else f"[v{m+1}c]"
+        fc.append(f"[{i}:v]setpts=PTS-STARTPTS+{t:.4f}/TB,format=yuv420p[ins{m}]")
         fc.append(f"[v{m}c][ins{m}]overlay=enable='between(t,{t:.4f},{t + it['dur'] - 0.001:.4f})':eof_action=pass{nxt}")
     fcp = sp["salida"] + ".filter"; open(fcp, "w").write(";\n".join(fc))
     cmd = ["ffmpeg", "-y", "-v", "error"]
-    for k, a, b in piezas: cmd += ["-ss", f"{a:.4f}", "-t", f"{b - a:.4f}", "-i", F[k]["clip"]]
-    for it in ins: cmd += ["-ss", f"{it['ss']:.4f}", "-t", f"{it['dur']:.4f}", "-i", it["clip"]]
+    for f in pre_p + pre_i: cmd += ["-i", f]
     cmd += ["-filter_complex_script", fcp, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "6", "-preset", "slow",
             "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
             "-c:a", "pcm_s16le", sp["salida"]]
