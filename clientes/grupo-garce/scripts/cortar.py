@@ -1,7 +1,8 @@
 """Arma un clip editado a partir de tramos buenos (quita trabas/repeticiones) y acorta pausas largas.
 Uso: python3 cortar.py spec.json
 spec: {"salida": "...mp4", "fuentes": {"a": {"clip": "...MOV", "words": "...json"}},
-       "tramos": [["a", t0, t1], ...], "pausa_max": 0.45, "pausa_deja": 0.22}
+       "tramos": [["a", t0, t1], ...], "pausa_max": 0.45, "pausa_deja": 0.22,
+       "insertos": [{"clip": "stock.MOV", "ss": 0.3, "dur": 2.0, "fuente": "a", "t": 2.4}]}  # imagen de apoyo sobre la voz
 Cada borde se ajusta al punto más silencioso a ±0.12 s. Las pausas > pausa_max dentro de un tramo se acortan a pausa_deja
 solo si el hueco es silencio de verdad (energía < piso + 6 dB), porque Whisper marca huecos falsos.
 Imagen: LUT HLG->SDR del iPhone (no cambia la luz), 1080x1920 lanczos, CRF 6. Audio: cruces de 12 ms.
@@ -61,15 +62,29 @@ def main():
         i = j; hf = hdr_filter(F[k]["meta"], LUT)
         fc.append(f"[{i}:v]setpts=PTS-STARTPTS,{hf}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,format=yuv420p[v{j}]")
         fc.append(f"[{i}:a]asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d={xf},afade=t=out:st={max(0,b-a-xf):.4f}:d={xf}[a{j}]")
-    fc.append("".join(f"[v{j}][a{j}]" for j in range(len(piezas))) + f"concat=n={len(piezas)}:v=1:a=1[v][a]")
+    ins = sp.get("insertos", [])  # tomas de apoyo (stock) SOLO imagen sobre la voz: {"clip","ss","dur","fuente","t"}
+    vout = "[v0c]" if ins else "[v]"
+    fc.append("".join(f"[v{j}][a{j}]" for j in range(len(piezas))) + f"concat=n={len(piezas)}:v=1:a=1{vout}[a]")
+    def a_salida(k, t):  # tiempo de la fuente -> tiempo del clip editado
+        cum = 0.0
+        for kk, a, b in piezas:
+            if kk == k and a <= t < b: return cum + t - a
+            cum += b - a
+        raise SystemExit(f"inserto fuera de los tramos: {k} {t}")
+    for m, it in enumerate(ins):
+        i = len(piezas) + m; t = a_salida(it["fuente"], it["t"]); it["en"] = round(t, 3)
+        hf = hdr_filter(probe(it["clip"]), LUT); nxt = "[v]" if m == len(ins) - 1 else f"[v{m+1}c]"
+        fc.append(f"[{i}:v]setpts=PTS-STARTPTS+{t:.4f}/TB,{hf}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,format=yuv420p[ins{m}]")
+        fc.append(f"[v{m}c][ins{m}]overlay=enable='between(t,{t:.4f},{t + it['dur'] - 0.001:.4f})':eof_action=pass{nxt}")
     fcp = sp["salida"] + ".filter"; open(fcp, "w").write(";\n".join(fc))
     cmd = ["ffmpeg", "-y", "-v", "error"]
     for k, a, b in piezas: cmd += ["-ss", f"{a:.4f}", "-t", f"{b - a:.4f}", "-i", F[k]["clip"]]
+    for it in ins: cmd += ["-ss", f"{it['ss']:.4f}", "-t", f"{it['dur']:.4f}", "-i", it["clip"]]
     cmd += ["-filter_complex_script", fcp, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "6", "-preset", "slow",
             "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
             "-c:a", "pcm_s16le", sp["salida"]]
     subprocess.run(cmd, check=True)
-    json.dump({"piezas": piezas, "dur": dur}, open(sp["salida"] + ".cortes.json", "w"), indent=1)
+    json.dump({"piezas": piezas, "dur": dur, "insertos": ins}, open(sp["salida"] + ".cortes.json", "w"), indent=1)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,105 @@
 {
  "salida": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/cortes/pov.mov",
- "fuentes": {"p": {"clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/pov_3440.MOV", "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/pov_3440.words.json"}},
- "tramos": [["p", 0.9, 5.05, 1], ["p", 6.9, 8.95, 1]]
+ "fuentes": {
+  "h": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/pov_3466.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/pov_3466.words.json"
+  },
+  "e": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/pov_3445.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/pov_3445.words.json"
+  },
+  "c": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/pov_3440.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/pov_3440.words.json"
+  },
+  "k": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/pov_3444.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/pov_3444.words.json"
+  },
+  "d": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/pov_3448.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/pov_3448.words.json"
+  },
+  "r": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/pov_3446.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/pov_3446.words.json"
+  },
+  "x": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/pov_3458.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/pov_3458.words.json"
+  }
+ },
+ "tramos": [
+  [
+   "h",
+   0.88,
+   9.14,
+   1
+  ],
+  [
+   "e",
+   0.46,
+   6.6,
+   1
+  ],
+  [
+   "c",
+   3.32,
+   4.98,
+   1
+  ],
+  [
+   "k",
+   0.92,
+   5.18,
+   1
+  ],
+  [
+   "d",
+   0.5,
+   6.96,
+   1
+  ],
+  [
+   "r",
+   1.16,
+   5.1,
+   1
+  ],
+  [
+   "r",
+   5.58,
+   9.22,
+   1
+  ],
+  [
+   "r",
+   9.64,
+   17.14,
+   1
+  ],
+  [
+   "x",
+   2.4,
+   6.6,
+   1
+  ]
+ ],
+ "insertos": [
+  {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/pov_3449.MOV",
+   "ss": 0.3,
+   "dur": 2.2,
+   "fuente": "r",
+   "t": 2.4
+  },
+  {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/pov_3452.MOV",
+   "ss": 4.5,
+   "dur": 2.0,
+   "fuente": "r",
+   "t": 10.7
+  }
+ ]
 }
