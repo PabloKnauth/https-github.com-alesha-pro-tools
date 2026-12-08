@@ -81,6 +81,10 @@ def main():
         for kk, a, b in piezas:
             if kk == k and a <= t < b: return cum + t - a
             cum += b - a
+        cum = 0.0  # cayó en una pausa recortada: al inicio del siguiente tramo de esa fuente
+        for kk, a, b in piezas:
+            if kk == k and a > t: return cum
+            cum += b - a
         raise SystemExit(f"inserto fuera de los tramos: {k} {t}")
     for m, it in enumerate(ins):
         i = len(piezas) + m; t = a_salida(it["fuente"], it["t"]); it["en"] = round(t, 3)
