@@ -15,10 +15,10 @@
   "align": "center",
   "stroke": null,
   "shadow": {
-   "color": "rgba(0,0,0,0.45)",
+   "color": "rgba(0,0,0,0.62)",
    "dx": 0,
    "dy": 3,
-   "blur": 8
+   "blur": 14
   },
   "wordPop": 1.0,
   "wordEnter": "ninguna",
