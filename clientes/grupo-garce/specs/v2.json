@@ -1,0 +1,125 @@
+{
+ "salida": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/cortes/v2.mov",
+ "fuentes": {
+  "a": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/v2_7342.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/v2_7342.words.json"
+  },
+  "b": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/v2_7343.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/v2_7343.words.json"
+  },
+  "c": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/v2_7346.MOV",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/trab/v2_7346.words.json"
+  }
+ },
+ "tramos": [
+  [
+   "a",
+   2.44,
+   9.58,
+   1
+  ],
+  [
+   "a",
+   9.98,
+   12.3,
+   1
+  ],
+  [
+   "a",
+   36.0,
+   50.26,
+   1
+  ],
+  [
+   "a",
+   51.16,
+   55.1,
+   1
+  ],
+  [
+   "a",
+   59.88,
+   61.12,
+   1
+  ],
+  [
+   "a",
+   62.0,
+   65.6,
+   1
+  ],
+  [
+   "a",
+   73.78,
+   75.84,
+   1
+  ],
+  [
+   "a",
+   76.4,
+   82.95,
+   1
+  ],
+  [
+   "a",
+   84.1,
+   87.2,
+   1
+  ],
+  [
+   "a",
+   97.22,
+   108.3,
+   1
+  ],
+  [
+   "a",
+   129.9,
+   136.92,
+   1
+  ],
+  [
+   "a",
+   151.7,
+   153.62,
+   1
+  ],
+  [
+   "b",
+   1.7,
+   6.9,
+   1
+  ],
+  [
+   "b",
+   12.5,
+   20.8,
+   1
+  ],
+  [
+   "c",
+   1.1,
+   11.52,
+   1
+  ]
+ ],
+ "insertos": [
+  {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/dron_1.mp4",
+   "ss": 0.5,
+   "dur": 3.4,
+   "fuente": "a",
+   "t": 4.24
+  },
+  {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/rs/crudos/dron_2.mp4",
+   "ss": 1.0,
+   "dur": 2.6,
+   "fuente": "c",
+   "t": 1.2
+  }
+ ]
+}
