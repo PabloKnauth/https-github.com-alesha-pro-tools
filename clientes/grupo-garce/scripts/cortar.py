@@ -40,6 +40,7 @@ def main():
     piezas = []
     for tr in sp["tramos"]:
         k, t0, t1 = tr[:3]; ex = sp.get("exacto") or (len(tr) > 3 and tr[3])  # 4º elemento: bordes exactos
+        cr = tr[4] if len(tr) > 4 else None  # 5º: encuadre {"z","cx","cy"} recortado de la fuente (4K: acercar sin perder definición)
         S = F[k]; a, b = (t0, t1) if ex else (quieto(S["db"], t0), quieto(S["db"], t1))
         cur = a
         if sp.get("acortar", True):
@@ -51,25 +52,28 @@ def main():
                 if i1 <= i0: continue
                 if np.percentile(S["db"][i0:i1], 90) > S["piso"] + 6: continue  # hay voz/sonido: hueco falso
                 c0 = g0 + pdeja / 2; c1 = g1 - pdeja / 2
-                piezas.append((k, cur, c0)); cur = c1
-        piezas.append((k, cur, b))
+                piezas.append((k, cur, c0, cr)); cur = c1
+        piezas.append((k, cur, b, cr))
     piezas = [p for p in piezas if p[2] - p[1] > 0.05]
     dur = sum(p[2] - p[1] for p in piezas)
     print(f"{len(piezas)} piezas, {dur:.2f} s")
     # cada trozo se procesa solo (LUT + 1080x1920) y luego se unen: muchas entradas 4K a la vez agotan la memoria
     tmp = sp["salida"] + ".trozos"; os.makedirs(tmp, exist_ok=True)
-    def pre(clip, a, d, out, con_audio=True):
+    def pre(clip, a, d, out, con_audio=True, cr=None):
         hf = hdr_filter(probe(clip), LUT)
+        if cr:  # recorte centrado en (cx, cy) de la fuente, con proporción 9:16 y sin salirse del cuadro
+            z = cr["z"]; hf += (f"crop=w='trunc(min(iw,ih*9/16)/{z}/2)*2':h='trunc(min(iw,ih*9/16)/{z}*16/9/2)*2':"
+                                f"x='max(0,min(iw-ow,{cr.get('cx',0.5)}*iw-ow/2))':y='max(0,min(ih-oh,{cr.get('cy',0.5)}*ih-oh/2))',")
         vf = f"{hf}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,fps=30,format=yuv420p"
         c = ["ffmpeg", "-y", "-v", "error", "-ss", f"{a:.4f}", "-t", f"{d:.4f}", "-i", clip, "-vf", vf, "-c:v", "libx264", "-crf", "6",
              "-preset", "fast", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"]
         c += ["-c:a", "pcm_s16le"] if con_audio else ["-an"]
         subprocess.run(c + [out], check=True); return out
-    pre_p = [pre(F[k]["clip"], a, b - a, f"{tmp}/p{j}.mov") for j, (k, a, b) in enumerate(piezas)]
+    pre_p = [pre(F[k]["clip"], a, b - a, f"{tmp}/p{j}.mov", cr=cr) for j, (k, a, b, cr) in enumerate(piezas)]
     pre_i = [pre(it["clip"], it["ss"], it["dur"], f"{tmp}/i{m}.mov", False) for m, it in enumerate(sp.get("insertos", []))]
     # filtro
     fc = []; xf = 0.012
-    for j, (k, a, b) in enumerate(piezas):
+    for j, (k, a, b, _) in enumerate(piezas):
         i = j
         fc.append(f"[{i}:v]setpts=PTS-STARTPTS,format=yuv420p[v{j}]")
         fc.append(f"[{i}:a]asetpts=PTS-STARTPTS,aresample=48000,afade=t=in:d={xf},afade=t=out:st={max(0,b-a-xf):.4f}:d={xf}[a{j}]")
@@ -78,11 +82,11 @@ def main():
     fc.append("".join(f"[v{j}][a{j}]" for j in range(len(piezas))) + f"concat=n={len(piezas)}:v=1:a=1{vout}[a]")
     def a_salida(k, t):  # tiempo de la fuente -> tiempo del clip editado
         cum = 0.0
-        for kk, a, b in piezas:
+        for kk, a, b, _ in piezas:
             if kk == k and a <= t < b: return cum + t - a
             cum += b - a
         cum = 0.0  # cayó en una pausa recortada: al inicio del siguiente tramo de esa fuente
-        for kk, a, b in piezas:
+        for kk, a, b, _ in piezas:
             if kk == k and a > t: return cum
             cum += b - a
         raise SystemExit(f"inserto fuera de los tramos: {k} {t}")

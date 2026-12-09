@@ -32,13 +32,16 @@ export type RTierFila = { letra: string; color: string; t: number; label: string
 export type RTier = { t0: number; t1: number; x: number; y: number; w: number; titulo?: string; sub?: string;
   filas: RTierFila[]; focos?: { t: number; t1: number; letra: string }[];
   compacto?: boolean }; // compacto: columna angosta (letra + foto, sin nombres) para no tapar a la persona
+// tarjetas de llamada a la acción (anuncios): vidrio ahumado + icono dibujado (sin logos ajenos) + título y subtítulo
+export type RCta = { t0: number; t1: number; x: number; y: number; w: number; icono: "chat" | "pin" | "envio" | "fecha" | "regalo" | "talla" | "check" | "estrella" | "corona";
+  titulo: string; sub?: string; color: string; desde?: "izq" | "der" | "abajo" };
 export type REstilo = {
   sub: RSub; flash?: { color: string; frames: number; opacity: number };
   grade?: string; vignette?: number; grain?: number; shake?: number; drift?: number; fonts?: RFont[];
 };
 export type ReplicaProps = {
   video: string; matte?: string; duration: number; clipDur: number; width?: number; height?: number;
-  pages: RPage[]; zooms: RZoom[]; flashes: number[]; texts: RText[]; estilo: REstilo; stickers?: RSticker[]; tier?: RTier;
+  pages: RPage[]; zooms: RZoom[]; flashes: number[]; texts: RText[]; estilo: REstilo; stickers?: RSticker[]; tier?: RTier; ctas?: RCta[];
 };
 
 export const calcReplica: CalculateMetadataFunction<ReplicaProps> = ({ props }) => ({
@@ -225,6 +228,43 @@ const Tier: React.FC<{ T: RTier }> = ({ T }) => {
     })}
   </div>;
 };
+const ICONOS: Record<RCta["icono"], string> = {
+  chat: "M4 5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm4 6.5a1.4 1.4 0 1 0 0 .01zm4 0a1.4 1.4 0 1 0 0 .01zm4 0a1.4 1.4 0 1 0 0 .01z",
+  pin: "M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z",
+  envio: "M2 6h12v9h1.5V9H19l3 4v4h-2a2.5 2.5 0 0 1-5 0H9a2.5 2.5 0 0 1-5 0H2zm15 4.5V13h3.2l-1.9-2.5zM6.5 15.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zm11 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z",
+  fecha: "M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v10h14V9zm2 2h4v4H7z",
+  regalo: "M3 8h18v4H3zm1 5h7v8H4zm9 0h7v8h-7zM11 8h2v13h-2zM12 8C10 4 6 3.5 6 6c0 1.4 2 2 6 2zm0 0c2-4 6-4.5 6-2 0 1.4-2 2-6 2z",
+  talla: "M3 8h18v8H3zm3 0v3m3-3v4m3-4v3m3-3v4m3-4v3",
+  check: "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.4 13.6 6.3-6.3-1.4-1.4-4.9 4.9-2.3-2.3-1.4 1.4z",
+  corona: "M2.5 7.5l5 4.2L12 4l4.5 7.7 5-4.2L19.5 19h-15zM5 20.5h14V22H5z",
+  estrella: "M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z",
+};
+const Ctas: React.FC<{ items: RCta[] }> = ({ items }) => {
+  const f = useCurrentFrame(); const { fps, width, height } = useVideoConfig(); const t = f / fps;
+  return <>{items.filter((x) => t >= x.t0 - 0.05 && t < x.t1 + 0.3).map((x, i) => {
+    const a = spring({ frame: f - x.t0 * fps, fps, config: { damping: 11, stiffness: 190 } });
+    const out = interpolate(t, [x.t1, x.t1 + 0.28], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASES.suave });
+    const d = x.desde ?? "abajo"; const k = (1 - a) + out;
+    const tr = d === "izq" ? `translateX(${-k * (x.x * width + x.w)}px)` : d === "der" ? `translateX(${k * ((1 - x.x) * width + x.w)}px)` : `translateY(${k * 260}px)`;
+    const ic = x.w * 0.2; const lat = x.icono === "talla";
+    const pulso = 1 + 0.035 * Math.max(0, Math.sin((t - x.t0 - 0.5) * 6)) * Math.exp(-Math.max(0, t - x.t0 - 0.5) * 0.8);
+    return <div key={i} style={{ position: "absolute", left: x.x * width - x.w / 2, top: x.y * height, width: x.w,
+      transform: `${tr} scale(${(0.85 + 0.15 * a) * pulso})`, opacity: Math.min(1, a * 1.4) * (1 - out), transformOrigin: "50% 50%",
+      display: "flex", alignItems: "center", gap: x.w * 0.05, padding: `${x.w * 0.04}px ${x.w * 0.055}px`,
+      background: "rgba(14,14,16,0.66)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderRadius: x.w * 0.09,
+      border: `2px solid ${x.color}`, boxShadow: `0 18px 44px rgba(0,0,0,0.45), 0 0 26px ${x.color}55` }}>
+      <div style={{ width: ic * 1.25, height: ic * 1.25, borderRadius: ic * 0.36, background: x.color, flex: "none", display: "flex",
+        alignItems: "center", justifyContent: "center" }}>
+        <svg viewBox="0 0 24 24" width={ic * 0.82} height={ic * 0.82}><path d={ICONOS[x.icono]} fill={lat ? "none" : "#141416"}
+          stroke={lat ? "#141416" : "none"} strokeWidth={lat ? 2 : 0} fillRule="evenodd" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.02, minWidth: 0 }}>
+        <span style={{ fontFamily: "Anton", fontSize: x.w * 0.108, color: "#FAFAF7", textTransform: "uppercase", letterSpacing: 0.5 }}>{x.titulo}</span>
+        {x.sub ? <span style={{ fontFamily: "Outfit", fontWeight: 600, fontSize: x.w * 0.062, color: x.color, marginTop: x.w * 0.012 }}>{x.sub}</span> : null}
+      </div>
+    </div>;
+  })}</>;
+};
 const y0 = (x: RSticker, H: number) => x.y * H - x.w * 0.5; // centro aproximado (la altura real depende de la imagen)
 
 export const Replica: React.FC<ReplicaProps> = (P) => {
@@ -252,6 +292,7 @@ export const Replica: React.FC<ReplicaProps> = (P) => {
       <Texts texts={P.texts} base={E.sub} />
       {P.tier ? <Tier T={P.tier} /> : null}
       {P.stickers?.length ? <Stickers items={P.stickers} /> : null}
+      {P.ctas?.length ? <Ctas items={P.ctas} /> : null}
       {fl > 0 ? <AbsoluteFill style={{ background: E.flash!.color, opacity: fl }} /> : null}
       {E.grain ? <AbsoluteFill style={{ opacity: E.grain, mixBlendMode: "overlay",
         backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' seed='${f % 8}'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")` }} /> : null}

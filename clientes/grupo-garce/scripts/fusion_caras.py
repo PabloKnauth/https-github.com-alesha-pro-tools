@@ -18,7 +18,7 @@ def alto(p):  # misma cuenta que subir_claves.alturas (y es el CENTRO de la pág
     return h
 
 
-for k, a, b in C["piezas"]: tramos.append((k, o, o + b - a)); o += b - a
+for k, a, b, *_ in C["piezas"]: tramos.append((k, o, o + b - a)); o += b - a
 n = 0
 for p in P["pages"]:
     mid = (p["t0"] + p["t1"]) / 2

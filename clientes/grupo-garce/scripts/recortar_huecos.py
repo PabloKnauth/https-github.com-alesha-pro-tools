@@ -7,7 +7,7 @@ sp_p, c_p, t_p = sys.argv[1:4]
 MX = float(sys.argv[4]) if len(sys.argv) > 4 else 0.45; DJ = float(sys.argv[5]) if len(sys.argv) > 5 else 0.24
 sp = json.load(open(sp_p)); C = json.load(open(c_p)); R = json.load(open(t_p))
 pz = []; o = 0
-for k, a, b in C["piezas"]: pz.append([k, a, b, o]); o += b - a
+for k, a, b, *_ in C["piezas"]: pz.append([k, a, b, o]); o += b - a
 huecos = [(x["t1"], y["t0"]) for x, y in zip(R, R[1:]) if y["t0"] - x["t1"] > MX]
 def fuente(t):
     for i, (k, a, b, o0) in enumerate(pz):
