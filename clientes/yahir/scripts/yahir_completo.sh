@@ -25,6 +25,8 @@ E
 [ -n "$SIN_CORTAR" ] && [ -s cortes/$N.words.json ] || python3 $R/clientes/yahir/scripts/transcribir_yahir.py cortes/$N.mov cortes/$N.words.json "$WHISPER_EXTRA"
 python3 $G/paginas2n.py cortes/$N.words.json guion/$N.txt guion/$N.pages.json | tail -1
 ffmpeg -y -v error -i cortes/$N.mov -vn -ac 1 -ar 48000 trab/${N}_voz_in.wav
+# ruido de fondo fuera (pedido del usuario, dic 2026): voz separada con MDX-Net antes de la limpieza; SIN_SEPARAR=1 lo salta
+[ -n "$SIN_SEPARAR" ] || { python3 $R/clientes/yahir/scripts/separar_voz.py trab/${N}_voz_in.wav trab/${N}_voz_sep.wav && mv trab/${N}_voz_sep.wav trab/${N}_voz_in.wav; }
 python3 $R/mi-reel/sfx/yahir_voice.py trab/${N}_voz_in.wav cortes/$N.words.json trab/${N}_voz.wav > out/${N}_voz.log 2>&1
 X=""; if [ -n "$POSTPY" ]; then python3 $POSTPY cortes/$N.words.json trab/${N}_sfx.json; X="--sfx-extra $S/trab/${N}_sfx.json"; fi
 cd $RS && python3 aplicar.py $EST $S/cortes/$N.mov $S/out/$N --nombre yh_$N --palabras $S/cortes/$N.words.json --paginas $S/guion/$N.pages.json \

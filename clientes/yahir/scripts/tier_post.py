@@ -50,10 +50,9 @@ if "--props" in sys.argv:
                      [q for q in P["pages"] if q["t0"] >= h - 0.01]
     P["stickers"] = [
         # pausas de meme: grandes al centro
-        {"t0": pz_todo[0], "t1": pz_todo[1], "src": M + "stonks.jpg", "x": 0.47, "y": 0.62, "w": 820, "rot": -2},
-        {"t0": pz_talla[0], "t1": pz_talla[1], "src": "yahir/img/apretada1.jpg", "x": 0.28, "y": 0.62, "w": 460, "rot": -4, "borde": "#FF6B5B"},
-        {"t0": pz_talla[0] + 0.12, "t1": pz_talla[1], "src": "yahir/img/flotando1.jpg", "x": 0.70, "y": 0.66, "w": 460, "rot": 4, "borde": "#FF6B5B"},
-        {"t0": pz_estilo[0], "t1": pz_estilo[1], "src": M + "not_stonks.jpg", "x": 0.47, "y": 0.60, "w": 600, "rot": 2},
+        {"t0": pz_todo[0], "t1": pz_todo[1], "src": M + "familia_gorras.jpg", "x": 0.5, "y": 0.60, "w": 860, "rot": -2},
+        {"t0": pz_talla[0], "t1": pz_talla[1], "src": M + "gorra_chica.jpg", "x": 0.5, "y": 0.60, "w": 820, "rot": 2, "borde": "#FF6B5B"},
+        {"t0": pz_estilo[0], "t1": pz_estilo[1], "src": M + "regalo_rosa.jpg", "x": 0.5, "y": 0.60, "w": 820, "rot": -2},
         # sobre la voz: abajo sin tocar la cara
         {"t0": juvenil - 0.1, "t1": B - 0.1 if B - juvenil < 2.2 else juvenil + 1.8, "src": M + "abuelo_juvenil.jpg", "x": 0.40, "y": 0.80, "w": 420, "rot": -3},
         {"t0": consejo - 0.1, "t1": min(segura - 0.1, consejo + 1.8), "src": M + "sabio.jpg", "x": 0.40, "y": 0.80, "w": 400, "rot": 3},
@@ -64,9 +63,9 @@ else:
     if W[0][0] > 1.5: X.append({"t": (S - 0.05) * 0.45, "archivo": "pop_1", "db": -12, "alinear": "inicio"})      # "te hago la tier list"
     X.append({"t": max(0.0, S - 0.45), "archivo": "whoosh_2", "db": -17, "alinear": "inicio"})      # entra la tabla
     X += [{"t": x, "archivo": "pop_2", "db": -12, "alinear": "inicio"} for x in (S, A, B, C)]       # se llena cada fila
-    X += [{"t": pz_todo[0], "archivo": "boom_1", "db": -13, "alinear": "pico"},                   # stonks
-          {"t": pz_talla[0], "archivo": "boing_1", "db": -12, "alinear": "inicio"},                # apretada / flotando
-          {"t": pz_estilo[0], "archivo": "triste_1", "db": -13, "alinear": "inicio"},              # not stonks
+    X += [{"t": pz_todo[0], "archivo": "cascabeles_1", "db": -16, "alinear": "inicio"},           # familia con gorras
+          {"t": pz_talla[0], "archivo": "boing_1", "db": -12, "alinear": "inicio"},                # gorra de talla chica
+          {"t": pz_estilo[0], "archivo": "triste_1", "db": -13, "alinear": "inicio"},              # regalo rosa neón
           {"t": juvenil - 0.1, "archivo": "pop_1", "db": -13, "alinear": "inicio"},                # abuelo juvenil
           {"t": consejo - 0.1, "archivo": "ding_1", "db": -13, "alinear": "inicio"},                # sabio
           {"t": regalo, "archivo": "kaching_1", "db": -13, "alinear": "inicio"},
