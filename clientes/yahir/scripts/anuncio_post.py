@@ -25,7 +25,7 @@ foto = t({"foto"}, after=ajust); escog = t({"escogerla", "cogerla", "escogerlas"
 aparta = t({"apartamos", "apartamo"}, after=escog); regalar2 = t({"regalar"}, after=aparta, end=True)
 malin = t({"malinalco", "malinaco", "marinalco", "malinalko"}, after=regalar2); mandamos = t({"mandamos"}, after=malin)
 pide = t({"pide", "pida"}, after=mandamos); dic = t({"diciembre"}, after=pide, end=True)
-mandanos = t({"mandanos", "mandame", "mandenos"}, after=dic); hoy = t({"hoy"}, after=mandanos, end=True)
+mandanos = t({"mandanos", "mandame", "mandenos", "mandome", "manda", "mandeme"}, after=dic); hoy = t({"hoy"}, after=mandanos, end=True)
 nav2 = t({"navidad"}, after=hoy); corone = t({"corone", "corona", "coronen"}, after=nav2)
 fin = W[-1][1]
 ORO, CORAL, MENTA = "#FFC83D", "#FF6B5B", "#5BE3B0"
