@@ -59,7 +59,7 @@ if "--props" in sys.argv:
         {"t0": pide - 0.05, "t1": hoy + 0.1, "x": 0.5, "y": 0.715, "w": 600, "icono": "fecha", "titulo": "Pide antes del 24 dic",
          "color": ORO, "desde": "izq"},
         {"t0": mandanos - 0.1, "t1": hoy + 0.1, "x": 0.5, "y": 0.475, "w": 600, "icono": "chat", "titulo": "Mándanos mensaje",
-         "sub": "Aparta su regalo hoy", "color": ORO, "desde": "abajo"},
+         "sub": "Aparta su regalo hoy", "color": ORO, "desde": "der"},
         # cierre: marca + la frase de la campaña
         {"t0": corone - 0.1, "t1": end - 0.05, "x": 0.5, "y": 0.62, "w": 600, "icono": "corona", "titulo": "Yahir Shop",
          "sub": "Esta Navidad, que se corone", "color": ORO},
