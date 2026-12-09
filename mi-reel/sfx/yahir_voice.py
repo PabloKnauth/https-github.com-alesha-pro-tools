@@ -160,7 +160,7 @@ for s0, e0, w0, _ in W:
 med = np.median([q[2] for q in wl]); gw = np.zeros(len(y)); up = []
 for s0, e0, l0, w0 in wl:
     if med - l0 > 2:
-        db_ = min(6, med - l0 - 1); i0, i1 = int((s0 - 0.03) * sr), int((e0 + 0.05) * sr)
+        db_ = min(6, med - l0 - 1); i0, i1 = max(0, int((s0 - 0.03) * sr)), min(len(y), int((e0 + 0.05) * sr))  # palabra en 0 s o al final
         ramp = np.minimum(1, np.minimum(np.arange(i1 - i0), np.arange(i1 - i0)[::-1]) / (0.03 * sr))
         gw[i0:i1] = np.maximum(gw[i0:i1], db_ * ramp); up.append((w0, round(db_, 1)))
 print("palabras niveladas (+dB):", up)
