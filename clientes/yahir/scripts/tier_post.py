@@ -33,8 +33,8 @@ if "--props" in sys.argv:
                            {"letra": "C", "color": "#B9B9C3", "t": C, "label": "Diseños llamativos", "img": I + "disenos.jpg"}],
                  "focos": [{"t": segura - 0.1, "t1": outfit, "letra": "S"}]}
     # gancho en pantalla sobre la toma muda del inicio (no hay toma con la frase dicha): el porqué de la tier list
-    if S > 1.5:
-        h = S - 0.05; m = h * 0.45
+    if W[0][0] > 1.5:
+        h = W[0][0] - 0.06; m = (S - 0.05) * 0.45  # m = el pop de "te hago la tier list"  # el gancho termina justo en la primera palabra ("En S…")
         def w(tx, a, b, key=False, alt=False):
             d = {"t0": a, "t1": b, "text": tx}
             if key: d["key"] = True
@@ -51,7 +51,7 @@ if "--props" in sys.argv:
     json.dump(P, open(pp, "w"), ensure_ascii=False); print("tabla +", len(P["stickers"]), "memes")
 else:
     X = [{"t": 0.02, "archivo": "whoosh_4", "db": -16, "alinear": "inicio"}]                      # gancho
-    if S > 1.5: X.append({"t": S * 0.45, "archivo": "pop_1", "db": -12, "alinear": "inicio"})      # "te hago la tier list"
+    if W[0][0] > 1.5: X.append({"t": (S - 0.05) * 0.45, "archivo": "pop_1", "db": -12, "alinear": "inicio"})      # "te hago la tier list"
     X.append({"t": max(0.0, S - 0.45), "archivo": "whoosh_2", "db": -17, "alinear": "inicio"})      # entra la tabla
     X += [{"t": x, "archivo": "pop_2", "db": -12, "alinear": "inicio"} for x in (S, A, B, C)]       # se llena cada fila
     X += [{"t": todo - 0.35, "archivo": "boom_1", "db": -14, "alinear": "pico"},                   # stonks
