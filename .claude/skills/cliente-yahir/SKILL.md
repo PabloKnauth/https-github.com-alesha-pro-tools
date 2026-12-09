@@ -57,3 +57,19 @@ Claves gigantes **amarillo tornasol de Grupo Garce** con la tipografía de Yahir
   Efectos: whoosh en cortes/uniones, `click` en ~1/3 de palabras sueltas (sin chocar con otro efecto ±0,2 s), `pop` en claves y a mano
   (`clientes/yahir/scripts/memes_v2.py`): swoosh largo al "frenó", scratch en "fue esto.", boing en "pensaba", ding en "empieza",
   ta-da en "empezar." + memes. 42 efectos en 33 s.
+
+## Video 3 "Tier list: gorras para regalar" (dic 2026, guion G03) — varias tomas + tabla
+Drive `1DugWXNZiVC8QUBbwjOgmTtFF7zFIcsT9` (IMG_9602–9613 en 4K HLG; 9612 = primer plano del broche de otra persona, 9613 = otra persona
+diciendo el cierre, 9694 = detrás de cámaras). **No hay toma del gancho** ("Te hago la tier list…"): el video abre con la tabla "TIER LIST".
+- Flujo: `clientes/yahir/scripts/yahir_completo.sh S tier clientes/yahir/specs/tier.json clientes/yahir/scripts/tier_post.py`
+  (cortes de Grupo Garce con LUT + `yahir_voice.py` + estilo claves sin música + `subir_claves --ancho-max --haar` + post + render).
+  Palabras con `transcribir_yahir.py` sobre el corte completo (trozos.py alucina "¡Suscríbete!" en pedazos cortos).
+- **Pausas a mano** (`SIN_RECORTE=1`): el recorte automático (`recortar_huecos`) se comió "una ajustable" y el final de "consejo"
+  porque habla bajito al final de frase. Verificar siempre con Whisper el corte completo (95/95 palabras).
+- Whisper oye las letras como "esa / ala / vez de / serie" (S/A/B/C); en el guion `~de` oculta el "de" fantasma.
+- Tabla `props.tier` (componente `Tier` en `Replica.tsx`): vidrio ahumado a la izquierda (x 14, y 690, w 370), filas oro/coral/menta/gris
+  con miniatura de la gorra que sostiene (`public/yahir/tier/`, recortes con la LUT) y nombre; la fila en foco brilla y "vete a la
+  segura… ajustable" vuelve a iluminar S. Con w 300 no se leía en el teléfono.
+- Memes: stonks en "combina con todo", not stonks en "colores fuertes" (imgflip/giphy/tenor bloqueados en la nube: pedir al usuario
+  los memes nuevos en su Drive). Efectos: whoosh al entrar la tabla, pop por fila, ding "consejo", kaching "regalo", ta-da "checa bien".
+- Un render a la vez y sin ffmpeg pesado en paralelo: render + codificación juntos mataron el proceso (137).
