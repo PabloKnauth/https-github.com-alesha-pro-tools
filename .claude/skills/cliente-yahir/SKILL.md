@@ -67,9 +67,14 @@ diciendo el cierre, 9694 = detrás de cámaras). **No hay toma del gancho** ("Te
 - **Pausas a mano** (`SIN_RECORTE=1`): el recorte automático (`recortar_huecos`) se comió "una ajustable" y el final de "consejo"
   porque habla bajito al final de frase. Verificar siempre con Whisper el corte completo (95/95 palabras).
 - Whisper oye las letras como "esa / ala / vez de / serie" (S/A/B/C); en el guion `~de` oculta el "de" fantasma.
-- Tabla `props.tier` (componente `Tier` en `Replica.tsx`): vidrio ahumado a la izquierda (x 14, y 690, w 370), filas oro/coral/menta/gris
-  con miniatura de la gorra que sostiene (`public/yahir/tier/`, recortes con la LUT) y nombre; la fila en foco brilla y "vete a la
-  segura… ajustable" vuelve a iluminar S. Con w 300 no se leía en el teléfono.
+- Tabla `props.tier` (componente `Tier` en `Replica.tsx`): vidrio ahumado, filas oro/coral/menta/gris con miniatura de la gorra que
+  sostiene (`public/yahir/tier/`, recortes con la LUT); la fila en foco brilla y "vete a la segura… ajustable" vuelve a iluminar S.
+  **v2 (pedido del usuario: "tapa a la persona")**: `compacto` = columna angosta a la DERECHA (x 872, y 640, w 196, letra + foto, sin
+  nombres; las claves ya los dicen), entra desde la derecha en "En S". La persona ocupa ~0,20–0,78 del ancho a la altura del pecho
+  (medido con el alfa de `persona.webm`): ancha a la izquierda (w 370) la tapaba.
+- **Gancho**: el usuario pidió "que diga por qué hace la tier list" y no hay toma con esa frase; v2 abre con 2,4 s mudos de IMG_9603
+  (se acomoda la gorra frente a cámara) y el gancho en pantalla en el mismo estilo: "¿No sabes qué gorra REGALAR?" → "Te hago la
+  TIER LIST / para que sí le atines" (whoosh + pop), terminando justo en la primera palabra. Si Yahir graba la frase, reemplazarlo.
 - Memes: stonks en "combina con todo", not stonks en "colores fuertes" (imgflip/giphy/tenor bloqueados en la nube: pedir al usuario
   los memes nuevos en su Drive). Efectos: whoosh al entrar la tabla, pop por fila, ding "consejo", kaching "regalo", ta-da "checa bien".
 - Un render a la vez y sin ffmpeg pesado en paralelo: render + codificación juntos mataron el proceso (137).
