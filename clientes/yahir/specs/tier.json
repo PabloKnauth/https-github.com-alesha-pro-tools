@@ -28,9 +28,19 @@
   "f": {
    "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/crudo/IMG_9611.mov",
    "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/tx/IMG_9611.tw.json"
+  },
+  "i": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/crudo/IMG_9603.mov",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/tx/IMG_9603.tw.json"
   }
  },
  "tramos": [
+  [
+   "i",
+   0.3,
+   2.7,
+   1
+  ],
   [
    "s",
    1.1,

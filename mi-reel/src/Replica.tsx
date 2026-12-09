@@ -30,7 +30,8 @@ export type RSticker = { t0: number; t1: number; src: string; x: number; y: numb
 // la fila en foco se ilumina; `focos` vuelve a iluminar una fila después (p. ej. "vete a la segura con una ajustable")
 export type RTierFila = { letra: string; color: string; t: number; label: string; img?: string };
 export type RTier = { t0: number; t1: number; x: number; y: number; w: number; titulo?: string; sub?: string;
-  filas: RTierFila[]; focos?: { t: number; t1: number; letra: string }[] };
+  filas: RTierFila[]; focos?: { t: number; t1: number; letra: string }[];
+  compacto?: boolean }; // compacto: columna angosta (letra + foto, sin nombres) para no tapar a la persona
 export type REstilo = {
   sub: RSub; flash?: { color: string; frames: number; opacity: number };
   grade?: string; vignette?: number; grain?: number; shake?: number; drift?: number; fonts?: RFont[];
@@ -189,18 +190,19 @@ const Stickers: React.FC<{ items: RSticker[] }> = ({ items }) => {
   })}</>;
 };
 const Tier: React.FC<{ T: RTier }> = ({ T }) => {
-  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = f / fps;
+  const f = useCurrentFrame(); const { fps, width: VW } = useVideoConfig(); const t = f / fps;
   if (t < T.t0 - 0.1 || t > T.t1 + 0.6) return null;
   const inn = spring({ frame: f - T.t0 * fps, fps, config: { damping: 14, stiffness: 160 } });
   const out = interpolate(t, [T.t1, T.t1 + 0.45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASES.suave });
-  const dx = (1 - inn) * -(T.w + T.x + 40) + out * -(T.w + T.x + 40);
+  const lado = T.x + T.w / 2 > VW / 2 ? VW - T.x + 40 : -(T.w + T.x + 40); // sale por su lado
+  const dx = (1 - inn) * lado + out * lado;
   const foco = (T.focos ?? []).find((z) => t >= z.t && t < z.t1)?.letra
     ?? [...T.filas].reverse().find((r, i, a) => t >= r.t && (i === 0 || t < a[i - 1].t) && t < r.t + 4.5)?.letra;
-  const fila = T.w * 0.24;
+  const fila = T.compacto ? (T.w - 42) / 2 + 12 : T.w * 0.24;
   return <div style={{ position: "absolute", left: T.x, top: T.y, width: T.w, transform: `translateX(${dx}px)`,
     background: "rgba(14,14,16,0.62)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderRadius: 30,
     border: "1.5px solid rgba(255,255,255,0.16)", boxShadow: "0 20px 50px rgba(0,0,0,0.45)", padding: 16 }}>
-    {T.titulo ? <div style={{ fontFamily: "Anton", fontSize: T.w * 0.15, color: "#FFC83D", lineHeight: 1, letterSpacing: 1,
+    {T.titulo ? <div style={{ fontFamily: "Anton", fontSize: T.w * (T.compacto ? 0.2 : 0.15), color: "#FFC83D", lineHeight: 1, letterSpacing: 1,
       textAlign: "center", textShadow: "0 0 18px rgba(255,200,61,0.45)" }}>{T.titulo}</div> : null}
     {T.sub ? <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: T.w * 0.068, color: "#FAFAF7", textAlign: "center",
       marginTop: 4, marginBottom: 10, lineHeight: 1.05 }}>{T.sub}</div> : null}
@@ -217,7 +219,7 @@ const Tier: React.FC<{ T: RTier }> = ({ T }) => {
         {lleno ? <div style={{ display: "flex", alignItems: "center", gap: 10, transform: `scale(${a})`, transformOrigin: "0% 50%" }}>
           {r.img ? <Img src={staticFile(r.img)} style={{ width: fila - 12, height: fila - 12, borderRadius: 14, objectFit: "cover",
             border: "3px solid #FAFAF7", flex: "none" }} /> : null}
-          <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: T.w * 0.082, color: "#FAFAF7", lineHeight: 1.02 }}>{r.label}</div>
+          {T.compacto ? null : <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: T.w * 0.082, color: "#FAFAF7", lineHeight: 1.02 }}>{r.label}</div>}
         </div> : null}
       </div>;
     })}

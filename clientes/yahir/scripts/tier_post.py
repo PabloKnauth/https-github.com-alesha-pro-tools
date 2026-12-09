@@ -24,19 +24,35 @@ I = "yahir/tier/"; M = "yahir/memes/"
 
 if "--props" in sys.argv:
     pp = sys.argv[sys.argv.index("--props") + 1]; P = json.load(open(pp)); end = P["duration"]
-    P["tier"] = {"t0": 0.0, "t1": end - 0.35, "x": 14, "y": 690, "w": 370, "titulo": "TIER LIST", "sub": "gorras para regalar",
+    # tabla compacta a la derecha (la persona ocupa ~0,20–0,78 del ancho a la altura del pecho; con w 370 la tapaba)
+    P["tier"] = {"t0": max(0.0, S - 0.45), "t1": end - 0.35, "x": 1080 - 196 - 12, "y": 640, "w": 196, "titulo": "TIER LIST",
+                 "compacto": True,
                  "filas": [{"letra": "S", "color": "#FFC83D", "t": S, "label": "Curva ajustable", "img": I + "curva.jpg"},
                            {"letra": "A", "color": "#FF6B5B", "t": A, "label": "Trucker de malla", "img": I + "trucker.jpg"},
                            {"letra": "B", "color": "#5BE3B0", "t": B, "label": "Plana cerrada", "img": I + "plana.jpg"},
                            {"letra": "C", "color": "#B9B9C3", "t": C, "label": "Diseños llamativos", "img": I + "disenos.jpg"}],
                  "focos": [{"t": segura - 0.1, "t1": outfit, "letra": "S"}]}
+    # gancho en pantalla sobre la toma muda del inicio (no hay toma con la frase dicha): el porqué de la tier list
+    if S > 1.5:
+        h = S - 0.05; m = h * 0.45
+        def w(tx, a, b, key=False, alt=False):
+            d = {"t0": a, "t1": b, "text": tx}
+            if key: d["key"] = True
+            if alt: d["alt"] = True
+            return d
+        P["pages"] = [{"t0": 0.0, "t1": m, "lines": [[w("¿No sabes qué gorra", 0.0, m)], [w("regalar?", 0.25, m, key=True)]], "y": 0.15, "ks": 2.6},
+                      {"t0": m, "t1": h, "lines": [[w("Te hago la", m, h)], [w("tier list", m + 0.2, h, key=True)],
+                                                     [w("para que sí le atines", m + 0.45, h, alt=True)]], "y": 0.15, "ks": 2.6}] + \
+                     [q for q in P["pages"] if q["t0"] >= h - 0.01]
     P["stickers"] = [
         {"t0": todo - 0.35, "t1": A - 0.05, "src": M + "stonks.jpg", "x": 0.64, "y": 0.80, "w": 500, "rot": -2},
         {"t0": fuertes - 0.05, "t1": estilo + 0.4, "src": M + "not_stonks.jpg", "x": 0.64, "y": 0.78, "w": 340, "rot": 2},
     ]
     json.dump(P, open(pp, "w"), ensure_ascii=False); print("tabla +", len(P["stickers"]), "memes")
 else:
-    X = [{"t": 0.02, "archivo": "whoosh_4", "db": -16, "alinear": "inicio"}]                      # entra la tabla
+    X = [{"t": 0.02, "archivo": "whoosh_4", "db": -16, "alinear": "inicio"}]                      # gancho
+    if S > 1.5: X.append({"t": S * 0.45, "archivo": "pop_1", "db": -12, "alinear": "inicio"})      # "te hago la tier list"
+    X.append({"t": max(0.0, S - 0.45), "archivo": "whoosh_2", "db": -17, "alinear": "inicio"})      # entra la tabla
     X += [{"t": x, "archivo": "pop_2", "db": -12, "alinear": "inicio"} for x in (S, A, B, C)]       # se llena cada fila
     X += [{"t": todo - 0.35, "archivo": "boom_1", "db": -14, "alinear": "pico"},                   # stonks
           {"t": fuertes - 0.05, "archivo": "triste_1", "db": -14, "alinear": "inicio"},            # not stonks
