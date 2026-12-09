@@ -26,13 +26,18 @@ export type RSub = {
 export type RText = { t0: number; t1: number; text: string; x: number; y: number; style?: Partial<RSub> };
 // stickers (memes/fotos) que entran con rebote y salen encogiéndose; x/y = centro en fracción del cuadro, w en px
 export type RSticker = { t0: number; t1: number; src: string; x: number; y: number; w: number; rot?: number; borde?: string };
+// tabla de tier list (S/A/B/C) en vidrio ahumado pegada a un lado: cada fila se llena al decirla (foto + nombre) y
+// la fila en foco se ilumina; `focos` vuelve a iluminar una fila después (p. ej. "vete a la segura con una ajustable")
+export type RTierFila = { letra: string; color: string; t: number; label: string; img?: string };
+export type RTier = { t0: number; t1: number; x: number; y: number; w: number; titulo?: string; sub?: string;
+  filas: RTierFila[]; focos?: { t: number; t1: number; letra: string }[] };
 export type REstilo = {
   sub: RSub; flash?: { color: string; frames: number; opacity: number };
   grade?: string; vignette?: number; grain?: number; shake?: number; drift?: number; fonts?: RFont[];
 };
 export type ReplicaProps = {
   video: string; matte?: string; duration: number; clipDur: number; width?: number; height?: number;
-  pages: RPage[]; zooms: RZoom[]; flashes: number[]; texts: RText[]; estilo: REstilo; stickers?: RSticker[];
+  pages: RPage[]; zooms: RZoom[]; flashes: number[]; texts: RText[]; estilo: REstilo; stickers?: RSticker[]; tier?: RTier;
 };
 
 export const calcReplica: CalculateMetadataFunction<ReplicaProps> = ({ props }) => ({
@@ -183,6 +188,41 @@ const Stickers: React.FC<{ items: RSticker[] }> = ({ items }) => {
     </div>;
   })}</>;
 };
+const Tier: React.FC<{ T: RTier }> = ({ T }) => {
+  const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = f / fps;
+  if (t < T.t0 - 0.1 || t > T.t1 + 0.6) return null;
+  const inn = spring({ frame: f - T.t0 * fps, fps, config: { damping: 14, stiffness: 160 } });
+  const out = interpolate(t, [T.t1, T.t1 + 0.45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASES.suave });
+  const dx = (1 - inn) * -(T.w + T.x + 40) + out * -(T.w + T.x + 40);
+  const foco = (T.focos ?? []).find((z) => t >= z.t && t < z.t1)?.letra
+    ?? [...T.filas].reverse().find((r, i, a) => t >= r.t && (i === 0 || t < a[i - 1].t) && t < r.t + 4.5)?.letra;
+  const fila = T.w * 0.24;
+  return <div style={{ position: "absolute", left: T.x, top: T.y, width: T.w, transform: `translateX(${dx}px)`,
+    background: "rgba(14,14,16,0.62)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderRadius: 30,
+    border: "1.5px solid rgba(255,255,255,0.16)", boxShadow: "0 20px 50px rgba(0,0,0,0.45)", padding: 16 }}>
+    {T.titulo ? <div style={{ fontFamily: "Anton", fontSize: T.w * 0.15, color: "#FFC83D", lineHeight: 1, letterSpacing: 1,
+      textAlign: "center", textShadow: "0 0 18px rgba(255,200,61,0.45)" }}>{T.titulo}</div> : null}
+    {T.sub ? <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: T.w * 0.068, color: "#FAFAF7", textAlign: "center",
+      marginTop: 4, marginBottom: 10, lineHeight: 1.05 }}>{T.sub}</div> : null}
+    {T.filas.map((r, i) => {
+      const a = spring({ frame: f - r.t * fps, fps, config: { damping: 9, stiffness: 220 } });
+      const on = foco === r.letra; const lleno = t >= r.t;
+      const pulso = on ? 1 + 0.04 * Math.sin((t - r.t) * 6) * Math.exp(-Math.max(0, t - r.t) * 0.6) : 1;
+      return <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, marginTop: i ? 10 : 0, height: fila,
+        borderRadius: 18, padding: 6, background: on ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.03)",
+        boxShadow: on ? `0 0 0 3px ${r.color}, 0 0 26px ${r.color}88` : "none", transform: `scale(${on ? 1.04 * pulso : 1})`,
+        opacity: lleno || t < r.t ? 1 : 0.6 }}>
+        <div style={{ width: fila - 12, height: fila - 12, flex: "none", borderRadius: 14, background: r.color, display: "flex",
+          alignItems: "center", justifyContent: "center", fontFamily: "Anton", fontSize: (fila - 12) * 0.68, color: "#141414", lineHeight: 1 }}>{r.letra}</div>
+        {lleno ? <div style={{ display: "flex", alignItems: "center", gap: 10, transform: `scale(${a})`, transformOrigin: "0% 50%" }}>
+          {r.img ? <Img src={staticFile(r.img)} style={{ width: fila - 12, height: fila - 12, borderRadius: 14, objectFit: "cover",
+            border: "3px solid #FAFAF7", flex: "none" }} /> : null}
+          <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: T.w * 0.07, color: "#FAFAF7", lineHeight: 1.04 }}>{r.label}</div>
+        </div> : null}
+      </div>;
+    })}
+  </div>;
+};
 const y0 = (x: RSticker, H: number) => x.y * H - x.w * 0.5; // centro aproximado (la altura real depende de la imagen)
 
 export const Replica: React.FC<ReplicaProps> = (P) => {
@@ -208,6 +248,7 @@ export const Replica: React.FC<ReplicaProps> = (P) => {
       {E.sub.behind === "clave" && P.matte ? <Captions pages={P.pages} s={E.sub} layer="frente" /> : null}
       {!(E.sub.behind && P.matte) ? <Captions pages={P.pages} s={E.sub} /> : null}
       <Texts texts={P.texts} base={E.sub} />
+      {P.tier ? <Tier T={P.tier} /> : null}
       {P.stickers?.length ? <Stickers items={P.stickers} /> : null}
       {fl > 0 ? <AbsoluteFill style={{ background: E.flash!.color, opacity: fl }} /> : null}
       {E.grain ? <AbsoluteFill style={{ opacity: E.grain, mixBlendMode: "overlay",

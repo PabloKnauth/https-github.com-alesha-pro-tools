@@ -1,0 +1,116 @@
+{
+ "salida": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/cortes/tier.mov",
+ "fuentes": {
+  "s": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/crudo/IMG_9602.mov",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/tx/IMG_9602.tw.json"
+  },
+  "a": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/crudo/IMG_9604.mov",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/tx/IMG_9604.tw.json"
+  },
+  "b": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/crudo/IMG_9606.mov",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/tx/IMG_9606.tw.json"
+  },
+  "c": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/crudo/IMG_9608.mov",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/tx/IMG_9608.tw.json"
+  },
+  "m": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/crudo/IMG_9609.mov",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/tx/IMG_9609.tw.json"
+  },
+  "q": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/crudo/IMG_9610.mov",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/tx/IMG_9610.tw.json"
+  },
+  "f": {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/crudo/IMG_9611.mov",
+   "words": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/tx/IMG_9611.tw.json"
+  }
+ },
+ "tramos": [
+  [
+   "s",
+   1.1,
+   3.75,
+   1
+  ],
+  [
+   "s",
+   8.0,
+   10.3,
+   1
+  ],
+  [
+   "a",
+   3.15,
+   5.0,
+   1
+  ],
+  [
+   "a",
+   9.9,
+   12.5,
+   1
+  ],
+  [
+   "b",
+   1.8,
+   6.6,
+   1
+  ],
+  [
+   "c",
+   0.0,
+   5.9,
+   1
+  ],
+  [
+   "m",
+   0.4,
+   1.15,
+   1
+  ],
+  [
+   "m",
+   3.5,
+   4.55,
+   1
+  ],
+  [
+   "m",
+   4.84,
+   7.15,
+   1
+  ],
+  [
+   "q",
+   0.15,
+   0.7,
+   1
+  ],
+  [
+   "q",
+   2.55,
+   6.0,
+   1
+  ],
+  [
+   "f",
+   0.9,
+   3.78,
+   1
+  ]
+ ],
+ "insertos": [
+  {
+   "clip": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_tl/crudo/IMG_9612.mov",
+   "ss": 6.4,
+   "dur": 1.6,
+   "fuente": "m",
+   "t": 6.09
+  }
+ ]
+}
