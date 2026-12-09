@@ -94,3 +94,11 @@ Spec `clientes/yahir/specs/anuncio_navidad.json`, guion `guiones/anuncio_navidad
   con corona "Yahir Shop". Títulos en una línea (nowrap). Zona segura de Meta: entre y 0,14 y 0,80.
 - Cascabeles `cascabeles_1-2` (myinstants, clase `navidad`) en "Navidad". Sin música (estándar del cliente).
 - `transcribir_yahir.py` acepta nombres extra (`WHISPER_EXTRA` en `yahir_completo.sh`). Dichas por él: "Aquí en Yahir Shop tienes".
+
+### Correcciones v5 del tier list (pedido del usuario)
+- **No reutilizar memes de otros videos**: cada video lleva memes nuevos. En v5 las pausas usan `familia_gorras.jpg`, `gorra_chica.jpg`
+  y `regalo_rosa.jpg` (Canva `generate-image`; se bajan exportando un diseño a PNG: `media.canva.com` y `export-download.canva.com`
+  ya están permitidos en el entorno). Le gustaron mucho los memes fotográficos generados (abuelo, sabio).
+- **Audio sin ruido de fondo y parejo**: `yahir_completo.sh` separa la voz con MDX-Net (`scripts/separar_voz.py`) antes de
+  `yahir_voice.py`; las pausas pasaron de −37/−41 dB a −42/−60 dB con la voz en −20, y las palabras quedan en ±2 dB. `SIN_SEPARAR=1` lo salta.
+- **Cortes**: nunca dejar una palabra suelta de otra toma ("Y" de IMG_9610 0,15–0,7) pegada a la toma siguiente: se ve como un salto trabado.
