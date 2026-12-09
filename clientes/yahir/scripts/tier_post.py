@@ -24,7 +24,7 @@ I = "yahir/tier/"; M = "yahir/memes/"
 
 if "--props" in sys.argv:
     pp = sys.argv[sys.argv.index("--props") + 1]; P = json.load(open(pp)); end = P["duration"]
-    P["tier"] = {"t0": 0.0, "t1": end - 0.35, "x": 18, "y": 760, "w": 300, "titulo": "TIER LIST", "sub": "gorras para regalar",
+    P["tier"] = {"t0": 0.0, "t1": end - 0.35, "x": 14, "y": 690, "w": 370, "titulo": "TIER LIST", "sub": "gorras para regalar",
                  "filas": [{"letra": "S", "color": "#FFC83D", "t": S, "label": "Curva ajustable", "img": I + "curva.jpg"},
                            {"letra": "A", "color": "#FF6B5B", "t": A, "label": "Trucker de malla", "img": I + "trucker.jpg"},
                            {"letra": "B", "color": "#5BE3B0", "t": B, "label": "Plana cerrada", "img": I + "plana.jpg"},

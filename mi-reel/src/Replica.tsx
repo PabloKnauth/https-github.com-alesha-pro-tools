@@ -217,7 +217,7 @@ const Tier: React.FC<{ T: RTier }> = ({ T }) => {
         {lleno ? <div style={{ display: "flex", alignItems: "center", gap: 10, transform: `scale(${a})`, transformOrigin: "0% 50%" }}>
           {r.img ? <Img src={staticFile(r.img)} style={{ width: fila - 12, height: fila - 12, borderRadius: 14, objectFit: "cover",
             border: "3px solid #FAFAF7", flex: "none" }} /> : null}
-          <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: T.w * 0.07, color: "#FAFAF7", lineHeight: 1.04 }}>{r.label}</div>
+          <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: T.w * 0.082, color: "#FAFAF7", lineHeight: 1.02 }}>{r.label}</div>
         </div> : null}
       </div>;
     })}
