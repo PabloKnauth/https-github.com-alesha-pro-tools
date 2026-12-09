@@ -259,8 +259,8 @@ const Ctas: React.FC<{ items: RCta[] }> = ({ items }) => {
           stroke={lat ? "#141416" : "none"} strokeWidth={lat ? 2 : 0} fillRule="evenodd" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </div>
       <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.02, minWidth: 0 }}>
-        <span style={{ fontFamily: "Anton", fontSize: x.w * 0.108, color: "#FAFAF7", textTransform: "uppercase", letterSpacing: 0.5 }}>{x.titulo}</span>
-        {x.sub ? <span style={{ fontFamily: "Outfit", fontWeight: 600, fontSize: x.w * 0.062, color: x.color, marginTop: x.w * 0.012 }}>{x.sub}</span> : null}
+        <span style={{ fontFamily: "Anton", fontSize: x.w * 0.086, color: "#FAFAF7", textTransform: "uppercase", letterSpacing: 0.5, whiteSpace: "nowrap" }}>{x.titulo}</span>
+        {x.sub ? <span style={{ fontFamily: "Outfit", fontWeight: 600, fontSize: x.w * 0.054, color: x.color, marginTop: x.w * 0.012, whiteSpace: "nowrap" }}>{x.sub}</span> : null}
       </div>
     </div>;
   })}</>;

@@ -78,3 +78,19 @@ diciendo el cierre, 9694 = detrás de cámaras). **No hay toma del gancho** ("Te
 - Memes: stonks en "combina con todo", not stonks en "colores fuertes" (imgflip/giphy/tenor bloqueados en la nube: pedir al usuario
   los memes nuevos en su Drive). Efectos: whoosh al entrar la tabla, pop por fila, ding "consejo", kaching "regalo", ta-da "checa bien".
 - Un render a la vez y sin ffmpeg pesado en paralelo: render + codificación juntos mataron el proceso (137).
+- **v3/v4**: el gancho dicho está en IMG_9601 ("Te hago la tier list…"), que sustituye al gancho en pantalla. v4 ("más largo y más memes"):
+  tres pausas mudas de meme como tramos sin voz en el spec (tras "combina con todo." → stonks + `boom_1`; tras "tu talla." (B) →
+  gorra apretada/flotando + `boing_1`; tras "su estilo." → not stonks + `triste_1`), más abuelo "juvenil" y sabio en "mi consejo"
+  (`public/yahir/memes/abuelo_juvenil.jpg`, `sabio.jpg`, generados con ElevenLabs). Ojo con las anclas: hay dos "todo" (casi todo / con todo).
+
+## Video 4: anuncio pautado de Navidad (dic 2026, tomas IMG_9652–9663)
+Spec `clientes/yahir/specs/anuncio_navidad.json`, guion `guiones/anuncio_navidad.txt`, gráficos `scripts/anuncio_post.py`.
+- Tomas abiertas de cuerpo entero en 4K: `cortar.py` acepta un 5º elemento por tramo `{"z","cx","cy"}` que recorta de la fuente
+  antes de escalar (acercamiento sin perder definición, z ≤ 1,9); cada tramo cambia de encuadre (1,12 a 1,85) con la cara al ~30 % de alto.
+- Whisper adelanta el inicio de la primera palabra hasta 0,6 s: medir la envolvente 300–3400 Hz para los bordes reales.
+- Producto en pantalla desde el segundo ~2 (fotos `nuestra1-2`), un estilo por palabra en "curvas, trucker y planas",
+  y tarjetas `ctas` (componente `Ctas` de `Replica.tsx`: vidrio + icono dibujado, sin logos ajenos): calidades/presupuesto, talla,
+  foto de su estilo, WhatsApp, y la pila tienda en Malinalco / envíos a todo México / antes del 24 dic, más "Mándanos mensaje" y cierre
+  con corona "Yahir Shop". Títulos en una línea (nowrap). Zona segura de Meta: entre y 0,14 y 0,80.
+- Cascabeles `cascabeles_1-2` (myinstants, clase `navidad`) en "Navidad". Sin música (estándar del cliente).
+- `transcribir_yahir.py` acepta nombres extra (`WHISPER_EXTRA` en `yahir_completo.sh`). Dichas por él: "Aquí en Yahir Shop tienes".
