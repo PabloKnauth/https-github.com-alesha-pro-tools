@@ -16,7 +16,7 @@ def t(formas, after=0.0, end=False):
 
 S = t({"s", "esa", "ese", "es"}); A = t({"a", "ala", "la"}, after=t({"todo"}, after=S, end=True))
 B = t({"b", "vez", "be", "ve"}, after=t({"ajusta"}, after=A, end=True)); C = t({"c", "serie", "se", "ce"}, after=t({"talla"}, after=B, end=True))
-todo = t({"todo"}, after=S, end=True); fuertes = t({"fuertes"}, after=C); estilo = t({"estilo"}, after=C, end=True)
+todo = t({"todo"}, after=t({"combina"}, after=S), end=True); fuertes = t({"fuertes"}, after=C); estilo = t({"estilo"}, after=C, end=True)
 consejo = t({"consejo"}, after=C); segura = t({"segura"}, after=consejo); ajustable = t({"ajustable", "costable"}, after=segura, end=True)
 outfit = t({"outfit"}, after=ajustable); regalo = t({"regalo"}, after=outfit); checa = t({"checa"}, after=regalo)
 fin = W[-1][1]

@@ -17,12 +17,12 @@ cd $S; mkdir -p trab out cortes
 done
 python3 - "$S/cortes/$N.mov.cortes.json" "$S/cortes/$N.uniones.json" <<'E'
 import json,sys;C=json.load(open(sys.argv[1]));o=0;U=[]
-for k,a,b in C['piezas']:
+for k,a,b,*_ in C['piezas']:
   o+=b-a
   if not U or o-U[-1]>=1.2: U.append(round(o,2))
 U=[u for u in U if u<C['dur']-0.05];json.dump(U,open(sys.argv[2],'w'));print('uniones',U,'dur',round(C['dur'],2))
 E
-[ -n "$SIN_CORTAR" ] && [ -s cortes/$N.words.json ] || python3 $R/clientes/yahir/scripts/transcribir_yahir.py cortes/$N.mov cortes/$N.words.json
+[ -n "$SIN_CORTAR" ] && [ -s cortes/$N.words.json ] || python3 $R/clientes/yahir/scripts/transcribir_yahir.py cortes/$N.mov cortes/$N.words.json "$WHISPER_EXTRA"
 python3 $G/paginas2n.py cortes/$N.words.json guion/$N.txt guion/$N.pages.json | tail -1
 ffmpeg -y -v error -i cortes/$N.mov -vn -ac 1 -ar 48000 trab/${N}_voz_in.wav
 python3 $R/mi-reel/sfx/yahir_voice.py trab/${N}_voz_in.wav cortes/$N.words.json trab/${N}_voz.wav > out/${N}_voz.log 2>&1
