@@ -246,11 +246,11 @@ const Ctas: React.FC<{ items: RCta[] }> = ({ items }) => {
     const out = interpolate(t, [x.t1, x.t1 + 0.28], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASES.suave });
     const d = x.desde ?? "abajo"; const k = (1 - a) + out;
     const tr = d === "izq" ? `translateX(${-k * (x.x * width + x.w)}px)` : d === "der" ? `translateX(${k * ((1 - x.x) * width + x.w)}px)` : `translateY(${k * 260}px)`;
-    const ic = x.w * 0.2; const lat = x.icono === "talla";
+    const ic = x.w * 0.14; const lat = x.icono === "talla"; // icono y relleno contenidos: la tarjeta mide ~0,235·w de alto (pilas sin encimarse)
     const pulso = 1 + 0.035 * Math.max(0, Math.sin((t - x.t0 - 0.5) * 6)) * Math.exp(-Math.max(0, t - x.t0 - 0.5) * 0.8);
-    return <div key={i} style={{ position: "absolute", left: x.x * width - x.w / 2, top: x.y * height, width: x.w,
-      transform: `${tr} scale(${(0.85 + 0.15 * a) * pulso})`, opacity: Math.min(1, a * 1.4) * (1 - out), transformOrigin: "50% 50%",
-      display: "flex", alignItems: "center", gap: x.w * 0.05, padding: `${x.w * 0.04}px ${x.w * 0.055}px`,
+    return <div key={i} style={{ position: "absolute", left: x.x * width, top: x.y * height, width: "max-content", minWidth: x.w, boxSizing: "border-box",
+      transform: `translateX(-50%) ${tr} scale(${(0.85 + 0.15 * a) * pulso})`, opacity: Math.min(1, a * 1.4) * (1 - out), transformOrigin: "50% 50%",
+      display: "flex", alignItems: "center", gap: x.w * 0.045, padding: `${x.w * 0.03}px ${x.w * 0.05}px`,
       background: "rgba(14,14,16,0.66)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderRadius: x.w * 0.09,
       border: `2px solid ${x.color}`, boxShadow: `0 18px 44px rgba(0,0,0,0.45), 0 0 26px ${x.color}55` }}>
       <div style={{ width: ic * 1.25, height: ic * 1.25, borderRadius: ic * 0.36, background: x.color, flex: "none", display: "flex",
