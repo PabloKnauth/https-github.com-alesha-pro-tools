@@ -122,6 +122,145 @@ elif NAME == "v6":         # "¿Qué compras con $1,000?": dos tomas POV unidas,
     hl = ["pinky", "precio", "corta", "rosa", "café", "abierto", "terminado", "elegir", "negocio", "variedad", "pedido", "casa"]
     em = ["500", "12"]
 
+elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa rosa) + B-roll del almacén, la tienda y sus prendas
+    BL = {}
+    def B(src, t0, t1, pip=True, frm=0.0):
+        """B-roll de public/pinky/p8/broll/<src>.mp4 entre t0 y t1 (recortado al largo del clip), con la presentadora en círculo."""
+        f = f"public/pinky/p8/broll/{src}.mp4"
+        if f not in BL:
+            BL[f] = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f],
+                                         capture_output=True, text=True).stdout)
+        t1 = round(min(t1, t0 + BL[f] - frm - 0.05, DUR), 2); t0 = round(t0, 2)
+        b = {"src": f"pinky/p8/broll/{src}.mp4", "at": t0, "until": t1, "from": frm}
+        if pip: b["pip"] = face_track(t0, t1)
+        BROLL.append(b)
+    def A(word, n=1, after=0.0): return at(word, n, after)
+    def E(word, n=1, after=0.0): return end(word, n, after)
+    def price100():
+        e = E("pesos", 1, A("100")); nxt = next((w[0] for w in W if w[0] > e), DUR)
+        ov.append({"type": "price", "at": A("100") - 0.05, "until": round(min(e + 0.35, nxt + 0.1), 2), "value": "$100"})
+    def url(t): ov.append({"type": "url", "at": round(t, 2), "until": DUR, "text": URL})
+    def globe(): ov.append({"type": "globe", "at": A("envíos") - 0.15, "until": E("méxico", 1, A("envíos")) + 0.2})
+
+    if NAME == "s1":   # "cómo invertiría mis primeros $3,000"
+        ov += [{"type": "price", "at": A("3000") - 0.05, "until": E("pesos") + 0.35, "value": "$3,000"}]
+        B("s7269", A("negocio") - 0.05, E("ropa") + 0.25, pip=False)
+        B("s7250", A("buscando"), A("encontré") - 0.05)
+        B("s7276", A("fábrica"), E("mujer") + 0.1)
+        ov += [{"type": "stack", "items": [[A("precio"), "PRECIO DE MAYOREO"]], "until": E("mayoreo") + 0.5}]
+        B("w_home", A("entra") - 0.05, DUR)
+        url(A("arma") - 0.1)
+        punches = [[A("3000"), 0.1], [A("pinky"), 0.06], [A("entra"), 0.06]]
+        hl = ["negocio", "proveedores", "mayoreo", "pedido"]; em = ["3000"]
+
+    elif NAME == "s2":  # "necesitas conocer este proveedor"
+        B("s7251", A("necesitas"), E("pedido") + 0.1)
+        B("s7245", A("fabricantes") - 0.05, E("mayoreo") + 0.15, pip=False)
+        ov += [{"type": "stack", "items": [[A("500"), "+500 MODELOS"], [A("90"), "+90 MIL PRENDAS EN STOCK"]], "until": E("stock") + 0.3}]
+        B("p_var", A("muchísima") - 0.05, E("clientas") + 0.1, pip=False)
+        B("p_blusas", A("casuales") - 0.05, A("100") - 0.1)
+        price100()
+        B("s7279", A("surtir") - 0.05, A("porque") - 0.05)
+        globe()
+        B("w_home", A("entra") - 0.05, A("elige") - 0.05)
+        B("w_blusas", A("elige") - 0.05, DUR)
+        url(A("conoce") - 0.1)
+        punches = [[A("negocio"), 0.06], [A("500"), 0.1], [A("100"), 0.08], [A("entra"), 0.06]]
+        hl = ["proveedor", "fabricantes", "variedad", "tallas", "viajar", "resurtido"]; em = ["500", "mayoreo"]
+
+    elif NAME == "s3":  # "si hoy tuviera que empezar desde cero"
+        ov += [{"type": "stack", "items": [[A("primero"), "PASO 1: EL PRODUCTO"]], "until": A("primero") + 1.7}]
+        ov += [{"type": "stack", "items": [[A("después"), "PASO 2: LA FÁBRICA"]], "until": A("después") + 1.7}]
+        B("s7250", A("fábrica") - 0.05, E("mayoreo") + 0.1)
+        B("s7276", A("ejemplo") - 0.05, A("500") - 0.1, pip=False)
+        ov += [{"type": "stack", "items": [[A("500"), "+500 MODELOS"], [A("90000"), "+90,000 PRENDAS EN STOCK"]], "until": A("menos") - 0.05}]
+        price100()
+        ov += [{"type": "stack", "items": [[A("empezaría"), "PASO 3: VENDER"]], "until": A("empezaría") + 1.7}]
+        B("p_mix", A("seleccionando") - 0.05, A("ofrecería") - 0.05)
+        ov += [{"type": "stack", "items": [[A("whatsapp"), "WHATSAPP"], [A("instagram"), "INSTAGRAM"]], "until": A("reinvertiría") - 0.05}]
+        ov += [{"type": "money", "at": A("reinvertiría"), "until": E("negocio", 1, A("reinvertiría")) + 0.3}]
+        B("w_home", A("conocer") - 0.05, A("hacen") - 0.05)
+        globe(); url(A("recomiendo") - 0.1)
+        punches = [[A("cero"), 0.1], [A("pinky"), 0.06], [A("500"), 0.1]]
+        hl = ["dinero", "fábrica", "tallas", "ganancias", "emprender"]; em = ["500"]
+
+    elif NAME == "s4":  # "ingresos extra sin dejar tu trabajo"
+        ov += [{"type": "money", "at": A("ingresos"), "until": E("extra") + 0.35}]
+        B("s7269", A("revender") - 0.05, E("casa") + 0.1)
+        B("p_vestidos", A("comprar") - 0.05, A("tomarles") - 0.05)
+        B("s7281", A("tomarles") - 0.05, A("empezar", 1, A("tomarles")) - 0.05, pip=False)
+        ov += [{"type": "stack", "items": [[A("amigas"), "AMIGAS"], [A("compañeras"), "COMPAÑERAS DE TRABAJO"], [A("redes"), "REDES SOCIALES"]], "until": E("sociales") + 0.3}]
+        B("w_blusas", A("encuentras") - 0.05, A("100") - 0.1)
+        price100()
+        ov += [{"type": "stack", "items": [[A("500"), "+500 MODELOS"], [A("variedad"), "VARIEDAD DE TALLAS"]], "until": E("tallas") + 0.3}]
+        B("s7250", A("fabricantes") - 0.05, A("hacen") - 0.05, pip=False)
+        globe()
+        B("w_prod", A("así") - 0.05, E("página") + 0.1)
+        B("w_home", A("visita") - 0.05, DUR)
+        url(A("descubre") - 0.1)
+        punches = [[A("extra"), 0.08], [A("100"), 0.08], [A("500"), 0.1], [A("visita"), 0.06]]
+        hl = ["trabajo", "casa", "mayoreo", "fabricantes", "página", "vender"]; em = ["500"]
+
+    elif NAME == "s5":  # "les voy a enseñar qué modelos elegiría"
+        B("s7252", A("tienda") - 0.05, E("mayoreo") + 0.15, pip=False)
+        ov += [{"type": "catalog", "at": A("catálogo") - 0.15, "until": A("miren") - 0.05, "image": CAT}]
+        B("p_blusa1", A("miren") - 0.05, E("combinar") + 0.15)
+        B("p_pantsuet", A("también") - 0.05, E("estilos") + 0.1, pip=False)
+        ov += [{"type": "stack", "items": [[A("pantalones"), "PANTALONES"], [A("vestidos", 1, A("pantalones")), "VESTIDOS"], [A("suéteres"), "SUÉTERES"]], "until": E("estilos") + 0.2}]
+        price100()
+        ov += [{"type": "stack", "items": [[A("500"), "+500 MODELOS"]], "until": E("diferentes", 1, A("500")) + 0.3}]
+        B("s7245", A("boutique") - 0.05, A("elegiría", 1, A("boutique")) - 0.05)
+        B("p_var", A("elegiría", 1, A("boutique")) - 0.05, E("clientas") + 0.1)
+        B("w_blusas", A("dejo") - 0.05, DUR)
+        url(A("dejo") + 0.3)
+        punches = [[A("mayoreo"), 0.06], [A("blusa"), 0.08], [A("100"), 0.08], [A("500"), 0.1]]
+        hl = ["revender", "combinar", "estilos", "boutique", "clientas", "precios"]; em = ["500"]
+
+    elif NAME == "s6":  # "3 cosas que debes buscar en tu proveedor"
+        ov += [{"type": "stack", "items": [[A("primera"), "1. EL PRECIO"]], "until": E("precio", 1, A("primera")) + 0.5}]
+        ov += [{"type": "money", "at": A("margen"), "until": E("revender") + 0.3}]
+        ov += [{"type": "stack", "items": [[A("segunda"), "2. LA VARIEDAD"]], "until": E("variedad") + 0.5}]
+        B("p_var", A("opciones") - 0.05, E("clientas") + 0.1)
+        ov += [{"type": "stack", "items": [[A("tercera"), "3. DISPONIBILIDAD"]], "until": E("mercancía") + 0.4}]
+        B("s7279", A("disponibilidad") - 0.05, A("porque") - 0.05)
+        B("s7250", A("resurtir") - 0.1, DUR)
+        url(A("resurtir") - 0.1)
+        punches = [[A("tres"), 0.1], [A("primera"), 0.06], [A("segunda"), 0.06], [A("tercera"), 0.06]]
+        hl = ["proveedor", "ganancia", "clientas", "negocio"]; em = ["tres"]
+
+    elif NAME == "s7":  # "en lugar de gastar $2,000 en ropa para ti"
+        B("p_vestidos", A("moda") - 0.05, E("gusto") + 0.1)
+        ov += [{"type": "price", "at": A("2000") - 0.05, "until": E("ti") + 0.25, "value": "$2,000"}]
+        ov += [{"type": "money", "at": A("utilizas"), "until": E("negocio") + 0.3}]
+        B("s7251", A("fábrica") - 0.05, E("mayoreo") + 0.1)
+        ov += [{"type": "stack", "items": [[A("blusas"), "BLUSAS"], [A("vestidos", 1, A("blusas")), "VESTIDOS"], [A("pantalones"), "PANTALONES"]], "until": E("catálogo") + 0.2}]
+        B("p_mix", A("blusas") - 0.05, E("catálogo") + 0.1)
+        B("s7283", A("ofrecer") - 0.05, E("sociales") + 0.1, pip=False)
+        B("s7269", A("reinvertir") - 0.05, E("mercancía") + 0.1)
+        B("w_home", A("visita") - 0.05, DUR)
+        url(A("visita"))
+        punches = [[A("moda"), 0.06], [A("2000"), 0.1], [A("pinky"), 0.06], [A("visita"), 0.06]]
+        hl = ["ropa", "negocio", "mayoreo", "catálogo", "casa", "inversión"]; em = ["2000"]
+
+    elif NAME == "s8":  # recorrido por la tienda en línea
+        B("s7289", A("fábrica") - 0.05, E("casa") + 0.1)
+        B("w_home", A("enseñar") - 0.05, A("aquí") - 0.05)
+        B("w_cats", A("aquí") - 0.05, A("tienen") - 0.05)
+        ov += [{"type": "stack", "items": [[A("500"), "+500 MODELOS"]], "until": A("tienen") - 0.05}]
+        ov += [{"type": "stack", "items": [[A("90000"), "+90,000 PRENDAS EN STOCK"]], "until": A("100") - 0.1}]
+        B("w_blusas", A("tienen") - 0.05, E("pesos") + 0.1)
+        price100()
+        B("w_cats", A("revisar") - 0.05, A("elegir") - 0.05, frm=1.0)
+        B("w_vestidos", A("elegir") - 0.05, A("seleccionar") - 0.05)
+        B("w_prod", A("seleccionar") - 0.05, E("celular") + 0.1)
+        ov += [{"type": "stack", "items": [[A("categorías"), "CATEGORÍAS"], [A("modelos", 1, A("elegir")), "MODELOS"], [A("tallas"), "TALLAS"], [A("precios"), "PRECIOS"]], "until": E("celular") + 0.2}]
+        B("s7288", A("armar") - 0.05, E("presupuesto") + 0.2, pip=False)
+        globe()
+        B("w_blusas", A("entra") - 0.05, DUR, frm=0.4)
+        url(A("prepara") - 0.1)
+        punches = [[A("fábrica"), 0.06], [A("500"), 0.1], [A("100"), 0.08], [A("entra"), 0.06]]
+        hl = ["casa", "tienda", "celular", "presupuesto", "negocio", "mayoreo"]; em = ["500"]
+
 # ---------- cara del presentador en todo el clip (para colocar subtítulos e íconos sin taparla) ----------
 def faces_all(step=0.2):
     cas = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
@@ -162,7 +301,7 @@ for s0, e0, w, *_ in W:
 
 # ---------- lugar de cada ícono: donde menos tape a la persona (máscara u2net_human_seg) ----------
 import os, onnxruntime as ort
-U2NET = os.environ.get("U2NET", "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/seg/dl/u2net_human_seg.onnx")
+U2NET = os.environ.get("U2NET", os.path.expanduser("~/.cache/replica/u2net_human_seg.onnx"))
 SESS = ort.InferenceSession(U2NET, providers=["CPUExecutionProvider"]); INP = SESS.get_inputs()[0].name
 def person_mask(t, src=None, t_src=None):
     cap = cv2.VideoCapture(f"public/{src or CLIP}"); cap.set(cv2.CAP_PROP_POS_MSEC, (t if t_src is None else t_src) * 1000)
@@ -174,7 +313,7 @@ def person_mask(t, src=None, t_src=None):
     m = SESS.run(None, {INP: x.transpose(2, 0, 1)[None].astype(np.float32)})[0][0, 0]
     m = (m - m.min()) / (m.max() - m.min() + 1e-8)
     return cv2.resize(m, (1080, 1920)) if m.max() > 0.5 else np.zeros((1920, 1080), np.float32)
-S_IC, CY = 270, {"v1": 1200, "v2": 1200, "v5": 1200}.get(NAME, 1000)
+S_IC, CY = 270, 1200 if NAME.startswith("s") else {"v1": 1200, "v2": 1200, "v5": 1200}.get(NAME, 1000)
 for o in [o for o in ov if o["type"] == "icon"]:
     br = next((b for b in BROLL if b["at"] <= o["at"] < b["until"]), None)
     ms = [person_mask(t) if not br else person_mask(t, br["src"], t - br["at"] + br.get("from", 0)) for t in (o["at"] + 0.1, (o["at"] + o["until"]) / 2, o["until"] - 0.1)]
@@ -198,7 +337,7 @@ flashes = sorted(set([round(c, 2) for c in SCENES] + FULL + [b["at"] for b in BR
 if NAME == "v6": flashes = sorted(set(JUMPS + FULL))   # tomas POV con paneos rápidos: destello solo en la unión y en globo/catálogo
 props = {"clip": CLIP, "duration": round(DUR, 3), "words": W, "cuts": cuts, "flashes": flashes,
          "punches": punches, "highlight": hl, "emph": em, "overlays": ov, "broll": BROLL, "faces": FACES,
-         "captionY": {"v1": 1200, "v2": 1200, "v5": 1200}.get(NAME, 1000)}  # primer plano en v1/v2/v5: subtítulos al pecho
+         "captionY": 1200 if NAME.startswith("s") else {"v1": 1200, "v2": 1200, "v5": 1200}.get(NAME, 1000)}  # primer plano en v1/v2/v5: subtítulos al pecho
 json.dump(props, open(f"{JOB}/props.json", "w"), ensure_ascii=False)
 
 # SFX (pinky_lib): whoosh on every cut and b-roll change, riser into the globe/catalog, sparkle on the first
@@ -206,11 +345,17 @@ json.dump(props, open(f"{JOB}/props.json", "w"), ensure_ascii=False)
 emw = {bare(x) for x in em}
 em_t = [w[0] for w in W if bare(w[2]) in emw]
 whoosh = sorted(set(cuts + flashes + [o["at"] for o in ov if o["type"] == "money"]) - set(FULL))
+# el ka-ching tapaba la cifra ("de 100" se oía "300"): en la serie va en la primera pausa tras la palabra
+def cash_t(t):
+    if not NAME.startswith("s"): return round(t + 0.05, 2)
+    for a, b in zip(W, W[1:]):
+        if a[1] >= t + 0.1 and b[0] - a[1] >= 0.12 and a[1] - t < 1.6: return round(a[1] + 0.02, 2)
+    return round(t + 0.05, 2)
 events = {"duration": round(DUR, 3), "whoosh": whoosh, "riser": FULL,
           "sparkle": [0.05] + em_t[:: 2],
           "pop": [i[0] for o in ov if o["type"] == "stack" for i in o["items"]] + [o["at"] for o in ov if o["type"] == "count"]
                  + [o["at"] + 0.06 * k for o in ov if o["type"] == "countgrid" for k in range(0, len(o["images"]), 3)],
-          "cash": [o["at"] + 0.05 for o in ov if o["type"] in ("price", "money", "icon")],
+          "cash": sorted(set(cash_t(o["at"]) for o in ov if o["type"] in ("price", "money", "icon"))),
           "type": [[o["at"] + 0.15, o["at"] + 1.2] for o in ov if o["type"] == "url"],
           "music": False, "sfx_db": -20}
 json.dump(events, open(f"{JOB}/events.json", "w"))

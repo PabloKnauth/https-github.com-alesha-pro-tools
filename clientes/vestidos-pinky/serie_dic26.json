@@ -1,0 +1,316 @@
+{
+ "s1": {
+  "parts": [
+   [
+    "01"
+   ],
+   [
+    "02"
+   ],
+   [
+    "03"
+   ]
+  ],
+  "fix": [
+   [
+    "3000",
+    "3,000"
+   ],
+   [
+    "vestidos pinky",
+    "Vestidos Pinky"
+   ],
+   [
+    "periodo.",
+    "pedido."
+   ]
+  ]
+ },
+ "s2": {
+  "parts": [
+   [
+    "08"
+   ],
+   [
+    "05"
+   ],
+   [
+    "09",
+    0,
+    1.32
+   ],
+   [
+    "09",
+    1.66
+   ],
+   [
+    "07"
+   ],
+   [
+    "04"
+   ],
+   [
+    "06"
+   ]
+  ],
+  "fix": [
+   [
+    "nuevo se de",
+    "negocio de"
+   ],
+   [
+    "peido.",
+    "pedido."
+   ],
+   [
+    "vestidos pinky",
+    "Vestidos Pinky"
+   ],
+   [
+    "90 000",
+    "90,000"
+   ]
+  ]
+ },
+ "s3": {
+  "parts": [
+   [
+    "10"
+   ],
+   [
+    "15"
+   ],
+   [
+    "13"
+   ],
+   [
+    "14"
+   ],
+   [
+    "11"
+   ],
+   [
+    "12"
+   ]
+  ],
+  "fix": [
+   [
+    "vestidos pinky",
+    "Vestidos Pinky"
+   ],
+   [
+    "90 000",
+    "90,000"
+   ],
+   [
+    "buscando en emprender,",
+    "buscando emprender,"
+   ],
+   [
+    "pinky hacen",
+    "Pinky. Hacen"
+   ]
+  ]
+ },
+ "s4": {
+  "parts": [
+   [
+    "16"
+   ],
+   [
+    "17"
+   ],
+   [
+    "20"
+   ],
+   [
+    "18"
+   ],
+   [
+    "21"
+   ],
+   [
+    "19"
+   ]
+  ],
+  "fix": [
+   [
+    "vestidos pinky",
+    "Vestidos Pinky"
+   ],
+   [
+    "mujeres de casa.",
+    "mujer desde casa."
+   ],
+   [
+    "ofrecerle",
+    "ofrecerlas"
+   ],
+   [
+    "descubre que",
+    "descubre qué"
+   ]
+  ]
+ },
+ "s5": {
+  "parts": [
+   [
+    "25"
+   ],
+   [
+    "27"
+   ],
+   [
+    "23"
+   ],
+   [
+    "26"
+   ],
+   [
+    "24"
+   ],
+   [
+    "22"
+   ]
+  ],
+  "fix": [
+   [
+    "vestidos pinky",
+    "Vestidos Pinky"
+   ],
+   [
+    "modelo se elegiría",
+    "modelos elegiría"
+   ],
+   [
+    "me amo mucho a la",
+    "me llamó mucho la"
+   ]
+  ]
+ },
+ "s6": {
+  "parts": [
+   [
+    "28"
+   ],
+   [
+    "33"
+   ],
+   [
+    "29"
+   ],
+   [
+    "31"
+   ],
+   [
+    "32"
+   ],
+   [
+    "30"
+   ]
+  ],
+  "fix": [
+   [
+    "proveor.",
+    "proveedor."
+   ],
+   [
+    "resortir",
+    "resurtir"
+   ]
+  ]
+ },
+ "s7": {
+  "parts": [
+   [
+    "35"
+   ],
+   [
+    "37"
+   ],
+   [
+    "34"
+   ],
+   [
+    "39"
+   ],
+   [
+    "38"
+   ],
+   [
+    "36"
+   ]
+  ],
+  "fix": [
+   [
+    "vestidos pinky",
+    "Vestidos Pinky"
+   ],
+   [
+    "2 000",
+    "2,000"
+   ],
+   [
+    "penas",
+    "prendas"
+   ],
+   [
+    "empiece",
+    "empieza"
+   ]
+  ]
+ },
+ "s8": {
+  "parts": [
+   [
+    "40"
+   ],
+   [
+    "48"
+   ],
+   [
+    "49"
+   ],
+   [
+    "41"
+   ],
+   [
+    "45"
+   ],
+   [
+    "47"
+   ],
+   [
+    "51"
+   ],
+   [
+    "50"
+   ],
+   [
+    "46"
+   ]
+  ],
+  "fix": [
+   [
+    "vestidos pinky",
+    "Vestidos Pinky"
+   ],
+   [
+    "90 000",
+    "90,000"
+   ],
+   [
+    "¿puedes",
+    "Puedes"
+   ],
+   [
+    "modelos?",
+    "modelos,"
+   ],
+   [
+    "entra la",
+    "Entra a la"
+   ]
+  ]
+ }
+}

@@ -56,3 +56,23 @@ Estilo tomado de 3 anuncios de referencia del usuario (ad_1, ad_2, ad_4; 18–25
 
 Al transcribir, pasá estos nombres en `initial_prompt` de faster-whisper. Si una palabra clave sale
 con probabilidad baja, preguntale al usuario en vez de adivinar.
+
+## Serie de 8 videos con presentadora (dic 2026) — flujo reutilizable
+
+Tarea en Notion (host `northern-diascia-05d.notion.site`, se lee con `POST /api/v3/loadPageChunk`), originales en Drive
+`1ucy89CP4J8J_qnLbzTTqFQ_IAbUca2xn` (carpetas "guion 1…8", tomas cortas 720×1280 SDR de una presentadora con blusa rosa,
+cada toma = una frase, desordenadas), entrega en la carpeta "Videos Finales Editados" `1dsdiqEdCUZn0zrSCnWuYqSRxB5M33BKV`
+(subirlos a mano: no hay conector de escritura). Listar carpetas públicas: `curl https://drive.google.com/embeddedfolderview?id=…`
+(cuidado: una subcarpeta desfasa el emparejado id/nombre si se usa `grep | paste`).
+1. Transcribir todas las tomas (`tr/NN.json`) y ordenar las frases de cada guion en `clientes/vestidos-pinky/serie_dic26.json`
+   (`parts`: toma y rango opcional para cortar una palabra; `fix`: correcciones de Whisper, sensibles a la puntuación).
+2. `sfx/pinky_serie.py serie.json sN raw tr jobs`: corrige el final real de cada toma con la envolvente de voz, `pinky_prep`
+   por toma, une, aplica `fix` y publica `public/pinky/sN/clip.mp4`.
+3. B-roll en `public/pinky/p8/broll/` (no versionado, regenerable): `sNNNN` = ventana más nítida (2,6 s) de cada clip del
+   stock del almacén (Drive `1tSS66uBZM6lALcFyq43TI8zqhVs6Vj-v`, HLG → LUT), `w_*` = scroll de capturas móviles de la tienda
+   (Playwright 405×720 @2x, página completa, scroll con ffmpeg), `p_*` = fotos reales de producto (`/collections/<c>/products.json`).
+4. `pinky_specs.py jobs/sN sN` (ramas `s1…s8`, helper `B()` recorta al largo del B-roll y pone PiP con la cara) → render →
+   `pinky_music.py` → `audio_master.py --voice-ref -26 --sfx-db -4 --clarity`.
+- OpenCV 5 quitó `CascadeClassifier`: si falla la detección de caras, `pip install "opencv-python<5" "opencv-python-headless<5"`.
+- Datos dichos en los guiones (+500 modelos, +90,000 prendas en stock, prendas por menos de $100: la tienda tiene desde $46).
+  En una toma dijo "500 **mil** modelos": se cortó el "mil" para que coincida con los demás guiones.

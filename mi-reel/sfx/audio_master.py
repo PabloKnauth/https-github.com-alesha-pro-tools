@@ -50,7 +50,9 @@ def run(args):
 
 # ---------- 1. noise reduction (spectral gating with a measured noise profile) ----------
 sr, x = wavfile.read(VOICE_RAW)
-x = x.astype(np.float32) / 2**31
+# escala según el formato del WAV (antes asumía int32: un WAV de 16 bits quedaba ~96 dB abajo)
+x = x.astype(np.float32) / {np.dtype("int16"): 2**15, np.dtype("int32"): 2**31}.get(x.dtype, 1.0)
+if x.ndim > 1: x = x.mean(1)
 w = json.load(open(WORDS))
 gaps = [(w[i][1] + 0.04, w[i + 1][0] - 0.04) for i in range(len(w) - 1) if w[i + 1][0] - w[i][1] > 0.25]
 if args.max_gap_db is not None:
