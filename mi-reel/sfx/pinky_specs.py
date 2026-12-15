@@ -345,6 +345,16 @@ json.dump(props, open(f"{JOB}/props.json", "w"), ensure_ascii=False)
 emw = {bare(x) for x in em}
 em_t = [w[0] for w in W if bare(w[2]) in emw]
 whoosh = sorted(set(cuts + flashes + [o["at"] for o in ov if o["type"] == "money"]) - set(FULL))
+if NAME.startswith("s"):   # serie: el whoosh no pisa palabras (tapaba "surtir"); va al hueco entre palabras más cercano (±0,35 s)
+    gaps = [(a[1], b[0]) for a, b in zip(W, W[1:]) if b[0] - a[1] >= 0.06]
+    def snap(t):
+        if any(abs(t - c) < 0.02 for c in cuts): return t
+        best = min(gaps, key=lambda g: 0 if g[0] <= t <= g[1] else min(abs(t - g[0]), abs(t - g[1])), default=None)
+        if best and (best[0] - 0.35 <= t <= best[1] + 0.35): return round(min(max(t, best[0] + 0.02), best[1] - 0.02), 2)
+        return t
+    whoosh = sorted(set(snap(t) for t in whoosh))
+else:
+    snap = lambda t: t
 # el ka-ching tapaba la cifra ("de 100" se oía "300"): en la serie va en la primera pausa tras la palabra
 def cash_t(t):
     if not NAME.startswith("s"): return round(t + 0.05, 2)
@@ -353,7 +363,7 @@ def cash_t(t):
     return round(t + 0.05, 2)
 events = {"duration": round(DUR, 3), "whoosh": whoosh, "riser": FULL,
           "sparkle": [0.05] + em_t[:: 2],
-          "pop": [i[0] for o in ov if o["type"] == "stack" for i in o["items"]] + [o["at"] for o in ov if o["type"] == "count"]
+          "pop": [snap(i[0] - 0.1) for o in ov if o["type"] == "stack" for i in o["items"]] + [o["at"] for o in ov if o["type"] == "count"]
                  + [o["at"] + 0.06 * k for o in ov if o["type"] == "countgrid" for k in range(0, len(o["images"]), 3)],
           "cash": sorted(set(cash_t(o["at"]) for o in ov if o["type"] in ("price", "money", "icon"))),
           "type": [[o["at"] + 0.15, o["at"] + 1.2] for o in ov if o["type"] == "url"],

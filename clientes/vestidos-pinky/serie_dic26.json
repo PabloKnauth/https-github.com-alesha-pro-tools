@@ -37,11 +37,16 @@
    [
     "09",
     0,
-    1.32
+    1.58,
+    {
+     "drop": [
+      "mil"
+     ]
+    }
    ],
    [
     "09",
-    1.66
+    1.79
    ],
    [
     "07"
@@ -141,10 +146,6 @@
    [
     "mujeres de casa.",
     "mujer desde casa."
-   ],
-   [
-    "ofrecerle",
-    "ofrecerlas"
    ],
    [
     "descubre que",

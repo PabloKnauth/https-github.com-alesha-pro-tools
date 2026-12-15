@@ -33,10 +33,16 @@ def speech_end(a, sr, t_last, t_max):
 parts = []
 for k, p in enumerate(S["parts"]):
     cid, t0, t1 = p[0], (p[1] if len(p) > 1 else 0.0), (p[2] if len(p) > 2 else None)
+    drop = set(p[3].get("drop", [])) if len(p) > 3 else set()   # palabras a quitar del rango (Whisper corre los tiempos)
     src = glob.glob(f"{RAW}/g*/{cid}_*.mp4")[0]
     W = json.load(open(f"{TR}/{cid}.json"))
     a = audio(src); dur = len(a) / 16000
-    inr = [w for w in W if t0 <= w[0] < (t1 if t1 is not None else 1e9)]
+    hi = t1 if t1 is not None else 1e9
+    W = [w for w in W if not (t0 <= (w[0] + w[1]) / 2 < hi and w[2].strip("¿¡.,;:!?").lower() in drop)]
+    for w in W:   # palabras que cruzan el borde del rango: se recortan al rango
+        if w[1] > t0 + 0.1 and w[0] < t0: w[0] = round(t0, 2)
+        if w[0] < hi - 0.05 and w[1] > hi: w[1] = round(hi, 2)
+    inr = [w for w in W if t0 <= w[0] < hi]
     lim = t1 if t1 is not None else dur
     end = min(speech_end(a, 16000, inr[-1][1], lim), lim)
     if end > inr[-1][1]: inr[-1][1] = round(end, 2)
