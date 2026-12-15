@@ -76,3 +76,8 @@ cada toma = una frase, desordenadas), entrega en la carpeta "Videos Finales Edit
 - OpenCV 5 quitó `CascadeClassifier`: si falla la detección de caras, `pip install "opencv-python<5" "opencv-python-headless<5"`.
 - Datos dichos en los guiones (+500 modelos, +90,000 prendas en stock, prendas por menos de $100: la tienda tiene desde $46).
   En una toma dijo "500 **mil** modelos": se cortó el "mil" para que coincida con los demás guiones.
+- QA: re-transcribir `final.mp4` y comparar con `prep/words.json` (script de la sesión: Whisper + difflib). Así se
+  detectó que el ka-ching tapaba "de 100" y que whoosh/pop al inicio de B-roll y listas tapaban palabras: en la serie
+  van al hueco entre palabras (±0,35 s) o 0,22 s antes de la palabra. Ruido de sala: `--noise-file` armado con los
+  tramos de 50 ms más silenciosos de todas las tomas (s6 no tenía pausas > 0,25 s y `audio_master` fallaba).
+- Captions = lo que dice: no "corregir" gramática que sí pronunció ("ofrecerle a tus amigas").

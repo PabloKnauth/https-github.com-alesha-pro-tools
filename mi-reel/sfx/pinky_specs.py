@@ -351,7 +351,8 @@ if NAME.startswith("s"):   # serie: el whoosh no pisa palabras (tapaba "surtir")
         if any(abs(t - c) < 0.02 for c in cuts): return t
         best = min(gaps, key=lambda g: 0 if g[0] <= t <= g[1] else min(abs(t - g[0]), abs(t - g[1])), default=None)
         if best and (best[0] - 0.35 <= t <= best[1] + 0.35): return round(min(max(t, best[0] + 0.02), best[1] - 0.02), 2)
-        return t
+        w = next((w for w in W if w[1] > t), None)   # sin hueco cerca: el pico va justo antes de la palabra
+        return round(max(0.05, w[0] - 0.22), 2) if w else t
     whoosh = sorted(set(snap(t) for t in whoosh))
 else:
     snap = lambda t: t
