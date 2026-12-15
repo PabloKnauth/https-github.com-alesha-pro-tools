@@ -125,7 +125,7 @@ elif NAME == "v6":         # "¿Qué compras con $1,000?": dos tomas POV unidas,
 elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa rosa) + B-roll del almacén, la tienda y sus prendas
     BL = {}
     REC_AT = {}
-    REC_LEN = {k: float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"public/pinky/p8/rec/{k}.mp4"],
+    REC_LEN = {} if not os.environ.get("PINKY_REC") else {k: float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"public/pinky/p8/rec/{k}.mp4"],
                                        capture_output=True, text=True).stdout) for k in ("home", "cats", "blusas", "vestidos", "prod")}
     WEB = {"w_home": ("home", 0, 2300), "w_cats": ("home", 2750, 1150), "w_blusas": ("blusas", 650, 3000),
            "w_vestidos": ("vestidos", 650, 3000), "w_prod": ("prod", 0, 2600)}   # captura, y inicial, recorrido (px de la captura de 810)
@@ -141,7 +141,13 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         if f not in BL:
             BL[f] = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f],
                                          capture_output=True, text=True).stdout)
-        if src in WEB:   # v4: el teléfono muestra una GRABACIÓN real de la tienda (sin capturas fijas); cada uso sigue donde quedó el anterior
+        if src in WEB and not os.environ.get("PINKY_REC"):   # v2/v3: la tienda se desliza dentro del teléfono (al cliente le ENCANTA: no cambiar)
+            img, y0, rng = WEB[src]; t0, t1 = round(t0, 2), round(min(t1, DUR), 2)
+            o = {"type": "phone", "at": t0, "until": t1, "image": f"pinky/p8/web/{img}.jpg", "y0": y0 + int(frm * 500),
+                 "y1": y0 + int(frm * 500) + int(min(rng, 700 * (t1 - t0) + 300))}
+            if pip: o["pip"] = face_track(t0, t1)
+            ov.append(o); return
+        if src in WEB:   # alternativa (PINKY_REC=1): grabación real de la tienda; el cliente prefirió las capturas deslizándose
             rec = src[2:]; t0, t1 = round(t0, 2), round(min(t1, DUR), 2)
             fr = REC_AT.get(rec, frm * 4.0)
             if fr + (t1 - t0) > REC_LEN[rec] - 0.2: fr = max(0.0, REC_LEN[rec] - 0.2 - (t1 - t0))
@@ -165,7 +171,7 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
     def url(t): ov.append({"type": "url", "at": round(t, 2), "until": DUR, "text": URL})
     def globe():   # v4: sin globo (era imagen): video del almacén de donde salen los pedidos + tarjeta de envíos
         t0, t1 = A("envíos") - 0.15, E("méxico", 1, A("envíos")) + 0.2
-        Bs(["s7276", "s7251"], t0, t1); card("truck", "ENVÍOS A", "TODO MÉXICO", t0 + 0.05, t1)
+        Bs(["s7279", "s7251"], t0, t1); card("truck", "ENVÍOS A", "TODO MÉXICO", t0 + 0.05, t1)
 
     if NAME == "s1":   # "cómo invertiría mis primeros $3,000"
         card("search", "BUSCANDO", "PROVEEDORES", A("buscando"), A("encontré") - 0.05)

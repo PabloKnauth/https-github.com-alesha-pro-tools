@@ -138,10 +138,11 @@ Comentarios del usuario sobre la v2: le encantó el teléfono recorriendo la pá
   --skip props.json` → 1080×1920, realce fino y GFPGAN 1.4 (ONNX de `facefusion/facefusion-assets` en GitHub releases → `~/.cache/replica/ff_models/`;
   PyTorch no se puede bajar aquí). Puntos de la cara suavizados en el tiempo (sin temblor); `--skip` no restaura donde la tapa B-roll/teléfono.
   ~1,3 s/cuadro con 4 núcleos. `person_hd.webm` = RGB de `plate_hd` + alfa de `person.webm` escalado. Specs usan `_hd` si existe (o `PINKY_HD=1`).
-- **Ni una sola imagen** (pedido del cliente): el teléfono reproduce **grabaciones reales** de la tienda (`sfx/pinky_webrec.js` con Playwright vía
-  proxy, iPhone 390×844 @2x, desplazamiento suave cuadro a cuadro + toques visibles → `public/pinky/p8/rec/{home,cats,blusas,vestidos,prod}.mp4`,
-  no versionados: regenerar). Cada uso de una grabación sigue donde quedó el anterior. Sin globo (era textura): almacén `s7276`/`s7251` + tarjeta
-  "ENVÍOS A TODO MÉXICO". Sin stickers en la serie. Los `p_*.mp4` del B-roll son FOTOS animadas: no usarlos.
+- **"Ni una sola imagen"** = el B-roll del almacén se veía como FOTO: cortes de 2,6 s a 720p de tramos casi quietos. `sfx/pinky_stock.py`
+  vuelve a cortar desde los IMG_72xx.MOV (HLG, rotados: verticales 1080×1920) el tramo de 4 s con paneo continuo y nítido (correlación de fase,
+  sin barridos borrosos) a 1080 con la LUT. **El teléfono con las capturas de la tienda deslizándose NO se toca: al cliente le encanta**
+  (la grabación real con `sfx/pinky_webrec.js` queda como alternativa con `PINKY_REC=1`, rechazada). Sin globo: almacén `s7279`/`s7251` +
+  tarjeta "ENVÍOS A TODO MÉXICO". Sin stickers. Los `p_*.mp4` son fotos animadas: no usarlos.
 - **Subtítulos** (referencia del cliente "fontes canva": Pacifico, Sergio Trendy, TAN Nimbus, Lucky Bones…): alternativas OFL locales en
   `public/pinky/fonts/` → palabra base **Fraunces 900 SOFT 100** blanca con contorno ciruela; palabra clave **Pacifico** rosa con contorno
   blanco, girada −4°; palabra detrás de la persona también en Pacifico. Sin caja de vidrio.
