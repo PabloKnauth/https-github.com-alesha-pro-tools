@@ -754,7 +754,7 @@ const ProPrice: React.FC<{ o: Extract<Overlay, { type: "price" }>; y: number }> 
   const q = enter(frame, fps, o.at);
   const sh = interpolate(t, [o.at + 0.15, o.at + 0.75], [-40, 140], clamp);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: y + 70, display: "flex", justifyContent: "center", opacity: a }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: y + 112, display: "flex", justifyContent: "center", opacity: a }}>
       <div style={{ ...GLASS, position: "relative", overflow: "hidden", height: 176, padding: "0 56px", borderRadius: 88, display: "flex", alignItems: "center", gap: 22,
         transform: `scale(${0.75 + 0.25 * q}) translateY(${(1 - q) * 30}px)` }}>
         <Chip icon="tag" size={92} />
@@ -775,7 +775,7 @@ const ProUrl: React.FC<{ o: Extract<Overlay, { type: "url" }>; y: number }> = ({
   const n = Math.floor(interpolate(t, [o.at + 0.2, o.at + 1.2], [0, full.length], clamp));
   const blink = n < full.length || Math.floor(t * 2.5) % 2 === 0;
   return (
-    <div style={{ position: "absolute", top: y + 70, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: a }}>
+    <div style={{ position: "absolute", top: y + 112, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: a }}>
       <div style={{ ...GLASS, height: 104, borderRadius: 52, padding: "0 34px 0 18px", display: "flex", alignItems: "center", gap: 18, minWidth: 820, boxSizing: "border-box",
         transform: `translateY(${(1 - q) * 40}px)`, opacity: Math.min(1, q * 1.5) }}>
         <Chip icon="cart" size={70} />
@@ -853,7 +853,7 @@ const PinkyPro: React.FC<PinkyProps> = (p) => {
   const stackOn = ov.some((o) => o.type === "stack" && t >= o.items[0][0] && t < o.until);
   const phoneOn = ov.some((o) => o.type === "phone" && t >= o.at && t < o.until);
   const widgets = ov.filter((o) => ["price", "money", "url", "stack"].includes(o.type));
-  const blockPro = (o: Overlay): [number, number] => o.type === "stack" ? [-60, o.items.length * 110 - 40] : o.type === "price" ? [-80, 270] : o.type === "url" ? [-80, 190] : blockOf(o);
+  const blockPro = (o: Overlay): [number, number] => o.type === "stack" ? [-60, o.items.length * 110 - 40] : o.type === "price" ? [-80, 310] : o.type === "url" ? [-80, 230] : blockOf(o);
   const wy = widgets.map((o) => { const [u, d] = blockPro(o); const [a, b] = widgetSpan(o); return placeY(p, a, b, u, d); });
   const activeW = widgets.findIndex((o) => { const [a, b] = widgetSpan(o); return t >= a && t < b; });
   const pg = pageAt(p.words, t);
@@ -883,7 +883,7 @@ const PinkyPro: React.FC<PinkyProps> = (p) => {
           case "stack": return <ProStack key={i} o={o} y={wy[widgets.indexOf(o)]} />;
           case "price": return dupBig(o) ? null : <ProPrice key={i} o={o} y={wy[widgets.indexOf(o)]} />;
           case "money": return <Money key={i} o={o} y={wy[widgets.indexOf(o)]} />;
-          case "url": return <ProUrl key={i} o={o} y={phoneOn ? 1480 : wy[widgets.indexOf(o)]} />;
+          case "url": return <ProUrl key={i} o={o} y={phoneOn ? 1440 : wy[widgets.indexOf(o)]} />;
           case "card": return <Card key={i} o={o} p={p} k={i} />;
           case "icon": return <Icon key={i} o={o} p={p} k={i} avoid={[y - 90, y + 90]} />;
           default: return null;
