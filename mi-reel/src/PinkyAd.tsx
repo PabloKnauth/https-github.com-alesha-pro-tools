@@ -674,7 +674,7 @@ const ProCaptions: React.FC<{ p: PinkyProps; y: number }> = ({ p, y }) => {
   const p0 = pg[2];
   return (
     <div style={{ position: "absolute", top: y - 70, left: 0, right: 0, height: 140, display: "flex", justifyContent: "center", alignItems: "center" }}>
-      <div style={{ position: "relative", maxWidth: 960, padding: "14px 30px 16px", borderRadius: 30, background: "rgba(38,6,26,0.42)", backdropFilter: "blur(12px)",
+      <div style={{ position: "relative", maxWidth: 960, padding: "14px 30px 16px", borderRadius: 30, background: "rgba(38,6,26,0.55)", backdropFilter: "blur(12px)",
         border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 14px 34px rgba(0,0,0,0.25)", opacity: interpolate(t, [p0, p0 + 0.1], [0, 1], clamp), display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: 24, rowGap: 8 }}>
         {ws.map(([s, e, w], k) => {
           const ap = interpolate(t, [p0 + k * 0.035, p0 + k * 0.035 + 0.15], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
@@ -711,7 +711,7 @@ const BigBehind: React.FC<{ p: PinkyProps }> = ({ p }) => {
   if (/^\d[\d,]*$/.test(txtw) && bare(p.words[wi + 1]?.[2] ?? "") === "pesos") txtw = "$" + txtw;
   const q = enter(frame, fps, word[0] - 0.05);
   const out = interpolate(t, [word[1] + 0.9, word[1] + 1.1], [1, 0], clamp);
-  const size = Math.min(420, 980 / (txtw.length * 0.66));
+  const size = Math.min(420, 960 / (txtw.length * 0.82));
   void pg;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: (txtw.includes(",") ? 270 : 350) - size * 0.55, display: "flex", justifyContent: "center", opacity: out * Math.min(1, q * 1.4) }}>
