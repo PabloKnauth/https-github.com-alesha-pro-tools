@@ -4,7 +4,7 @@ Usage: python3 pinky_music.py events.json out.wav
 events.json: {"duration": 27.1, "whoosh": [t, ...], "riser": [t, ...], "pop": [t, ...], "cash": [t, ...],
               "hit": [t, ...], "sparkle": [t, ...], "type": [[t0, t1], ...], "music": false, "music_db": -43,
               "sfx_db": -20}
-SFX come from pinky_lib/ (index.json): whooshes, risers, sparkle and typing extracted from the client's
+SFX come from sfx/myinstants/ (index.json, all from myinstants.com). Formerly pinky_lib/: whooshes, risers, sparkle and typing extracted from the client's
 reference ads, plus pop / ka-ching / ding from myinstants.com. Whooshes are aligned on their loudest point
 to the cut; risers end on the cut. The client asked for no music (2026-11), so music is off by default.
 Music (only with "music": true): 124 BPM electro-pop loop (four-on-the-floor kick, claps on 2 & 4, off-beat hats, bass and
@@ -92,29 +92,34 @@ music = music * 0 if not EV.get("music", False) else music / (np.sqrt((music[: e
 
 # ---------------- SFX from the sample library ----------------
 import os
-LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pinky_lib")
+# dic 2026 (pedido del usuario): todos los efectos salen de la biblioteca de myinstants.com (sfx/myinstants/index.json)
+LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "myinstants")
 META = json.load(open(os.path.join(LIB, "index.json")))
 def smp(name):
-    return wavfile.read(os.path.join(LIB, name + ".wav"))[1].astype(float)
+    sr, y = wavfile.read(os.path.join(LIB, name + ".wav"))
+    y = y.astype(float)
+    if y.ndim > 1: y = y.mean(1)
+    if sr != SR: y = np.interp(np.arange(int(len(y) * SR / sr)) * sr / SR, np.arange(len(y)), y)
+    return y / (np.abs(y).max() + 1e-9) * 10 ** (-1 / 20)   # pico a -1 dBFS
 sfx = np.zeros(N)
 base = EV.get("sfx_db", -20)
 def place(name, t, db_rel=0.0, align="start"):
-    y = smp(name) * 10 ** ((base + db_rel) / 20)          # samples are peak-normalised to -1 dBFS
+    y = smp(name) * 10 ** ((base + db_rel) / 20)
     m = META[name]
     at = t - (m["peak_at"] if align == "peak" else m["dur"] if align == "end" else 0.0)
     if at < 0: y = y[int(-at * SR):]; at = 0.0
     put(sfx, y, at)
-WH = ["ref_whoosh1", "ref_whoosh2", "ref_whoosh3", "ref_whoosh4", "mi_whoosh"]
-for k, t in enumerate(EV.get("whoosh", [])): place(WH[k % len(WH)], t, -2, "peak")
-for k, t in enumerate(EV.get("riser", [])): place(["ref_riser", "ref_riser2"][k % 2], t + 0.05, -1, "end")
-for t in EV.get("sparkle", []): place("ref_sparkle", t, -4, "peak")
-for t in EV.get("pop", []): place("mi_pop", t, -3)
-for t in EV.get("cash", []): place("mi_cash", t, 0)
-for t in EV.get("hit", []): place("mi_ding", t, -3)
-typ = smp("mi_typing")
+WH = ["whoosh_1", "whoosh_3", "whoosh_2"]
+for k, t in enumerate(EV.get("whoosh", [])): place(WH[k % len(WH)], t, -3, "peak")
+for k, t in enumerate(EV.get("riser", [])): place(["whoosh_4", "subida_1"][k % 2], t + 0.05, -3, "end")
+for t in EV.get("sparkle", []): place("brillo_1", t, -6, "start")
+for k, t in enumerate(EV.get("pop", [])): place(["pop_1", "pop_2"][k % 2], t, -4)
+for t in EV.get("cash", []): place("kaching_1", t, -1, "peak")
+for t in EV.get("hit", []): place("ding_1", t, -4)
+typ = smp("teclado_1")
 for a, b in EV.get("type", []):
     n = min(len(typ), int((b - a) * SR)); y = typ[:n].copy(); f = int(0.05 * SR); y[-f:] *= np.linspace(1, 0, f)
-    put(sfx, y * 10 ** ((base + 4) / 20), a)
+    put(sfx, y * 10 ** ((base - 2) / 20), a)
 
 mix = music + sfx
 mix = mix[: int(SR * DUR)]

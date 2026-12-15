@@ -182,5 +182,21 @@
   "rms_db": -21.9,
   "uso": "myinstants.com /media/sounds/sleigh-bells-1.mp3 (0,3–2,3 s)",
   "usos": 0
+ },
+ "teclado_1": {
+  "clase": "teclado",
+  "dur": 1.512,
+  "peak_at": 0.649,
+  "rms_db": -22.8,
+  "uso": "myinstants.com /media/sounds/fast-and-dynamic-typing-keyboard.mp3 (0–1.6 s)",
+  "usos": 1
+ },
+ "brillo_1": {
+  "clase": "brillo",
+  "dur": 1.497,
+  "peak_at": 0.005,
+  "rms_db": -30.7,
+  "uso": "myinstants.com /media/sounds/fairy-sparkle.mp3",
+  "usos": 1
  }
 }

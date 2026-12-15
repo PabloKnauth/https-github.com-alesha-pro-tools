@@ -102,3 +102,19 @@ flotantes que combinen con la presentadora, la tienda en movimiento y un audio m
 - **Audio**: primero separación de voz MDX (`clientes/yahir/scripts/separar_voz.py voice_raw.wav voice_sep.wav`, +6 dB de voz/ruido).
   Después `audio_master.py ... --sfx-db -7 --nr-amount 0.5 --lufs -12 --noise-file noise.wav --clarity`.
   Cola completa: `run_v2.sh` (scratchpad de la sesión), que espera el matte → separa la voz → specs → render → sfx → máster.
+
+## v3 de la serie (dic 2026): estudio, video en vez de fotos, más ritmo, SFX de myinstants
+Comentarios del usuario sobre la v2: le encantó el teléfono recorriendo la página (conservarlo). Pidió además:
+- **Video en lugar de fotos**: no usar los clips `p_*` (fotos de producto). Usar las tomas de stock con prendas reales (s7247 vestido
+  de lunares, s7268 blusas blancas, s7272/s7282/s7281 blusa negra en mano, s7274 top beige, s7280 blusa crema, s7283 blusa roja,
+  s7245 pasillo con pantalones) o el teléfono. `Bs([...], t0, t1)` reparte varias tomas en un mismo tramo. El catálogo curvo (imagen) del s5
+  también se cambió por el teléfono (`w_cats`).
+- **Más fluidez sin cortar palabras**: `pinky_serie.py` con `PINKY_PAD=0.11 PINKY_GAP=0.28`; un cambio de encuadre al empezar cada
+  frase (`SENT` en specs, sin whoosh); transición con un velo cálido corto en vez del destello blanco y un zoom de 0,3 s al entrar el B-roll.
+- **Las letras se salían de los widgets**: tarjetas y listas con ancho ajustado al texto (fit-content) y tamaño de letra según la palabra más larga.
+- **Sonidos solo de myinstants** (regla del repo): `pinky_music.py` ya lee `sfx/myinstants/` (se agregaron `teclado_1` y `brillo_1`).
+- **Fondo reemplazado con luz de estudio**: imagen de referencia del usuario en `public/pinky/p8/studio.jpg` (despacho con lámpara cálida).
+  Props `studio` + `cutout`. `cutout.webm` = matte erosionado 3 px con borde suavizado (`sfx/pinky_cutout.sh`), para quitar el halo crema
+  de la pared. La persona lleva `PERSON_GRADE` (más cálida, con borde naranja) y `StudioLight` (luz de lámpara a la derecha y relleno suave
+  a la izquierda en soft-light). El PiP y el fondo del teléfono también usan el estudio.
+- Cola: `v3_prep.sh` (serie → matte → recorte → voz separada) en paralelo con `run_v3.sh` (specs → render → sfx → máster).

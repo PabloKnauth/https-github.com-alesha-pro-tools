@@ -148,6 +148,10 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         b = {"src": f"pinky/p8/broll/{src}.mp4", "at": t0, "until": t1, "from": frm}
         if pip: b["pip"] = face_track(t0, t1)
         BROLL.append(b)
+    def Bs(srcs, t0, t1, pip=True):
+        """v3: varias tomas de video repartidas en el tramo (más dinámico que una sola, y sin fotos)."""
+        n = len(srcs); d = (t1 - t0) / n
+        for k, sname in enumerate(srcs): B(sname, t0 + k * d, t0 + (k + 1) * d if k < n - 1 else t1, pip)
     def A(word, n=1, after=0.0): return at(word, n, after)
     def E(word, n=1, after=0.0): return end(word, n, after)
     def price100():
@@ -176,8 +180,8 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         B("s7251", A("necesitas"), E("pedido") + 0.1)
         B("s7245", A("fabricantes") - 0.05, E("mayoreo") + 0.15, pip=False)
         ov += [{"type": "stack", "items": [[A("500"), "+500 MODELOS"], [A("90"), "+90 MIL PRENDAS EN STOCK"]], "until": E("stock") + 0.3}]
-        B("p_var", A("muchísima") - 0.05, E("clientas") + 0.1, pip=False)
-        B("p_blusas", A("casuales") - 0.05, A("100") - 0.1)
+        Bs(["s7247", "s7268"], A("muchísima") - 0.05, E("clientas") + 0.1, pip=False)
+        Bs(["s7280", "s7272"], A("casuales") - 0.05, A("100") - 0.1)
         price100()
         B("s7279", A("surtir") - 0.05, A("porque") - 0.05)
         globe()
@@ -199,7 +203,7 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         ov += [{"type": "stack", "items": [[A("500"), "+500 MODELOS"], [A("90000"), "+90,000 PRENDAS EN STOCK"]], "until": A("menos") - 0.05}]
         price100()
         ov += [{"type": "stack", "items": [[A("empezaría"), "PASO 3: VENDER"]], "until": A("empezaría") + 1.7}]
-        B("p_mix", A("seleccionando") - 0.05, A("ofrecería") - 0.05)
+        Bs(["s7274", "s7283"], A("seleccionando") - 0.05, A("ofrecería") - 0.05)
         ov += [{"type": "stack", "items": [[A("whatsapp"), "WHATSAPP"], [A("instagram"), "INSTAGRAM"]], "until": A("reinvertiría") - 0.05}]
         ov += [{"type": "money", "at": A("reinvertiría"), "until": E("negocio", 1, A("reinvertiría")) + 0.3}]
         B("w_home", A("conocer") - 0.05, A("hacen") - 0.05)
@@ -214,7 +218,7 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         card("factory", "FABRICANTES", None, A("fabricantes"), E("fabricantes") + 1.0)
         ov += [{"type": "money", "at": A("ingresos"), "until": E("extra") + 0.35}]
         B("s7269", A("revender") - 0.05, E("casa") + 0.1)
-        B("p_vestidos", A("comprar") - 0.05, A("tomarles") - 0.05)
+        Bs(["s7247", "s7282"], A("comprar") - 0.05, A("tomarles") - 0.05)
         B("s7281", A("tomarles") - 0.05, A("empezar", 1, A("tomarles")) - 0.05, pip=False)
         ov += [{"type": "stack", "items": [[A("amigas"), "AMIGAS"], [A("compañeras"), "COMPAÑERAS DE TRABAJO"], [A("redes"), "REDES SOCIALES"]], "until": E("sociales") + 0.3}]
         B("w_blusas", A("encuentras") - 0.05, A("100") - 0.1)
@@ -233,14 +237,14 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         card("hanger", "BOUTIQUE", "O REDES SOCIALES", A("boutique"), E("sociales") + 0.3)
         card("ruler", "ESTILOS", "Y TALLAS", A("estilos", 1, A("boutique")), E("tallas") + 0.4)
         B("s7252", A("tienda") - 0.05, E("mayoreo") + 0.15, pip=False)
-        ov += [{"type": "catalog", "at": A("catálogo") - 0.15, "until": A("miren") - 0.05, "image": CAT}]
-        B("p_blusa1", A("miren") - 0.05, E("combinar") + 0.15)
-        B("p_pantsuet", A("también") - 0.05, E("estilos") + 0.1, pip=False)
+        B("w_cats", A("catálogo") - 0.15, A("miren") - 0.05)
+        B("s7280", A("miren") - 0.05, E("combinar") + 0.15)
+        Bs(["s7245", "s7247", "s7268"], A("también") - 0.05, E("estilos") + 0.1, pip=False)
         ov += [{"type": "stack", "items": [[A("pantalones"), "PANTALONES"], [A("vestidos", 1, A("pantalones")), "VESTIDOS"], [A("suéteres"), "SUÉTERES"]], "until": E("estilos") + 0.2}]
         price100()
         ov += [{"type": "stack", "items": [[A("500"), "+500 MODELOS"]], "until": E("diferentes", 1, A("500")) + 0.3}]
         B("s7245", A("boutique") - 0.05, A("elegiría", 1, A("boutique")) - 0.05)
-        B("p_var", A("elegiría", 1, A("boutique")) - 0.05, E("clientas") + 0.1)
+        Bs(["s7272", "s7283"], A("elegiría", 1, A("boutique")) - 0.05, E("clientas") + 0.1)
         B("w_blusas", A("dejo") - 0.05, DUR)
         url(A("dejo") + 0.3)
         punches = [[A("mayoreo"), 0.06], [A("blusa"), 0.08], [A("100"), 0.08], [A("500"), 0.1]]
@@ -253,7 +257,7 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         ov += [{"type": "stack", "items": [[A("primera"), "1. EL PRECIO"]], "until": E("precio", 1, A("primera")) + 0.5}]
         ov += [{"type": "money", "at": A("margen"), "until": E("revender") + 0.3}]
         ov += [{"type": "stack", "items": [[A("segunda"), "2. LA VARIEDAD"]], "until": E("variedad") + 0.5}]
-        B("p_var", A("opciones") - 0.05, E("clientas") + 0.1)
+        Bs(["s7268", "s7274"], A("opciones") - 0.05, E("clientas") + 0.1)
         ov += [{"type": "stack", "items": [[A("tercera"), "3. DISPONIBILIDAD"]], "until": E("mercancía") + 0.4}]
         B("s7279", A("disponibilidad") - 0.05, A("porque") - 0.05)
         B("s7250", A("resurtir") - 0.1, DUR)
@@ -267,12 +271,12 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         card("phone", "TU CATÁLOGO", None, A("crear"), E("catálogo") + 0.4)
         card("home", "DESDE CASA", None, A("desde", 1, A("vender")), E("casa", 1, A("vender")) + 0.4)
         card("trend", "REINVIERTE", None, A("reinvertir"), E("mercancía") + 0.3)
-        B("p_vestidos", A("moda") - 0.05, E("gusto") + 0.1)
+        Bs(["s7247", "s7283"], A("moda") - 0.05, E("gusto") + 0.1)
         ov += [{"type": "price", "at": A("2000") - 0.05, "until": E("ti") + 0.25, "value": "$2,000"}]
         ov += [{"type": "money", "at": A("utilizas"), "until": E("negocio") + 0.3}]
         B("s7251", A("fábrica") - 0.05, E("mayoreo") + 0.1)
         ov += [{"type": "stack", "items": [[A("blusas"), "BLUSAS"], [A("vestidos", 1, A("blusas")), "VESTIDOS"], [A("pantalones"), "PANTALONES"]], "until": E("catálogo") + 0.2}]
-        B("p_mix", A("blusas") - 0.05, E("catálogo") + 0.1)
+        Bs(["s7280", "s7247", "s7245"], A("blusas") - 0.05, E("catálogo") + 0.1)
         B("s7283", A("ofrecer") - 0.05, E("sociales") + 0.1, pip=False)
         B("s7269", A("reinvertir") - 0.05, E("mercancía") + 0.1)
         B("w_home", A("visita") - 0.05, DUR)
@@ -373,12 +377,18 @@ for o in [o for o in ov if o["type"] == "icon"]:
     o["x"], o["y"] = best[1], best[2]
 
 FULL = [o["at"] for o in ov if o["type"] in ("globe", "catalog")]
+SENT = []
+if NAME.startswith("s"):   # v3: cambio de encuadre al inicio de cada frase (sin tocar el audio), al menos cada 1,4 s; sin whoosh
+    for w0, w1 in zip(W, W[1:]):
+        if re.search(r"[.,;:?!]$", w0[2]) and all(abs(w1[0] - 0.03 - c) > 1.4 for c in JUMPS):
+            JUMPS.append(round(w1[0] - 0.03, 2)); SENT.append(round(w1[0] - 0.03, 2))
 cuts = sorted(set(round(c, 2) for c in JUMPS))
 flashes = sorted(set([round(c, 2) for c in SCENES] + FULL + [b["at"] for b in BROLL] + [o["at"] for o in ov if o["type"] == "phone"]))
 if NAME == "v6": flashes = sorted(set(JUMPS + FULL))   # tomas POV con paneos rápidos: destello solo en la unión y en globo/catálogo
 props = {"clip": CLIP, "duration": round(DUR, 3), "words": W, "cuts": cuts, "flashes": flashes,
          "punches": punches, "highlight": hl, "emph": em, "overlays": ov, "broll": BROLL, "faces": FACES,
          **({"look": "pro", "matte": f"pinky/{NAME}/matte.webm"} if NAME.startswith("s") and os.path.exists(f"public/pinky/{NAME}/matte.webm") else {}),
+         **({"studio": "pinky/p8/studio.jpg", "cutout": f"pinky/{NAME}/cutout.webm"} if NAME.startswith("s") and os.path.exists(f"public/pinky/{NAME}/cutout.webm") else {}),
          "captionY": 1200 if NAME.startswith("s") else {"v1": 1200, "v2": 1200, "v5": 1200}.get(NAME, 1000)}  # primer plano en v1/v2/v5: subtítulos al pecho
 json.dump(props, open(f"{JOB}/props.json", "w"), ensure_ascii=False)
 
@@ -386,7 +396,7 @@ json.dump(props, open(f"{JOB}/props.json", "w"), ensure_ascii=False)
 # frame and on big yellow words, pop on each list bar, ka-ching on prices/money, typing on the URL. No music.
 emw = {bare(x) for x in em}
 em_t = [w[0] for w in W if bare(w[2]) in emw]
-whoosh = sorted(set(cuts + flashes + [o["at"] for o in ov if o["type"] == "money"]) - set(FULL))
+whoosh = sorted(set(cuts + flashes + [o["at"] for o in ov if o["type"] == "money"]) - set(FULL) - set(SENT))
 if NAME.startswith("s"):   # serie: el whoosh no pisa palabras (tapaba "surtir"); va al hueco entre palabras más cercano (±0,35 s)
     gaps = [(a[1], b[0]) for a, b in zip(W, W[1:]) if b[0] - a[1] >= 0.06]
     def snap(t):

@@ -60,6 +60,8 @@ export type PinkyProps = {
   faces?: [number, number, number, number][]; // [t, cx, cy, w] face box of the presenter in clip pixels (720x1280)
   look?: "pro";               // v2 (dic 2026): subtítulos refinados, vidrio rosa, teléfono con la tienda, texto detrás de la persona
   matte?: string;             // webm con alfa de la persona (matte.py) para el texto detrás
+  studio?: string;            // v3: fondo de estudio que reemplaza la pared (imagen de referencia del cliente)
+  cutout?: string;            // v3: persona recortada (matte erosionado, sin halo) para ponerla sobre `studio`
 };
 
 export const calcPinky: CalculateMetadataFunction<PinkyProps> = ({ props }) => ({
@@ -425,7 +427,7 @@ const Catalog: React.FC<{ o: Extract<Overlay, { type: "catalog" }> }> = ({ o }) 
 
 // ---------- presentador en círculo, encuadre que sigue la cara ----------
 const PIP_D0 = 430, PIP_X = 760, PIP_Y = 480;
-const Pip: React.FC<{ clip: string; b: { at: number; pip?: PipTrack }; D?: number; X?: number; Yc?: number; ring?: boolean }> = ({ clip, b, D: PIP_D = PIP_D0, X = PIP_X, Yc = PIP_Y, ring }) => {
+const Pip: React.FC<{ clip: string; b: { at: number; pip?: PipTrack }; D?: number; X?: number; Yc?: number; ring?: boolean; studio?: string; cutout?: string }> = ({ clip, b, D: PIP_D = PIP_D0, X = PIP_X, Yc = PIP_Y, ring, studio, cutout }) => {
   const { t, frame, fps } = useT();
   const tr = b.pip!;
   const k = Math.max(0, tr.findIndex(([tt]) => tt > t) - 1);
@@ -439,7 +441,12 @@ const Pip: React.FC<{ clip: string; b: { at: number; pip?: PipTrack }; D?: numbe
   return (
     <div style={{ position: "absolute", left: X - PIP_D / 2, top: Yc - PIP_D / 2, width: PIP_D, height: PIP_D, borderRadius: "50%", overflow: "hidden",
       boxShadow: ring ? "0 0 0 6px rgba(255,255,255,0.85), 0 0 0 12px rgba(214,36,143,0.55), 0 18px 40px rgba(0,0,0,0.45)" : "0 10px 30px rgba(0,0,0,0.45)", transform: `scale(${q})`, background: "#222" }}>
-      <OffthreadVideo src={staticFile(clip)} muted style={{ position: "absolute", width: 720 * s, height: 1280 * s, left, top }} />
+      {studio && cutout ? (
+        <div style={{ position: "absolute", width: 720 * s, height: 1280 * s, left, top }}>
+          <Img src={staticFile(studio)} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", filter: STUDIO_BG }} />
+          <OffthreadVideo src={staticFile(cutout)} transparent muted style={{ position: "absolute", width: "100%", height: "100%", filter: PERSON_GRADE }} />
+        </div>
+      ) : <OffthreadVideo src={staticFile(clip)} muted style={{ position: "absolute", width: 720 * s, height: 1280 * s, left, top }} />}
     </div>
   );
 };
@@ -729,16 +736,16 @@ const ProStack: React.FC<{ o: Extract<Overlay, { type: "stack" }>; y: number }> 
   if (alive <= 0) return null;
   const longest = Math.max(...o.items.map(([, l]) => l.length));
   const fs = longest > 18 ? 44 : 52;
-  const w = Math.min(960, Math.max(480, longest * fs * 0.7 + 150));
+  const fs2 = longest > 22 ? 40 : fs;
   return (
     <div style={{ position: "absolute", top: y - 50, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, opacity: alive }}>
       {o.items.map(([at, label], k) => {
         const q = enter(frame, fps, at - 0.03);
         return (
-          <div key={k} style={{ ...GLASS, width: w, height: 96, borderRadius: 30, display: "flex", alignItems: "center", gap: 20, padding: "0 26px", boxSizing: "border-box",
+          <div key={k} style={{ ...GLASS, minWidth: 480, maxWidth: 1000, height: 96, borderRadius: 30, display: "flex", alignItems: "center", gap: 20, padding: "0 36px 0 22px", boxSizing: "border-box",
             opacity: Math.min(1, q * 1.6), transform: `translateY(${(1 - q) * 40}px) scale(${0.92 + 0.08 * q})` }}>
             <Chip icon="check" size={60} />
-            <span style={{ ...ptxt(fs), textShadow: "0 2px 10px rgba(80,0,50,0.35)" }}>{label}</span>
+            <span style={{ ...ptxt(fs2), textShadow: "0 2px 10px rgba(80,0,50,0.35)" }}>{label}</span>
           </div>
         );
       })}
@@ -793,22 +800,25 @@ const Card: React.FC<{ o: Extract<Overlay, { type: "card" }>; p: PinkyProps; k: 
   if (t < o.at - 0.05 || t >= o.until) return null;
   const q = enter(frame, fps, o.at);
   const out = interpolate(t, [o.until - 0.16, o.until], [1, 0], clamp);
-  const CW = 410;
+  const longW = Math.max(...o.title.split(" ").map((w) => w.length));
+  const tfs = Math.min(44, Math.floor(330 / (longW * 0.74)));
+  const longS = o.sub ? Math.max(...o.sub.split(" ").map((w) => w.length)) : 0;
+  const sfs = Math.min(28, longS ? Math.floor(330 / (longS * 0.72)) : 28);
   const pipOn = (p.broll ?? []).some((b) => b.pip && t >= b.at && t < b.until);
   const f = faceZone(p, o.at, o.until);
   const phoneOn = (p.overlays ?? []).some((v) => v.type === "phone" && t >= v.at && t < v.until);
   const side = o.side ?? (pipOn ? "l" : k % 2 ? "l" : "r");
-  const x = side === "r" ? 1080 - CW - 34 : 34;
+
   const y = o.y ?? (phoneOn ? 150 : pipOn ? 760 : f ? Math.max(200, f.cy - 210) : 380);
   const dir = side === "r" ? 1 : -1;
   return (
-    <div style={{ ...GLASS, position: "absolute", left: x, top: y + 7 * Math.sin(t * 2.2 + k), width: CW, borderRadius: 30, padding: "22px 22px 22px 20px", boxSizing: "border-box",
+    <div style={{ ...GLASS, position: "absolute", ...(side === "r" ? { right: 34 } : { left: 34 }), top: y + 7 * Math.sin(t * 2.2 + k), maxWidth: 560, borderRadius: 30, padding: "22px 30px 22px 20px", boxSizing: "border-box",
       display: "flex", alignItems: "center", gap: 16, opacity: out * Math.min(1, q * 1.5),
       transform: `translateX(${dir * (1 - q) * 120}px) rotate(${dir * (1.5 + 0.6 * Math.sin(t * 1.7 + k))}deg) scale(${0.9 + 0.1 * q})` }}>
       <Chip icon={o.icon} size={88} />
       <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-        <span style={{ ...ptxt(o.title.length > 11 ? 36 : 44), whiteSpace: "normal", textShadow: "0 2px 10px rgba(80,0,50,0.4)" }}>{o.title}</span>
-        {o.sub && <span style={{ ...ptxt(28, BLUSH, 700), whiteSpace: "normal", textShadow: "0 2px 8px rgba(80,0,50,0.45)" }}>{o.sub}</span>}
+        <span style={{ ...ptxt(tfs), whiteSpace: o.title.length > 12 ? "normal" : "nowrap", maxWidth: 360, textShadow: "0 2px 10px rgba(80,0,50,0.4)" }}>{o.title}</span>
+        {o.sub && <span style={{ ...ptxt(sfs, BLUSH, 700), whiteSpace: o.sub.length > 16 ? "normal" : "nowrap", maxWidth: 360, textShadow: "0 2px 8px rgba(80,0,50,0.45)" }}>{o.sub}</span>}
       </div>
     </div>
   );
@@ -816,7 +826,7 @@ const Card: React.FC<{ o: Extract<Overlay, { type: "card" }>; p: PinkyProps; k: 
 
 // ---------- la tienda deslizándose dentro de un teléfono flotante ----------
 const PH_W = 600, PH_H = 1180, PH_TOP = 220, PH_B = 16;
-const Phone: React.FC<{ o: Extract<Overlay, { type: "phone" }>; clip: string }> = ({ o, clip }) => {
+const Phone: React.FC<{ o: Extract<Overlay, { type: "phone" }>; clip: string; studio?: string; cutout?: string }> = ({ o, clip, studio, cutout }) => {
   const { t, frame, fps } = useT();
   if (t < o.at || t >= o.until) return null;
   const q = enter(frame, fps, o.at);
@@ -827,7 +837,8 @@ const Phone: React.FC<{ o: Extract<Overlay, { type: "phone" }>; clip: string }> 
     <AbsoluteFill style={{ opacity: fadeIn }}>
       {/* fondo: la misma toma, desenfocada y teñida de rosa */}
       <AbsoluteFill style={{ overflow: "hidden" }}>
-        <OffthreadVideo src={staticFile(clip)} muted style={{ width: "100%", height: "100%", transform: "scale(1.2)", filter: "blur(30px) brightness(0.62) saturate(1.15)" }} />
+        {studio ? <Img src={staticFile(studio)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.2)", filter: "blur(26px) brightness(0.7) saturate(1.1)" }} />
+          : <OffthreadVideo src={staticFile(clip)} muted style={{ width: "100%", height: "100%", transform: "scale(1.2)", filter: "blur(30px) brightness(0.62) saturate(1.15)" }} />}
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "linear-gradient(165deg, rgba(255,92,179,0.32) 0%, rgba(120,10,70,0.30) 55%, rgba(25,0,15,0.55) 100%)" }} />
       <div style={{ position: "absolute", left: (1080 - PH_W) / 2, top: PH_TOP, width: PH_W, height: PH_H, perspective: 1800 }}>
@@ -841,7 +852,7 @@ const Phone: React.FC<{ o: Extract<Overlay, { type: "phone" }>; clip: string }> 
           </div>
         </div>
       </div>
-      {o.pip && <Pip clip={clip} b={{ at: o.at + 0.15, pip: o.pip }} D={290} X={230} Yc={1330} ring />}
+      {o.pip && <Pip clip={clip} b={{ at: o.at + 0.15, pip: o.pip }} D={290} X={230} Yc={1330} ring studio={studio} cutout={cutout} />}
     </AbsoluteFill>
   );
 };
@@ -859,24 +870,27 @@ const PinkyPro: React.FC<PinkyProps> = (p) => {
   const pg = pageAt(p.words, t);
   const urlOn = ov.some((o) => o.type === "url" && t >= o.at && t < o.until);
   const y = phoneOn ? (urlOn ? 1730 : 1590) : activeW >= 0 ? wy[activeW] : pg ? placeY(p, pg[2], pg[3], -70, 70) : p.captionY ?? 1200;
-  const behind = !!p.matte && presenterVisible(p, t);
+  const studioOn = !!(p.studio && p.cutout);
+  const behind = (studioOn || !!p.matte) && presenterVisible(p, t);
   // si la cifra ya va enorme detrás de la presentadora, no se repite en la píldora
   const emd = (p.emph ?? []).map((e) => e.replace(/\D/g, "")).filter(Boolean);
   const dupBig = (o: Extract<Overlay, { type: "price" }>) => !!p.matte && presenterVisible(p, o.at + 0.1) && emd.includes(o.value.replace(/\D/g, ""));
   return (
     <AbsoluteFill style={{ background: "black" }}>
       <Camera p={p}>
-        <OffthreadVideo src={staticFile(p.clip)} style={{ width: "100%", height: "100%" }} />
+        {studioOn ? <StudioBg src={p.studio!} /> : <OffthreadVideo src={staticFile(p.clip)} style={{ width: "100%", height: "100%" }} />}
         {behind && <BigBehind p={p} />}
-        {behind && <AbsoluteFill><OffthreadVideo src={staticFile(p.matte!)} transparent muted style={{ width: "100%", height: "100%" }} /></AbsoluteFill>}
+        {studioOn ? <AbsoluteFill><OffthreadVideo src={staticFile(p.cutout!)} transparent muted style={{ width: "100%", height: "100%", filter: PERSON_GRADE }} /></AbsoluteFill>
+          : behind && <AbsoluteFill><OffthreadVideo src={staticFile(p.matte!)} transparent muted style={{ width: "100%", height: "100%" }} /></AbsoluteFill>}
+        {studioOn && <StudioLight />}
         {(p.broll ?? []).map((b, i) => (t >= b.at && t < b.until ? (
-          <AbsoluteFill key={i}>
+          <AbsoluteFill key={i} style={{ transform: `scale(${1 + 0.09 * (1 - Easing.out(Easing.cubic)(Math.min(1, (t - b.at) / 0.32)))})` }}>
             <OffthreadVideo src={staticFile(b.src)} startFrom={Math.round((b.from ?? 0) * 30)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </AbsoluteFill>
         ) : null))}
       </Camera>
-      {br?.pip && <Pip clip={p.clip} b={br} ring />}
-      {ov.map((o, i) => o.type === "globe" ? <Globe key={i} o={o} /> : o.type === "catalog" ? <Catalog key={i} o={o} /> : o.type === "phone" ? <Phone key={i} o={o} clip={p.clip} /> : null)}
+      {br?.pip && <Pip clip={p.clip} b={br} ring studio={p.studio} cutout={p.cutout} />}
+      {ov.map((o, i) => o.type === "globe" ? <Globe key={i} o={o} /> : o.type === "catalog" ? <Catalog key={i} o={o} /> : o.type === "phone" ? <Phone key={i} o={o} clip={p.clip} studio={p.studio} cutout={p.cutout} /> : null)}
       <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0) 58%, rgba(15,0,10,0.28) 80%, rgba(15,0,10,0.55) 100%)" }} />
       {ov.map((o, i) => {
         switch (o.type) {
@@ -890,7 +904,31 @@ const PinkyPro: React.FC<PinkyProps> = (p) => {
         }
       })}
       {!stackOn && <ProCaptions p={p} y={y} />}
-      <Flash at={p.flashes ?? []} />
+      <SoftFlash at={p.flashes ?? []} />
     </AbsoluteFill>
   );
+};
+
+// ---------- v3: estudio (fondo de referencia del cliente) + luz cálida de lámpara ----------
+const STUDIO_BG = "blur(2.5px) brightness(1.02) saturate(1.05)";
+const PERSON_GRADE = "sepia(0.08) saturate(1.06) contrast(1.05) brightness(0.97) drop-shadow(10px 0 22px rgba(255,140,60,0.28))";
+const StudioBg: React.FC<{ src: string }> = ({ src }) => {
+  const { t } = useT();
+  return <Img src={staticFile(src)} style={{ position: "absolute", width: "100%", height: "100%", objectFit: "cover", filter: STUDIO_BG,
+    transform: `scale(${1.05 + 0.012 * Math.sin(t * 0.25)}) translateX(${6 * Math.sin(t * 0.18)}px)` }} />;
+};
+// luz de la lámpara (derecha) y relleno frío suave desde la ventana (izquierda), sobre fondo y persona
+const StudioLight: React.FC = () => (
+  <>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 55% at 88% 58%, rgba(255,150,60,0.55) 0%, rgba(255,150,60,0) 70%)", mixBlendMode: "soft-light" }} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 70% at 5% 35%, rgba(255,225,235,0.30) 0%, rgba(255,225,235,0) 70%)", mixBlendMode: "soft-light" }} />
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 45%, rgba(0,0,0,0) 60%, rgba(20,8,4,0.35) 100%)" }} />
+  </>
+);
+// transición suave (en vez del destello blanco fuerte): velo cálido corto
+const SoftFlash: React.FC<{ at: number[] }> = ({ at }) => {
+  const { t } = useT();
+  let o = 0;
+  for (const c of at) { const d = t - c; if (d > -0.06 && d < 0.2) o = Math.max(o, d < 0 ? 0.3 * (1 + d / 0.06) : 0.3 * (1 - d / 0.2)); }
+  return o > 0 ? <AbsoluteFill style={{ background: "#fff2ea", opacity: o }} /> : null;
 };

@@ -49,7 +49,7 @@ for k, p in enumerate(S["parts"]):
     W2 = [w for w in W if w not in inr] + inr
     wf = f"{J}/parts/{k:02d}.words.json"; json.dump(sorted(W2), open(wf, "w"), ensure_ascii=False)
     out = f"{J}/parts/{k:02d}"
-    cmd = ["python3", "-I", f"{HERE}/pinky_prep.py", src, wf, out, "--pad", "0.14", "--gap", "0.4", "--from", str(t0)]
+    cmd = ["python3", "-I", f"{HERE}/pinky_prep.py", src, wf, out, "--pad", os.environ.get("PINKY_PAD", "0.14"), "--gap", os.environ.get("PINKY_GAP", "0.4"), "--from", str(t0)]
     if t1 is not None: cmd += ["--to", str(t1)]
     r = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode: sys.exit(r.stderr)
