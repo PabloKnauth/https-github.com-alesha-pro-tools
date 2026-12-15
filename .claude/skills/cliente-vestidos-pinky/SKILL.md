@@ -132,6 +132,9 @@ Comentarios del usuario sobre la v2: le encantó el teléfono recorriendo la pá
 - Si Remotion falla con "Failed to fetch …proxy?src=…plate.mp4" (aviso de disco) cerca del final de un video largo
   (~1400 fotogramas), no es el disco: renderizar en dos tramos (`--frames=0-739` y `740-1475`), unir con
   `ffmpeg -f concat -c copy` y después sfx + máster. Codificar `plate.mp4` con `-g 30` (keyframe cada segundo).
+- Con `plate_hd.mp4` (1080) falla mucho antes (a los ~130–300 fotogramas por proceso, en el mismo sitio aunque reintentes):
+  tramos de 150 fotogramas con reintento; si aún falla, `CH=60` (script de referencia: tramos + reintentos + concat).
+  Antes, libera `/tmp/remotion-v4*` de renders muertos.
 
 ## v4 (dic 2026): rostro nítido, cero imágenes, subtítulos "fontes canva"
 - **Rostro**: las tomas de la presentadora vienen en **720×1280** (de ahí lo borroso). `sfx/pinky_hd.py plate.mp4 plate_hd.mp4 --weight 0.7
