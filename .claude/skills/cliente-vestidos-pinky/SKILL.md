@@ -127,3 +127,8 @@ Comentarios del usuario sobre la v2: le encantó el teléfono recorriendo la pá
   - Descontaminación del borde: los 5 px exteriores toman el color del interior, lo que quita el halo crema.
   - Envoltura de luz al 30 %, borde cálido del lado de la lámpara, oclusión suave en el fondo y grano común.
   - En specs, `clip` = `plate.mp4` y `matte` = `person.webm`. El PiP y el fondo del teléfono heredan la integración.
+
+### Render largo con plate de estudio (dic 2026)
+- Si Remotion falla con "Failed to fetch …proxy?src=…plate.mp4" (aviso de disco) cerca del final de un video largo
+  (~1400 fotogramas), no es el disco: renderizar en dos tramos (`--frames=0-739` y `740-1475`), unir con
+  `ffmpeg -f concat -c copy` y después sfx + máster. Codificar `plate.mp4` con `-g 30` (keyframe cada segundo).
