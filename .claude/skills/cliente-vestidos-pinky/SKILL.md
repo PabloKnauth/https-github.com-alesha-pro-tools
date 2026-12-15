@@ -132,3 +132,19 @@ Comentarios del usuario sobre la v2: le encantó el teléfono recorriendo la pá
 - Si Remotion falla con "Failed to fetch …proxy?src=…plate.mp4" (aviso de disco) cerca del final de un video largo
   (~1400 fotogramas), no es el disco: renderizar en dos tramos (`--frames=0-739` y `740-1475`), unir con
   `ffmpeg -f concat -c copy` y después sfx + máster. Codificar `plate.mp4` con `-g 30` (keyframe cada segundo).
+
+## v4 (dic 2026): rostro nítido, cero imágenes, subtítulos "fontes canva"
+- **Rostro**: las tomas de la presentadora vienen en **720×1280** (de ahí lo borroso). `sfx/pinky_hd.py plate.mp4 plate_hd.mp4 --weight 0.7
+  --skip props.json` → 1080×1920, realce fino y GFPGAN 1.4 (ONNX de `facefusion/facefusion-assets` en GitHub releases → `~/.cache/replica/ff_models/`;
+  PyTorch no se puede bajar aquí). Puntos de la cara suavizados en el tiempo (sin temblor); `--skip` no restaura donde la tapa B-roll/teléfono.
+  ~1,3 s/cuadro con 4 núcleos. `person_hd.webm` = RGB de `plate_hd` + alfa de `person.webm` escalado. Specs usan `_hd` si existe (o `PINKY_HD=1`).
+- **Ni una sola imagen** (pedido del cliente): el teléfono reproduce **grabaciones reales** de la tienda (`sfx/pinky_webrec.js` con Playwright vía
+  proxy, iPhone 390×844 @2x, desplazamiento suave cuadro a cuadro + toques visibles → `public/pinky/p8/rec/{home,cats,blusas,vestidos,prod}.mp4`,
+  no versionados: regenerar). Cada uso de una grabación sigue donde quedó el anterior. Sin globo (era textura): almacén `s7276`/`s7251` + tarjeta
+  "ENVÍOS A TODO MÉXICO". Sin stickers en la serie. Los `p_*.mp4` del B-roll son FOTOS animadas: no usarlos.
+- **Subtítulos** (referencia del cliente "fontes canva": Pacifico, Sergio Trendy, TAN Nimbus, Lucky Bones…): alternativas OFL locales en
+  `public/pinky/fonts/` → palabra base **Fraunces 900 SOFT 100** blanca con contorno ciruela; palabra clave **Pacifico** rosa con contorno
+  blanco, girada −4°; palabra detrás de la persona también en Pacifico. Sin caja de vidrio.
+- **Drive**: el conector de Drive solo sube ≤ 7 MB. Para videos: sesión resumable con Composio (`COMPOSIO_PROXY_EXECUTE` googledrive,
+  POST `upload/drive/v3/files?uploadType=resumable` con nombre y carpeta) y luego `curl -X PUT --data-binary @archivo <location>` desde aquí.
+  Carpetas: "Videos Finales Editados" → "Vestidos Pinky - v3 (tanda anterior)" y "Vestidos Pinky - v4 (final)".

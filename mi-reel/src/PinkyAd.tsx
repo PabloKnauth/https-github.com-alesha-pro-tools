@@ -11,6 +11,7 @@ import {
   interpolate,
   OffthreadVideo,
   spring,
+  Sequence,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
@@ -29,6 +30,16 @@ export const Y = "#f7e01f";
 const YG = "#ffe81a";
 const NEON = "#3dff3d";
 const FONT = "Montserrat, sans-serif";
+// v4 (pedido dic 2026, referencia "fontes canva"): serif retro gruesa + caligrafía rosa. Alternativas OFL locales a las de Canva.
+const SERIF = "PinkySerif, Georgia, serif", SCRIPT = "PinkyScript, cursive";
+if (typeof document !== "undefined" && !(window as any).__pinkyFonts) {
+  (window as any).__pinkyFonts = true;
+  const h = delayRender("pinky fonts");
+  Promise.all([
+    new FontFace("PinkySerif", `url(${staticFile("pinky/fonts/fraunces-full.woff2")})`, { weight: "100 900" }),
+    new FontFace("PinkyScript", `url(${staticFile("pinky/fonts/pacifico.woff2")})`),
+  ].map((ff) => ff.load().then((x) => { (document as any).fonts.add(x); }))).then(() => continueRender(h), () => continueRender(h));
+}
 
 export type Word = [number, number, string, number?];
 export type Overlay =
@@ -42,7 +53,7 @@ export type Overlay =
   | { type: "count"; at: number; until: number; n: number; total: number; image: string; label: string }
   | { type: "countgrid"; at: number; until: number; images: string[] }
   | { type: "card"; at: number; until: number; icon: string; title: string; sub?: string; side?: "l" | "r"; y?: number }
-  | { type: "phone"; at: number; until: number; image: string; y0: number; y1: number; pip?: PipTrack };
+  | { type: "phone"; at: number; until: number; image?: string; y0?: number; y1?: number; video?: string; from?: number; pip?: PipTrack };
 export type PipTrack = [number, number, number, number][]; // [t, cx, cy, faceW] in clip pixels (720x1280)
 export type Broll = { src: string; at: number; until: number; from?: number; pip?: PipTrack };
 export type PinkyProps = {
@@ -629,7 +640,6 @@ const GLASS: React.CSSProperties = {
   border: "1.5px solid rgba(255,255,255,0.6)", backdropFilter: "blur(18px) saturate(1.35)",
   boxShadow: "0 20px 44px rgba(70,0,45,0.32), inset 0 1px 0 rgba(255,255,255,0.7)",
 };
-const PSHADOW = "0 2px 3px rgba(0,0,0,0.30), 0 6px 22px rgba(0,0,0,0.42)";
 const ptxt = (size: number, color = "white", weight = 800): React.CSSProperties => ({
   fontFamily: FONT, fontWeight: weight, fontSize: size, color, textTransform: "uppercase", letterSpacing: -size * 0.02, lineHeight: 1.08, whiteSpace: "nowrap",
 });
@@ -677,26 +687,33 @@ const ProCaptions: React.FC<{ p: PinkyProps; y: number }> = ({ p, y }) => {
   const ws = W.slice(a, b);
   const key = new Set([...(p.highlight ?? []), ...(p.emph ?? [])].map(bare));
   const n = ws.reduce((k, [, , w]) => k + fmt(w).length, 0);
-  const fs = n > 22 ? 62 : n > 16 ? 68 : 74;
+  const fs = n > 22 ? 84 : n > 16 ? 94 : 104;
   const p0 = pg[2];
+  const serif: React.CSSProperties = { fontFamily: SERIF, fontWeight: 900, fontVariationSettings: '"SOFT" 100, "WONK" 0, "opsz" 144', letterSpacing: -fs * 0.03,
+    color: "white", WebkitTextStroke: `${fs * 0.1}px rgba(58,8,38,0.9)`, paintOrder: "stroke fill", textShadow: "0 6px 18px rgba(40,0,25,0.45)" };
+  const script: React.CSSProperties = { fontFamily: SCRIPT, fontWeight: 400, color: PINK2, WebkitTextStroke: `${fs * 0.13}px white`, paintOrder: "stroke fill",
+    textShadow: "0 8px 22px rgba(120,0,70,0.45)", letterSpacing: 0 };
   return (
-    <div style={{ position: "absolute", top: y - 70, left: 0, right: 0, height: 140, display: "flex", justifyContent: "center", alignItems: "center" }}>
-      <div style={{ position: "relative", maxWidth: 960, padding: "14px 30px 16px", borderRadius: 30, background: "rgba(38,6,26,0.55)", backdropFilter: "blur(12px)",
-        border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 14px 34px rgba(0,0,0,0.25)", opacity: interpolate(t, [p0, p0 + 0.1], [0, 1], clamp), display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: 24, rowGap: 8 }}>
+    <div style={{ position: "absolute", top: y - 110, left: 0, right: 0, height: 220, display: "flex", justifyContent: "center", alignItems: "center",
+      opacity: interpolate(t, [p0, p0 + 0.08], [0, 1], clamp) }}>
+      <div style={{ maxWidth: 980, display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "baseline", columnGap: fs * 0.3, rowGap: 0 }}>
         {ws.map(([s, e, w], k) => {
-          const ap = interpolate(t, [p0 + k * 0.035, p0 + k * 0.035 + 0.15], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+          const ap = interpolate(t, [p0 + k * 0.03, p0 + k * 0.03 + 0.14], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
           const said = t >= s - 0.03;
           const nx = ws[k + 1]?.[0] ?? e + 0.25;
           const active = t >= s - 0.02 && t < Math.max(e, nx - 0.02);
           const isKey = key.has(bare(w));
-          const pill = isKey && said ? enter(frame, fps, s - 0.03) : 0;
+          const txt = fmt(w).toLowerCase();
+          if (isKey) {
+            const q = said ? enter(frame, fps, s - 0.04) : 0;
+            return (
+              <span key={k} style={{ display: "inline-block", fontSize: fs * 1.32, lineHeight: 1.25, opacity: Math.max(ap * 0.5, q), padding: "0 6px",
+                transform: `rotate(-4deg) translateY(${fs * 0.06}px) scale(${0.6 + 0.4 * q})`, transformOrigin: "50% 70%", ...script }}>{txt}</span>
+            );
+          }
           return (
-            <span key={k} style={{ position: "relative", display: "inline-block", opacity: ap * (said ? 1 : 0.55), transform: `translateY(${(1 - ap) * 18}px) scale(${active && !isKey ? 1.06 : 1})`,
-              filter: ap < 1 ? `blur(${(1 - ap) * 5}px)` : undefined }}>
-              {isKey && <span style={{ position: "absolute", left: -14, right: -14, top: 2, bottom: -2, borderRadius: 16, background: PGRAD, transform: `scaleX(${pill})`, transformOrigin: "0 50%",
-                boxShadow: "0 8px 22px rgba(214,36,143,0.5), inset 0 1px 0 rgba(255,255,255,0.45)" }} />}
-              <span style={{ ...ptxt(fs, active && !isKey ? "#ff8fce" : "white"), position: "relative", textShadow: isKey ? "0 2px 6px rgba(90,0,50,0.35)" : PSHADOW }}>{fmt(w)}</span>
-            </span>
+            <span key={k} style={{ display: "inline-block", fontSize: fs, lineHeight: 1.12, ...serif, opacity: ap * (said ? 1 : 0.8),
+              transform: `translateY(${(1 - ap) * 16}px) scale(${active ? 1.07 : 1})`, filter: ap < 1 ? `blur(${(1 - ap) * 4}px)` : undefined }}>{txt}</span>
           );
         })}
       </div>
@@ -718,13 +735,13 @@ const BigBehind: React.FC<{ p: PinkyProps }> = ({ p }) => {
   if (/^\d[\d,]*$/.test(txtw) && bare(p.words[wi + 1]?.[2] ?? "") === "pesos") txtw = "$" + txtw;
   const q = enter(frame, fps, word[0] - 0.05);
   const out = interpolate(t, [word[1] + 0.9, word[1] + 1.1], [1, 0], clamp);
-  const size = Math.min(420, 960 / (txtw.length * 0.82));
+  const size = Math.min(400, 980 / (txtw.length * 0.6));
   void pg;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: (txtw.includes(",") ? 270 : 350) - size * 0.55, display: "flex", justifyContent: "center", opacity: out * Math.min(1, q * 1.4) }}>
-      <span style={{ ...ptxt(size, "white", 900), letterSpacing: -size * 0.04, lineHeight: 1.3, padding: "0 20px", transform: `scale(${1.18 - 0.18 * q})`, display: "inline-block",
-        background: `linear-gradient(180deg, #ffffff 0%, ${BLUSH} 55%, ${PINK2} 100%)`, WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent",
-        filter: "drop-shadow(0 10px 30px rgba(214,36,143,0.45))" }}>{txtw}</span>
+      <span style={{ fontFamily: SCRIPT, fontSize: size, lineHeight: 1.45, padding: "0 40px", whiteSpace: "nowrap", transform: `rotate(-5deg) scale(${1.18 - 0.18 * q})`, display: "inline-block",
+        background: `linear-gradient(180deg, #ffffff 0%, ${BLUSH} 45%, ${PINK2} 100%)`, WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent",
+        filter: "drop-shadow(0 10px 30px rgba(214,36,143,0.5))" }}>{txtw.toLowerCase()}</span>
     </div>
   );
 };
@@ -832,7 +849,7 @@ const Phone: React.FC<{ o: Extract<Overlay, { type: "phone" }>; clip: string; st
   const q = enter(frame, fps, o.at);
   const fadeIn = interpolate(t, [o.at, o.at + 0.14], [0, 1], clamp);
   const sw = PH_W - 2 * PH_B, sc = sw / 810;
-  const y = interpolate(t, [o.at + 0.3, o.until - 0.05], [o.y0, o.y1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const y = interpolate(t, [o.at + 0.3, o.until - 0.05], [o.y0 ?? 0, o.y1 ?? 0], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   return (
     <AbsoluteFill style={{ opacity: fadeIn }}>
       {/* fondo: la misma toma, desenfocada y teñida de rosa */}
@@ -846,7 +863,13 @@ const Phone: React.FC<{ o: Extract<Overlay, { type: "phone" }>; clip: string; st
           boxShadow: "0 50px 90px rgba(30,0,20,0.55), 0 0 0 3px rgba(255,255,255,0.14), inset 0 0 0 2px rgba(255,255,255,0.08)",
           transform: `translateY(${(1 - q) * 380 + 8 * Math.sin(t * 1.6)}px) rotateY(${-7 + 3 * Math.sin(t * 0.9)}deg) rotateX(${3 * (1 - q) + 2}deg) rotateZ(${(1 - q) * 6 + 0.8 * Math.sin(t * 1.2)}deg)` }}>
           <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 56, overflow: "hidden", background: "white" }}>
-            <Img src={staticFile(o.image)} style={{ position: "absolute", left: 0, top: 0, width: sw, transform: `translateY(${-y * sc}px)` }} />
+            {o.video
+              ? /* v4: grabación real de la tienda (navegación con toques), nada de capturas fijas */
+                <Sequence from={Math.round(o.at * fps)} layout="none">
+                  <OffthreadVideo src={staticFile(o.video)} startFrom={Math.round((o.from ?? 0) * fps)} muted
+                    style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%" }} />
+                </Sequence>
+              : <Img src={staticFile(o.image!)} style={{ position: "absolute", left: 0, top: 0, width: sw, transform: `translateY(${-y * sc}px)` }} />}
             <div style={{ position: "absolute", top: 18, left: "50%", width: 150, height: 40, marginLeft: -75, borderRadius: 20, background: "#000" }} />
             <div style={{ position: "absolute", inset: 0, background: "linear-gradient(115deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 35%)" }} />
           </div>

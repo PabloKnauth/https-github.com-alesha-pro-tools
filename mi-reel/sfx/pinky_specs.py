@@ -4,7 +4,7 @@ Usage: python3 pinky_specs.py <job_dir> <name>   (job_dir holds prep/words.json 
 Writes job_dir/props.json (for `remotion render PinkyAd --props`) and job_dir/events.json (pinky_music.py).
 Every overlay is anchored to a word of the transcript, so timings follow the real speech.
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 import cv2, numpy as np
 
 JOB, NAME = sys.argv[1], sys.argv[2]
@@ -124,6 +124,9 @@ elif NAME == "v6":         # "¿Qué compras con $1,000?": dos tomas POV unidas,
 
 elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa rosa) + B-roll del almacén, la tienda y sus prendas
     BL = {}
+    REC_AT = {}
+    REC_LEN = {k: float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"public/pinky/p8/rec/{k}.mp4"],
+                                       capture_output=True, text=True).stdout) for k in ("home", "cats", "blusas", "vestidos", "prod")}
     WEB = {"w_home": ("home", 0, 2300), "w_cats": ("home", 2750, 1150), "w_blusas": ("blusas", 650, 3000),
            "w_vestidos": ("vestidos", 650, 3000), "w_prod": ("prod", 0, 2600)}   # captura, y inicial, recorrido (px de la captura de 810)
     def card(icon, title, sub=None, t0=None, t1=None, side=None):
@@ -138,10 +141,12 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         if f not in BL:
             BL[f] = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f],
                                          capture_output=True, text=True).stdout)
-        if src in WEB:   # v2: la tienda se desliza dentro de un teléfono flotante (captura completa, sin el velo oscuro)
-            img, y0, rng = WEB[src]; t0, t1 = round(t0, 2), round(min(t1, DUR), 2)
-            o = {"type": "phone", "at": t0, "until": t1, "image": f"pinky/p8/web/{img}.jpg", "y0": y0 + int(frm * 500),
-                 "y1": y0 + int(frm * 500) + int(min(rng, 700 * (t1 - t0) + 300))}
+        if src in WEB:   # v4: el teléfono muestra una GRABACIÓN real de la tienda (sin capturas fijas); cada uso sigue donde quedó el anterior
+            rec = src[2:]; t0, t1 = round(t0, 2), round(min(t1, DUR), 2)
+            fr = REC_AT.get(rec, frm * 4.0)
+            if fr + (t1 - t0) > REC_LEN[rec] - 0.2: fr = max(0.0, REC_LEN[rec] - 0.2 - (t1 - t0))
+            REC_AT[rec] = fr + (t1 - t0)
+            o = {"type": "phone", "at": t0, "until": t1, "video": f"pinky/p8/rec/{rec}.mp4", "from": round(fr, 2)}
             if pip: o["pip"] = face_track(t0, t1)
             ov.append(o); return
         t1 = round(min(t1, t0 + BL[f] - frm - 0.05, DUR), 2); t0 = round(t0, 2)
@@ -158,7 +163,9 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         e = E("pesos", 1, A("100")); nxt = next((w[0] for w in W if w[0] > e), DUR)
         ov.append({"type": "price", "at": A("100") - 0.05, "until": round(min(e + 0.35, nxt + 0.1), 2), "value": "$100"})
     def url(t): ov.append({"type": "url", "at": round(t, 2), "until": DUR, "text": URL})
-    def globe(): ov.append({"type": "globe", "at": A("envíos") - 0.15, "until": E("méxico", 1, A("envíos")) + 0.2})
+    def globe():   # v4: sin globo (era imagen): video del almacén de donde salen los pedidos + tarjeta de envíos
+        t0, t1 = A("envíos") - 0.15, E("méxico", 1, A("envíos")) + 0.2
+        Bs(["s7276", "s7251"], t0, t1); card("truck", "ENVÍOS A", "TODO MÉXICO", t0 + 0.05, t1)
 
     if NAME == "s1":   # "cómo invertiría mis primeros $3,000"
         card("search", "BUSCANDO", "PROVEEDORES", A("buscando"), A("encontré") - 0.05)
@@ -327,6 +334,7 @@ def faces_all(step=0.2):
                 and abs(b[2] - a[2]) < 0.35 * a[3] and 0.7 < b[3] / a[3] < 1.4)
         return n >= 2
     return [a for a in out if ok(a)]
+HDS = "_hd" if (os.environ.get("PINKY_HD") or os.path.exists(f"public/pinky/{NAME}/plate_hd.mp4")) else ""   # v4: cara restaurada a 1080 (pinky_hd.py)
 FACES = [] if NAME in ("v3", "v6") else faces_all()   # v3: voz en off sin presentador (la ropa daba falsos positivos)
 
 # ---------- íconos que apoyan lo que se dice (Fluent Emoji 3D + imágenes de dinero del cliente) ----------
@@ -338,7 +346,7 @@ def plain(w): return "".join(c for c in unicodedata.normalize("NFD", bare(w)) if
 busy = [(o["at"], o["until"]) for o in ov if o["type"] in ("globe", "catalog", "money", "countgrid")] + [(b["at"], b["until"]) for b in BROLL if not b.get("pip")]
 last, used = -9.0, {}
 for s0, e0, w, *_ in W:
-    ic = ICONS.get(plain(w))
+    ic = ICONS.get(plain(w)) if not NAME.startswith("s") else None   # v4 serie: ni una sola imagen (sin stickers)
     if not ic or s0 - last < 1.3 or any(a - 0.2 <= s0 < b + 0.1 for a, b in busy) or used.get(ic, -9) > s0 - 6: continue
     src = f"pinky/icons/{ic}.png" if ic.startswith("money_") else f"pinky/icons/{ic}.webp"
     ov.append({"type": "icon", "at": round(s0 - 0.05, 2), "until": round(min(DUR, s0 + 1.5), 2), "src": src})
@@ -389,7 +397,7 @@ props = {"clip": CLIP, "duration": round(DUR, 3), "words": W, "cuts": cuts, "fla
          "punches": punches, "highlight": hl, "emph": em, "overlays": ov, "broll": BROLL, "faces": FACES,
          **({"look": "pro", "matte": f"pinky/{NAME}/matte.webm"} if NAME.startswith("s") and os.path.exists(f"public/pinky/{NAME}/matte.webm") else {}),
          # v3: presentadora integrada en el estudio (pinky_studio.py): la toma base y la persona con alfa para el texto detrás
-         **({"clip": f"pinky/{NAME}/plate.mp4", "matte": f"pinky/{NAME}/person.webm"} if NAME.startswith("s") and os.path.exists(f"public/pinky/{NAME}/plate.mp4") else {}),
+         **({"clip": f"pinky/{NAME}/plate{HDS}.mp4", "matte": f"pinky/{NAME}/person{HDS}.webm"} if NAME.startswith("s") and os.path.exists(f"public/pinky/{NAME}/plate.mp4") else {}),
          "captionY": 1200 if NAME.startswith("s") else {"v1": 1200, "v2": 1200, "v5": 1200}.get(NAME, 1000)}  # primer plano en v1/v2/v5: subtítulos al pecho
 json.dump(props, open(f"{JOB}/props.json", "w"), ensure_ascii=False)
 
