@@ -118,3 +118,12 @@ Comentarios del usuario sobre la v2: le encantó el teléfono recorriendo la pá
   de la pared. La persona lleva `PERSON_GRADE` (más cálida, con borde naranja) y `StudioLight` (luz de lámpara a la derecha y relleno suave
   a la izquierda en soft-light). El PiP y el fondo del teléfono también usan el estudio.
 - Cola: `v3_prep.sh` (serie → matte → recorte → voz separada) en paralelo con `run_v3.sh` (specs → render → sfx → máster).
+- **Integración con la luz del fondo (pedido explícito del usuario: "no puede parecer que el fondo no es real", es la prioridad)**:
+  ya no se usan `studio`/`cutout` en CSS. `sfx/pinky_studio.py clip matte studio.jpg plate.mp4 person.webm` hace la integración en numpy.
+  - Mapa de iluminante calculado del propio fondo: el fondo muy desenfocado dividido entre la pared original (0,82/0,74/0,64). Se aplica
+    el color al 60 % y la luz al 45 %, normalizado en la cara: ventana neutra a la izquierda, lámpara naranja a la derecha.
+  - Negros llevados a los del fondo, contraste 0,94.
+  - Alfa endurecida (los brazos y manos salían semitransparentes) y erosionada 2 px.
+  - Descontaminación del borde: los 5 px exteriores toman el color del interior, lo que quita el halo crema.
+  - Envoltura de luz al 30 %, borde cálido del lado de la lámpara, oclusión suave en el fondo y grano común.
+  - En specs, `clip` = `plate.mp4` y `matte` = `person.webm`. El PiP y el fondo del teléfono heredan la integración.

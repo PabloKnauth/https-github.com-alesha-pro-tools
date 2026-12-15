@@ -388,7 +388,8 @@ if NAME == "v6": flashes = sorted(set(JUMPS + FULL))   # tomas POV con paneos r�
 props = {"clip": CLIP, "duration": round(DUR, 3), "words": W, "cuts": cuts, "flashes": flashes,
          "punches": punches, "highlight": hl, "emph": em, "overlays": ov, "broll": BROLL, "faces": FACES,
          **({"look": "pro", "matte": f"pinky/{NAME}/matte.webm"} if NAME.startswith("s") and os.path.exists(f"public/pinky/{NAME}/matte.webm") else {}),
-         **({"studio": "pinky/p8/studio.jpg", "cutout": f"pinky/{NAME}/cutout.webm"} if NAME.startswith("s") and os.path.exists(f"public/pinky/{NAME}/cutout.webm") else {}),
+         # v3: presentadora integrada en el estudio (pinky_studio.py): la toma base y la persona con alfa para el texto detrás
+         **({"clip": f"pinky/{NAME}/plate.mp4", "matte": f"pinky/{NAME}/person.webm"} if NAME.startswith("s") and os.path.exists(f"public/pinky/{NAME}/plate.mp4") else {}),
          "captionY": 1200 if NAME.startswith("s") else {"v1": 1200, "v2": 1200, "v5": 1200}.get(NAME, 1000)}  # primer plano en v1/v2/v5: subtítulos al pecho
 json.dump(props, open(f"{JOB}/props.json", "w"), ensure_ascii=False)
 

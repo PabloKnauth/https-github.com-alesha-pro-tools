@@ -872,6 +872,8 @@ const PinkyPro: React.FC<PinkyProps> = (p) => {
   const y = phoneOn ? (urlOn ? 1730 : 1590) : activeW >= 0 ? wy[activeW] : pg ? placeY(p, pg[2], pg[3], -70, 70) : p.captionY ?? 1200;
   const studioOn = !!(p.studio && p.cutout);
   const behind = (studioOn || !!p.matte) && presenterVisible(p, t);
+  const emS = new Set((p.emph ?? []).map(bare));
+  const bigOn = p.words.some((w) => emS.has(bare(w[2])) && t >= w[0] - 0.1 && t < w[1] + 1.15);
   // si la cifra ya va enorme detrás de la presentadora, no se repite en la píldora
   const emd = (p.emph ?? []).map((e) => e.replace(/\D/g, "")).filter(Boolean);
   const dupBig = (o: Extract<Overlay, { type: "price" }>) => !!p.matte && presenterVisible(p, o.at + 0.1) && emd.includes(o.value.replace(/\D/g, ""));
@@ -881,7 +883,7 @@ const PinkyPro: React.FC<PinkyProps> = (p) => {
         {studioOn ? <StudioBg src={p.studio!} /> : <OffthreadVideo src={staticFile(p.clip)} style={{ width: "100%", height: "100%" }} />}
         {behind && <BigBehind p={p} />}
         {studioOn ? <AbsoluteFill><OffthreadVideo src={staticFile(p.cutout!)} transparent muted style={{ width: "100%", height: "100%", filter: PERSON_GRADE }} /></AbsoluteFill>
-          : behind && <AbsoluteFill><OffthreadVideo src={staticFile(p.matte!)} transparent muted style={{ width: "100%", height: "100%" }} /></AbsoluteFill>}
+          : behind && bigOn && <AbsoluteFill><OffthreadVideo src={staticFile(p.matte!)} transparent muted style={{ width: "100%", height: "100%" }} /></AbsoluteFill>}
         {studioOn && <StudioLight />}
         {(p.broll ?? []).map((b, i) => (t >= b.at && t < b.until ? (
           <AbsoluteFill key={i} style={{ transform: `scale(${1 + 0.09 * (1 - Easing.out(Easing.cubic)(Math.min(1, (t - b.at) / 0.32)))})` }}>
