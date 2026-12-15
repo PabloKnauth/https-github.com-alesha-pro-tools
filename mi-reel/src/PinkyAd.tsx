@@ -714,7 +714,7 @@ const BigBehind: React.FC<{ p: PinkyProps }> = ({ p }) => {
   const size = Math.min(420, 980 / (txtw.length * 0.66));
   void pg;
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 350 - size * 0.55, display: "flex", justifyContent: "center", opacity: out * Math.min(1, q * 1.4) }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: (txtw.includes(",") ? 270 : 350) - size * 0.55, display: "flex", justifyContent: "center", opacity: out * Math.min(1, q * 1.4) }}>
       <span style={{ ...ptxt(size, "white", 900), letterSpacing: -size * 0.04, lineHeight: 1.3, padding: "0 20px", transform: `scale(${1.18 - 0.18 * q})`, display: "inline-block",
         background: `linear-gradient(180deg, #ffffff 0%, ${BLUSH} 55%, ${PINK2} 100%)`, WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent",
         filter: "drop-shadow(0 10px 30px rgba(214,36,143,0.45))" }}>{txtw}</span>
