@@ -124,12 +124,26 @@ elif NAME == "v6":         # "¿Qué compras con $1,000?": dos tomas POV unidas,
 
 elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa rosa) + B-roll del almacén, la tienda y sus prendas
     BL = {}
+    WEB = {"w_home": ("home", 0, 2300), "w_cats": ("home", 2750, 1150), "w_blusas": ("blusas", 650, 3000),
+           "w_vestidos": ("vestidos", 650, 3000), "w_prod": ("prod", 0, 2600)}   # captura, y inicial, recorrido (px de la captura de 810)
+    def card(icon, title, sub=None, t0=None, t1=None, side=None):
+        """Tarjeta flotante de vidrio rosa junto a la cara (texto = lo que dice la presentadora)."""
+        o = {"type": "card", "at": round(t0, 2), "until": round(min(t1 if t1 else t0 + 1.9, DUR), 2), "icon": icon, "title": title}
+        if sub: o["sub"] = sub
+        if side: o["side"] = side
+        ov.append(o)
     def B(src, t0, t1, pip=True, frm=0.0):
         """B-roll de public/pinky/p8/broll/<src>.mp4 entre t0 y t1 (recortado al largo del clip), con la presentadora en círculo."""
         f = f"public/pinky/p8/broll/{src}.mp4"
         if f not in BL:
             BL[f] = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f],
                                          capture_output=True, text=True).stdout)
+        if src in WEB:   # v2: la tienda se desliza dentro de un teléfono flotante (captura completa, sin el velo oscuro)
+            img, y0, rng = WEB[src]; t0, t1 = round(t0, 2), round(min(t1, DUR), 2)
+            o = {"type": "phone", "at": t0, "until": t1, "image": f"pinky/p8/web/{img}.jpg", "y0": y0 + int(frm * 500),
+                 "y1": y0 + int(frm * 500) + int(min(rng, 700 * (t1 - t0) + 300))}
+            if pip: o["pip"] = face_track(t0, t1)
+            ov.append(o); return
         t1 = round(min(t1, t0 + BL[f] - frm - 0.05, DUR), 2); t0 = round(t0, 2)
         b = {"src": f"pinky/p8/broll/{src}.mp4", "at": t0, "until": t1, "from": frm}
         if pip: b["pip"] = face_track(t0, t1)
@@ -143,6 +157,8 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
     def globe(): ov.append({"type": "globe", "at": A("envíos") - 0.15, "until": E("méxico", 1, A("envíos")) + 0.2})
 
     if NAME == "s1":   # "cómo invertiría mis primeros $3,000"
+        card("search", "BUSCANDO", "PROVEEDORES", A("buscando"), A("encontré") - 0.05)
+        card("factory", "FÁBRICA MEXICANA", "ROPA DE MUJER", A("fábrica"), E("mujer") + 0.4)
         ov += [{"type": "price", "at": A("3000") - 0.05, "until": E("pesos") + 0.35, "value": "$3,000"}]
         B("s7269", A("negocio") - 0.05, E("ropa") + 0.25, pip=False)
         B("s7250", A("buscando"), A("encontré") - 0.05)
@@ -154,6 +170,9 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         hl = ["negocio", "proveedores", "mayoreo", "pedido"]; em = ["3000"]
 
     elif NAME == "s2":  # "necesitas conocer este proveedor"
+        card("factory", "FABRICANTES", "ROPA DE MUJER", A("fabricantes"), E("mujer") + 0.3)
+        card("ruler", "TALLAS", "Y MODELOS", A("tallas"), A("100") - 0.1)
+        card("home", "SIN VIAJAR", "COMPRA EN LÍNEA", A("viajar") - 0.1, E("mercancía") + 0.3)
         B("s7251", A("necesitas"), E("pedido") + 0.1)
         B("s7245", A("fabricantes") - 0.05, E("mayoreo") + 0.15, pip=False)
         ov += [{"type": "stack", "items": [[A("500"), "+500 MODELOS"], [A("90"), "+90 MIL PRENDAS EN STOCK"]], "until": E("stock") + 0.3}]
@@ -169,6 +188,10 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         hl = ["proveedor", "fabricantes", "variedad", "tallas", "viajar", "resurtido"]; em = ["500", "mayoreo"]
 
     elif NAME == "s3":  # "si hoy tuviera que empezar desde cero"
+        card("money", "POCO DINERO", None, A("poco"), E("dinero") + 0.8)
+        card("users", "AMIGAS", "Y CONOCIDAS", A("amigas"), A("través") - 0.05)
+        card("camera", "REDES SOCIALES", None, A("redes"), E("sociales") + 0.5)
+        card("ruler", "ESTILOS", "Y TALLAS", A("estilos"), E("tallas") + 0.5)
         ov += [{"type": "stack", "items": [[A("primero"), "PASO 1: EL PRODUCTO"]], "until": A("primero") + 1.7}]
         ov += [{"type": "stack", "items": [[A("después"), "PASO 2: LA FÁBRICA"]], "until": A("después") + 1.7}]
         B("s7250", A("fábrica") - 0.05, E("mayoreo") + 0.1)
@@ -185,6 +208,10 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         hl = ["dinero", "fábrica", "tallas", "ganancias", "emprender"]; em = ["500"]
 
     elif NAME == "s4":  # "ingresos extra sin dejar tu trabajo"
+        card("check", "SIN DEJAR", "TU TRABAJO", A("dejar"), E("trabajo") + 0.6)
+        card("home", "DESDE CASA", None, A("desde"), E("casa") + 0.7)
+        card("camera", "FOTOGRAFÍAS", None, A("fotografías") - 0.1, A("empezar", 1, A("tomarles")) - 0.05)
+        card("factory", "FABRICANTES", None, A("fabricantes"), E("fabricantes") + 1.0)
         ov += [{"type": "money", "at": A("ingresos"), "until": E("extra") + 0.35}]
         B("s7269", A("revender") - 0.05, E("casa") + 0.1)
         B("p_vestidos", A("comprar") - 0.05, A("tomarles") - 0.05)
@@ -202,6 +229,9 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         hl = ["trabajo", "casa", "mayoreo", "fabricantes", "página", "vender"]; em = ["500"]
 
     elif NAME == "s5":  # "les voy a enseñar qué modelos elegiría"
+        card("heart", "FÁCIL DE", "COMBINAR", A("fácil"), E("combinar") + 0.4)
+        card("hanger", "BOUTIQUE", "O REDES SOCIALES", A("boutique"), E("sociales") + 0.3)
+        card("ruler", "ESTILOS", "Y TALLAS", A("estilos", 1, A("boutique")), E("tallas") + 0.4)
         B("s7252", A("tienda") - 0.05, E("mayoreo") + 0.15, pip=False)
         ov += [{"type": "catalog", "at": A("catálogo") - 0.15, "until": A("miren") - 0.05, "image": CAT}]
         B("p_blusa1", A("miren") - 0.05, E("combinar") + 0.15)
@@ -217,6 +247,9 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         hl = ["revender", "combinar", "estilos", "boutique", "clientas", "precios"]; em = ["500"]
 
     elif NAME == "s6":  # "3 cosas que debes buscar en tu proveedor"
+        card("search", "TU PROVEEDOR", "3 COSAS", A("buscar"), E("proveedor") + 0.5)
+        card("users", "DIFERENTES", "CLIENTAS", A("diferentes"), E("clientas") + 0.4)
+        card("box", "RESURTIR", "TU NEGOCIO", A("resurtir"), DUR)
         ov += [{"type": "stack", "items": [[A("primera"), "1. EL PRECIO"]], "until": E("precio", 1, A("primera")) + 0.5}]
         ov += [{"type": "money", "at": A("margen"), "until": E("revender") + 0.3}]
         ov += [{"type": "stack", "items": [[A("segunda"), "2. LA VARIEDAD"]], "until": E("variedad") + 0.5}]
@@ -229,6 +262,11 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         hl = ["proveedor", "ganancia", "clientas", "negocio"]; em = ["tres"]
 
     elif NAME == "s7":  # "en lugar de gastar $2,000 en ropa para ti"
+        card("heart", "MODA", None, A("moda"), E("moda") + 1.0)
+        card("tag", "PRECIO", "DE MAYOREO", A("precios"), E("mayoreo") + 0.4)
+        card("phone", "TU CATÁLOGO", None, A("crear"), E("catálogo") + 0.4)
+        card("home", "DESDE CASA", None, A("desde", 1, A("vender")), E("casa", 1, A("vender")) + 0.4)
+        card("trend", "REINVIERTE", None, A("reinvertir"), E("mercancía") + 0.3)
         B("p_vestidos", A("moda") - 0.05, E("gusto") + 0.1)
         ov += [{"type": "price", "at": A("2000") - 0.05, "until": E("ti") + 0.25, "value": "$2,000"}]
         ov += [{"type": "money", "at": A("utilizas"), "until": E("negocio") + 0.3}]
@@ -243,6 +281,9 @@ elif NAME.startswith("s"):   # serie dic 2026: presentadora a cámara (blusa ros
         hl = ["ropa", "negocio", "mayoreo", "catálogo", "casa", "inversión"]; em = ["2000"]
 
     elif NAME == "s8":  # recorrido por la tienda en línea
+        card("home", "SIN SALIR", "DE CASA", A("salir"), E("casa") + 0.4)
+        card("phone", "DESDE TU", "CELULAR", A("desde", 1, A("consultar")), E("celular") + 0.3, side="r")
+        card("money", "TU PRESUPUESTO", None, A("presupuesto"), E("presupuesto") + 0.8)
         B("s7289", A("fábrica") - 0.05, E("casa") + 0.1)
         B("w_home", A("enseñar") - 0.05, A("aquí") - 0.05)
         B("w_cats", A("aquí") - 0.05, A("tienen") - 0.05)
@@ -333,10 +374,11 @@ for o in [o for o in ov if o["type"] == "icon"]:
 
 FULL = [o["at"] for o in ov if o["type"] in ("globe", "catalog")]
 cuts = sorted(set(round(c, 2) for c in JUMPS))
-flashes = sorted(set([round(c, 2) for c in SCENES] + FULL + [b["at"] for b in BROLL]))
+flashes = sorted(set([round(c, 2) for c in SCENES] + FULL + [b["at"] for b in BROLL] + [o["at"] for o in ov if o["type"] == "phone"]))
 if NAME == "v6": flashes = sorted(set(JUMPS + FULL))   # tomas POV con paneos rápidos: destello solo en la unión y en globo/catálogo
 props = {"clip": CLIP, "duration": round(DUR, 3), "words": W, "cuts": cuts, "flashes": flashes,
          "punches": punches, "highlight": hl, "emph": em, "overlays": ov, "broll": BROLL, "faces": FACES,
+         **({"look": "pro", "matte": f"pinky/{NAME}/matte.webm"} if NAME.startswith("s") and os.path.exists(f"public/pinky/{NAME}/matte.webm") else {}),
          "captionY": 1200 if NAME.startswith("s") else {"v1": 1200, "v2": 1200, "v5": 1200}.get(NAME, 1000)}  # primer plano en v1/v2/v5: subtítulos al pecho
 json.dump(props, open(f"{JOB}/props.json", "w"), ensure_ascii=False)
 
@@ -365,6 +407,7 @@ def cash_t(t):
 events = {"duration": round(DUR, 3), "whoosh": whoosh, "riser": FULL,
           "sparkle": [0.05] + em_t[:: 2],
           "pop": [snap(i[0] - 0.1) for o in ov if o["type"] == "stack" for i in o["items"]] + [o["at"] for o in ov if o["type"] == "count"]
+                 + [snap(o["at"] - 0.05) for o in ov if o["type"] == "card"]
                  + [o["at"] + 0.06 * k for o in ov if o["type"] == "countgrid" for k in range(0, len(o["images"]), 3)],
           "cash": sorted(set(cash_t(o["at"]) for o in ov if o["type"] in ("price", "money", "icon"))),
           "type": [[o["at"] + 0.15, o["at"] + 1.2] for o in ov if o["type"] == "url"],

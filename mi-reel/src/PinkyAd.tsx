@@ -40,7 +40,9 @@ export type Overlay =
   | { type: "catalog"; at: number; until: number; image: string }
   | { type: "icon"; at: number; until: number; src: string; x?: number; y?: number }
   | { type: "count"; at: number; until: number; n: number; total: number; image: string; label: string }
-  | { type: "countgrid"; at: number; until: number; images: string[] };
+  | { type: "countgrid"; at: number; until: number; images: string[] }
+  | { type: "card"; at: number; until: number; icon: string; title: string; sub?: string; side?: "l" | "r"; y?: number }
+  | { type: "phone"; at: number; until: number; image: string; y0: number; y1: number; pip?: PipTrack };
 export type PipTrack = [number, number, number, number][]; // [t, cx, cy, faceW] in clip pixels (720x1280)
 export type Broll = { src: string; at: number; until: number; from?: number; pip?: PipTrack };
 export type PinkyProps = {
@@ -56,6 +58,8 @@ export type PinkyProps = {
   broll?: Broll[];
   captionY?: number;          // preferred vertical centre of the caption line (chest)
   faces?: [number, number, number, number][]; // [t, cx, cy, w] face box of the presenter in clip pixels (720x1280)
+  look?: "pro";               // v2 (dic 2026): subtítulos refinados, vidrio rosa, teléfono con la tienda, texto detrás de la persona
+  matte?: string;             // webm con alfa de la persona (matte.py) para el texto detrás
 };
 
 export const calcPinky: CalculateMetadataFunction<PinkyProps> = ({ props }) => ({
@@ -420,8 +424,8 @@ const Catalog: React.FC<{ o: Extract<Overlay, { type: "catalog" }> }> = ({ o }) 
 };
 
 // ---------- presentador en círculo, encuadre que sigue la cara ----------
-const PIP_D = 430, PIP_X = 760, PIP_Y = 480;
-const Pip: React.FC<{ clip: string; b: Broll }> = ({ clip, b }) => {
+const PIP_D0 = 430, PIP_X = 760, PIP_Y = 480;
+const Pip: React.FC<{ clip: string; b: { at: number; pip?: PipTrack }; D?: number; X?: number; Yc?: number; ring?: boolean }> = ({ clip, b, D: PIP_D = PIP_D0, X = PIP_X, Yc = PIP_Y, ring }) => {
   const { t, frame, fps } = useT();
   const tr = b.pip!;
   const k = Math.max(0, tr.findIndex(([tt]) => tt > t) - 1);
@@ -433,8 +437,8 @@ const Pip: React.FC<{ clip: string; b: Broll }> = ({ clip, b }) => {
   const left = PIP_D / 2 - cx * s, top = PIP_D * 0.46 - cy * s;
   const q = sp(frame, fps, b.at, 12);
   return (
-    <div style={{ position: "absolute", left: PIP_X - PIP_D / 2, top: PIP_Y - PIP_D / 2, width: PIP_D, height: PIP_D, borderRadius: "50%", overflow: "hidden",
-      boxShadow: "0 10px 30px rgba(0,0,0,0.45)", transform: `scale(${q})`, background: "#222" }}>
+    <div style={{ position: "absolute", left: X - PIP_D / 2, top: Yc - PIP_D / 2, width: PIP_D, height: PIP_D, borderRadius: "50%", overflow: "hidden",
+      boxShadow: ring ? "0 0 0 6px rgba(255,255,255,0.85), 0 0 0 12px rgba(214,36,143,0.55), 0 18px 40px rgba(0,0,0,0.45)" : "0 10px 30px rgba(0,0,0,0.45)", transform: `scale(${q})`, background: "#222" }}>
       <OffthreadVideo src={staticFile(clip)} muted style={{ position: "absolute", width: 720 * s, height: 1280 * s, left, top }} />
     </div>
   );
@@ -493,7 +497,7 @@ const CountGrid: React.FC<{ o: Extract<Overlay, { type: "countgrid" }> }> = ({ o
 type Box = { top: number; bottom: number; left: number; right: number; cx: number; cy: number; w: number };
 const presenterVisible = (p: PinkyProps, t: number) =>
   !(p.broll ?? []).some((b) => t >= b.at && t < b.until) &&
-  !(p.overlays ?? []).some((o) => (o.type === "globe" || o.type === "catalog") && t >= o.at && t < o.until);
+  !(p.overlays ?? []).some((o) => (o.type === "globe" || o.type === "catalog" || o.type === "phone") && t >= o.at && t < o.until);
 // zona protegida de la cara (del pelo a la barbilla) en coordenadas de salida, unida sobre [t0, t1]
 const faceZone = (p: PinkyProps, t0: number, t1: number): Box | null => {
   let box: Box | null = null;
@@ -512,7 +516,7 @@ const placeY = (p: PinkyProps, t0: number, t1: number, up: number, down: number)
   const f = faceZone(p, t0, t1);
   if (f) zones.push(f);
   // el círculo del presentador sobre B-roll también es obstáculo
-  if ((p.broll ?? []).some((b) => b.pip && b.at < t1 && b.until > t0)) zones.push({ top: PIP_Y - PIP_D / 2 - 20, bottom: PIP_Y + PIP_D / 2 + 20 });
+  if ((p.broll ?? []).some((b) => b.pip && b.at < t1 && b.until > t0)) zones.push({ top: PIP_Y - PIP_D0 / 2 - 20, bottom: PIP_Y + PIP_D0 / 2 + 20 });
   if (!zones.length) return pref;
   const overlap = (y: number) => zones.reduce((acc, z) => acc + Math.max(0, Math.min(y + down, z.bottom) - Math.max(y + up, z.top)), 0);
   const top = Math.min(...zones.map((z) => z.top)), bottom = Math.max(...zones.map((z) => z.bottom));
@@ -561,6 +565,10 @@ const Icon: React.FC<{ o: Extract<Overlay, { type: "icon" }>; p: PinkyProps; k: 
 };
 
 export const PinkyAd: React.FC<PinkyProps> = (p) => {
+  if (p.look === "pro") return <PinkyPro {...p} />;
+  return <PinkyClassic {...p} />;
+};
+const PinkyClassic: React.FC<PinkyProps> = (p) => {
   const { t } = useT();
   const br = (p.broll ?? []).find((b) => t >= b.at && t < b.until);
   const stackOn = (p.overlays ?? []).some((o) => o.type === "stack" && t >= o.items[0][0] && t < o.until);
@@ -598,6 +606,290 @@ export const PinkyAd: React.FC<PinkyProps> = (p) => {
         }
       })}
       {!stackOn && <Captions p={p} y={y} />}
+      <Flash at={p.flashes ?? []} />
+    </AbsoluteFill>
+  );
+};
+
+// ====================== LOOK "PRO" (serie dic 2026, v2) ======================
+// Pedido del cliente: subtítulos más profesionales y bien ubicados, widgets flotantes que combinen con la presentadora
+// (blusa lila/rosa, pared crema) y con el rosa de la marca (#d6248f, botón de la tienda), la tienda deslizándose dentro
+// de un teléfono, y la palabra fuerte detrás de la persona (matte.py).
+const PINK = "#d6248f", PINK2 = "#ff5cb3", BLUSH = "#ffc4e4";
+const PGRAD = `linear-gradient(135deg, ${PINK2} 0%, ${PINK} 100%)`;
+const GLASS: React.CSSProperties = {
+  background: "linear-gradient(140deg, rgba(255,255,255,0.34) 0%, rgba(255,205,232,0.16) 100%)",
+  border: "1.5px solid rgba(255,255,255,0.6)", backdropFilter: "blur(18px) saturate(1.35)",
+  boxShadow: "0 20px 44px rgba(70,0,45,0.32), inset 0 1px 0 rgba(255,255,255,0.7)",
+};
+const PSHADOW = "0 2px 3px rgba(0,0,0,0.30), 0 6px 22px rgba(0,0,0,0.42)";
+const ptxt = (size: number, color = "white", weight = 800): React.CSSProperties => ({
+  fontFamily: FONT, fontWeight: weight, fontSize: size, color, textTransform: "uppercase", letterSpacing: -size * 0.02, lineHeight: 1.08, whiteSpace: "nowrap",
+});
+// íconos de línea propios (24x24)
+const ICONS: Record<string, string> = {
+  tag: "M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z M7.5 7.5h.01",
+  hanger: "M12 6.5a2 2 0 1 1 2 2c-1 .4-2 1-2 2v.8 M12 11.3 3.2 17.6a1 1 0 0 0 .6 1.8h16.4a1 1 0 0 0 .6-1.8L12 11.3",
+  truck: "M2 6h12v10H2z M14 9h4l3.5 3.5V16H14 M6.5 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6 M17.5 19a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6",
+  home: "M3 11 12 4l9 7 M5 9.5V20h14V9.5 M10 20v-6h4v6",
+  phone: "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z M11 18.5h2",
+  trend: "M3 17l6-6 4 4 8-8 M15 7h6v6",
+  box: "M21 8 12 3 3 8v8l9 5 9-5Z M3 8l9 5 9-5 M12 13v8",
+  factory: "M2 20V9l6 4V9l6 4V5h6v15Z M2 20h20 M17 9v2 M17 14v2",
+  users: "M15 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1 M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 20v-1a4 4 0 0 0-3-3.9 M15.5 3.2a4 4 0 0 1 0 7.6",
+  chat: "M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12Z",
+  camera: "M3 8h3.5l2-3h7l2 3H21v12H3z M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  ruler: "M3 17 17 3l4 4L7 21Z M7.5 12.5l2 2 M10.5 9.5l2 2 M13.5 6.5l2 2",
+  cart: "M2.5 4h2.5l2.4 11h11.1L21 7.5H6.2 M9 20.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4 M18 20.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4",
+  sparkle: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7Z",
+  money: "M2 6.5h20v11H2z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M5.5 9.5v5 M18.5 9.5v5",
+  heart: "M12 20s-7.5-4.6-9.3-9.2C1.5 7.5 3.7 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.3 0 5.5 3 4.3 6.3C19.5 15.4 12 20 12 20Z",
+  search: "M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15 M21 21l-5.2-5.2",
+};
+const Ico: React.FC<{ name: string; size: number; color?: string; stroke?: number }> = ({ name, size, color = "white", stroke = 2.1 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
+    {(ICONS[name] ?? ICONS.sparkle).split(" M").map((d, i) => <path key={i} d={i ? "M" + d : d} />)}
+  </svg>
+);
+const Chip: React.FC<{ icon: string; size: number }> = ({ icon, size }) => (
+  <div style={{ width: size, height: size, borderRadius: size / 2, background: PGRAD, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+    boxShadow: "0 6px 16px rgba(214,36,143,0.45), inset 0 1px 0 rgba(255,255,255,0.5)" }}>
+    <Ico name={icon} size={size * 0.54} />
+  </div>
+);
+const enter = (frame: number, fps: number, at: number) => spring({ frame: frame - at * fps, fps, config: { damping: 15, stiffness: 160, mass: 0.7 } });
+
+// ---------- subtítulos pro: aparición suave por palabra, palabra activa en rosa claro, palabras clave en píldora rosa ----------
+const ProCaptions: React.FC<{ p: PinkyProps; y: number }> = ({ p, y }) => {
+  const { t, frame, fps } = useT();
+  const W = p.words;
+  const pg = pageAt(W, t);
+  if (!pg) return null;
+  const [a, b] = pg;
+  const ws = W.slice(a, b);
+  const key = new Set([...(p.highlight ?? []), ...(p.emph ?? [])].map(bare));
+  const n = ws.reduce((k, [, , w]) => k + fmt(w).length, 0);
+  const fs = n > 22 ? 62 : n > 16 ? 68 : 74;
+  const p0 = pg[2];
+  return (
+    <div style={{ position: "absolute", top: y - 70, left: 0, right: 0, height: 140, display: "flex", justifyContent: "center", alignItems: "center" }}>
+      <div style={{ position: "relative", maxWidth: 960, padding: "14px 30px 16px", borderRadius: 30, background: "rgba(38,6,26,0.42)", backdropFilter: "blur(12px)",
+        border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 14px 34px rgba(0,0,0,0.25)", opacity: interpolate(t, [p0, p0 + 0.1], [0, 1], clamp), display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: 24, rowGap: 8 }}>
+        {ws.map(([s, e, w], k) => {
+          const ap = interpolate(t, [p0 + k * 0.035, p0 + k * 0.035 + 0.15], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+          const said = t >= s - 0.03;
+          const nx = ws[k + 1]?.[0] ?? e + 0.25;
+          const active = t >= s - 0.02 && t < Math.max(e, nx - 0.02);
+          const isKey = key.has(bare(w));
+          const pill = isKey && said ? enter(frame, fps, s - 0.03) : 0;
+          return (
+            <span key={k} style={{ position: "relative", display: "inline-block", opacity: ap * (said ? 1 : 0.55), transform: `translateY(${(1 - ap) * 18}px) scale(${active && !isKey ? 1.06 : 1})`,
+              filter: ap < 1 ? `blur(${(1 - ap) * 5}px)` : undefined }}>
+              {isKey && <span style={{ position: "absolute", left: -14, right: -14, top: 2, bottom: -2, borderRadius: 16, background: PGRAD, transform: `scaleX(${pill})`, transformOrigin: "0 50%",
+                boxShadow: "0 8px 22px rgba(214,36,143,0.5), inset 0 1px 0 rgba(255,255,255,0.45)" }} />}
+              <span style={{ ...ptxt(fs, active && !isKey ? "#ff8fce" : "white"), position: "relative", textShadow: isKey ? "0 2px 6px rgba(90,0,50,0.35)" : PSHADOW }}>{fmt(w)}</span>
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// ---------- palabra fuerte enorme DETRÁS de la presentadora (se dibuja antes del matte) ----------
+const BigBehind: React.FC<{ p: PinkyProps }> = ({ p }) => {
+  const { t, frame, fps } = useT();
+  const em = new Set((p.emph ?? []).map(bare));
+  const pg = pageAt(p.words, t);
+  // la palabra dura la página y 0,35 s más
+  let word: Word | null = null;
+  for (const w of p.words) if (em.has(bare(w[2])) && t >= w[0] - 0.05 && t < w[1] + 1.1) word = w;
+  if (!word || !presenterVisible(p, t)) return null;
+  const wi = p.words.indexOf(word);
+  let txtw = fmt(word[2]).replace(/[.,]$/, "");
+  if (/^\d[\d,]*$/.test(txtw) && bare(p.words[wi + 1]?.[2] ?? "") === "pesos") txtw = "$" + txtw;
+  const q = enter(frame, fps, word[0] - 0.05);
+  const out = interpolate(t, [word[1] + 0.9, word[1] + 1.1], [1, 0], clamp);
+  const size = Math.min(420, 980 / (txtw.length * 0.66));
+  void pg;
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 350 - size * 0.55, display: "flex", justifyContent: "center", opacity: out * Math.min(1, q * 1.4) }}>
+      <span style={{ ...ptxt(size, "white", 900), letterSpacing: -size * 0.04, lineHeight: 1.3, padding: "0 20px", transform: `scale(${1.18 - 0.18 * q})`, display: "inline-block",
+        background: `linear-gradient(180deg, #ffffff 0%, ${BLUSH} 55%, ${PINK2} 100%)`, WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent",
+        filter: "drop-shadow(0 10px 30px rgba(214,36,143,0.45))" }}>{txtw}</span>
+    </div>
+  );
+};
+
+// ---------- lista en tarjetas de vidrio (ocupa el lugar del subtítulo) ----------
+const ProStack: React.FC<{ o: Extract<Overlay, { type: "stack" }>; y: number }> = ({ o, y }) => {
+  const { t, frame, fps } = useT();
+  const alive = life(t, o.items[0][0], o.until);
+  if (alive <= 0) return null;
+  const longest = Math.max(...o.items.map(([, l]) => l.length));
+  const fs = longest > 18 ? 44 : 52;
+  const w = Math.min(960, Math.max(480, longest * fs * 0.7 + 150));
+  return (
+    <div style={{ position: "absolute", top: y - 50, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, opacity: alive }}>
+      {o.items.map(([at, label], k) => {
+        const q = enter(frame, fps, at - 0.03);
+        return (
+          <div key={k} style={{ ...GLASS, width: w, height: 96, borderRadius: 30, display: "flex", alignItems: "center", gap: 20, padding: "0 26px", boxSizing: "border-box",
+            opacity: Math.min(1, q * 1.6), transform: `translateY(${(1 - q) * 40}px) scale(${0.92 + 0.08 * q})` }}>
+            <Chip icon="check" size={60} />
+            <span style={{ ...ptxt(fs), textShadow: "0 2px 10px rgba(80,0,50,0.35)" }}>{label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+// ---------- precio en vidrio con brillo rosa ----------
+const ProPrice: React.FC<{ o: Extract<Overlay, { type: "price" }>; y: number }> = ({ o, y }) => {
+  const { t, frame, fps } = useT();
+  const a = life(t, o.at, o.until);
+  if (a <= 0) return null;
+  const q = enter(frame, fps, o.at);
+  const sh = interpolate(t, [o.at + 0.15, o.at + 0.75], [-40, 140], clamp);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: y + 70, display: "flex", justifyContent: "center", opacity: a }}>
+      <div style={{ ...GLASS, position: "relative", overflow: "hidden", height: 176, padding: "0 56px", borderRadius: 88, display: "flex", alignItems: "center", gap: 22,
+        transform: `scale(${0.75 + 0.25 * q}) translateY(${(1 - q) * 30}px)` }}>
+        <Chip icon="tag" size={92} />
+        <span style={{ ...ptxt(124, "white", 900), letterSpacing: -4, textShadow: `0 0 20px rgba(255,92,179,0.85), 0 4px 10px rgba(90,0,50,0.35)` }}>{o.value}</span>
+        <div style={{ position: "absolute", top: 0, bottom: 0, left: `${sh}%`, width: "22%", background: "linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0) 100%)", transform: "skewX(-18deg)" }} />
+      </div>
+    </div>
+  );
+};
+
+// ---------- URL tecleándose en barra de vidrio ----------
+const ProUrl: React.FC<{ o: Extract<Overlay, { type: "url" }>; y: number }> = ({ o, y }) => {
+  const { t, frame, fps } = useT();
+  const a = life(t, o.at, o.until);
+  if (a <= 0) return null;
+  const q = enter(frame, fps, o.at);
+  const full = o.text;
+  const n = Math.floor(interpolate(t, [o.at + 0.2, o.at + 1.2], [0, full.length], clamp));
+  const blink = n < full.length || Math.floor(t * 2.5) % 2 === 0;
+  return (
+    <div style={{ position: "absolute", top: y + 70, left: 0, right: 0, display: "flex", justifyContent: "center", opacity: a }}>
+      <div style={{ ...GLASS, height: 104, borderRadius: 52, padding: "0 34px 0 18px", display: "flex", alignItems: "center", gap: 18, minWidth: 820, boxSizing: "border-box",
+        transform: `translateY(${(1 - q) * 40}px)`, opacity: Math.min(1, q * 1.5) }}>
+        <Chip icon="cart" size={70} />
+        <span style={{ fontFamily: FONT, fontWeight: 700, fontSize: 44, letterSpacing: -1, color: "white", textShadow: "0 2px 10px rgba(80,0,50,0.4)", whiteSpace: "nowrap" }}>
+          {full.slice(0, n)}<span style={{ color: PINK2, opacity: blink ? 1 : 0 }}>|</span>
+        </span>
+      </div>
+    </div>
+  );
+};
+
+// ---------- tarjeta flotante de vidrio junto a la cara ----------
+const Card: React.FC<{ o: Extract<Overlay, { type: "card" }>; p: PinkyProps; k: number }> = ({ o, p, k }) => {
+  const { t, frame, fps } = useT();
+  if (t < o.at - 0.05 || t >= o.until) return null;
+  const q = enter(frame, fps, o.at);
+  const out = interpolate(t, [o.until - 0.16, o.until], [1, 0], clamp);
+  const CW = 410;
+  const pipOn = (p.broll ?? []).some((b) => b.pip && t >= b.at && t < b.until);
+  const f = faceZone(p, o.at, o.until);
+  const phoneOn = (p.overlays ?? []).some((v) => v.type === "phone" && t >= v.at && t < v.until);
+  const side = o.side ?? (pipOn ? "l" : k % 2 ? "l" : "r");
+  const x = side === "r" ? 1080 - CW - 34 : 34;
+  const y = o.y ?? (phoneOn ? 150 : pipOn ? 760 : f ? Math.max(200, f.cy - 210) : 380);
+  const dir = side === "r" ? 1 : -1;
+  return (
+    <div style={{ ...GLASS, position: "absolute", left: x, top: y + 7 * Math.sin(t * 2.2 + k), width: CW, borderRadius: 30, padding: "22px 22px 22px 20px", boxSizing: "border-box",
+      display: "flex", alignItems: "center", gap: 16, opacity: out * Math.min(1, q * 1.5),
+      transform: `translateX(${dir * (1 - q) * 120}px) rotate(${dir * (1.5 + 0.6 * Math.sin(t * 1.7 + k))}deg) scale(${0.9 + 0.1 * q})` }}>
+      <Chip icon={o.icon} size={88} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+        <span style={{ ...ptxt(o.title.length > 11 ? 36 : 44), whiteSpace: "normal", textShadow: "0 2px 10px rgba(80,0,50,0.4)" }}>{o.title}</span>
+        {o.sub && <span style={{ ...ptxt(28, BLUSH, 700), whiteSpace: "normal", textShadow: "0 2px 8px rgba(80,0,50,0.45)" }}>{o.sub}</span>}
+      </div>
+    </div>
+  );
+};
+
+// ---------- la tienda deslizándose dentro de un teléfono flotante ----------
+const PH_W = 600, PH_H = 1180, PH_TOP = 220, PH_B = 16;
+const Phone: React.FC<{ o: Extract<Overlay, { type: "phone" }>; clip: string }> = ({ o, clip }) => {
+  const { t, frame, fps } = useT();
+  if (t < o.at || t >= o.until) return null;
+  const q = enter(frame, fps, o.at);
+  const fadeIn = interpolate(t, [o.at, o.at + 0.14], [0, 1], clamp);
+  const sw = PH_W - 2 * PH_B, sc = sw / 810;
+  const y = interpolate(t, [o.at + 0.3, o.until - 0.05], [o.y0, o.y1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  return (
+    <AbsoluteFill style={{ opacity: fadeIn }}>
+      {/* fondo: la misma toma, desenfocada y teñida de rosa */}
+      <AbsoluteFill style={{ overflow: "hidden" }}>
+        <OffthreadVideo src={staticFile(clip)} muted style={{ width: "100%", height: "100%", transform: "scale(1.2)", filter: "blur(30px) brightness(0.62) saturate(1.15)" }} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: "linear-gradient(165deg, rgba(255,92,179,0.32) 0%, rgba(120,10,70,0.30) 55%, rgba(25,0,15,0.55) 100%)" }} />
+      <div style={{ position: "absolute", left: (1080 - PH_W) / 2, top: PH_TOP, width: PH_W, height: PH_H, perspective: 1800 }}>
+        <div style={{ width: "100%", height: "100%", borderRadius: 70, background: "linear-gradient(145deg, #2a2a2e, #0d0d0f)", padding: PH_B, boxSizing: "border-box",
+          boxShadow: "0 50px 90px rgba(30,0,20,0.55), 0 0 0 3px rgba(255,255,255,0.14), inset 0 0 0 2px rgba(255,255,255,0.08)",
+          transform: `translateY(${(1 - q) * 380 + 8 * Math.sin(t * 1.6)}px) rotateY(${-7 + 3 * Math.sin(t * 0.9)}deg) rotateX(${3 * (1 - q) + 2}deg) rotateZ(${(1 - q) * 6 + 0.8 * Math.sin(t * 1.2)}deg)` }}>
+          <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 56, overflow: "hidden", background: "white" }}>
+            <Img src={staticFile(o.image)} style={{ position: "absolute", left: 0, top: 0, width: sw, transform: `translateY(${-y * sc}px)` }} />
+            <div style={{ position: "absolute", top: 18, left: "50%", width: 150, height: 40, marginLeft: -75, borderRadius: 20, background: "#000" }} />
+            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(115deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 35%)" }} />
+          </div>
+        </div>
+      </div>
+      {o.pip && <Pip clip={clip} b={{ at: o.at + 0.15, pip: o.pip }} D={290} X={230} Yc={1330} ring />}
+    </AbsoluteFill>
+  );
+};
+
+const PinkyPro: React.FC<PinkyProps> = (p) => {
+  const { t } = useT();
+  const ov = p.overlays ?? [];
+  const br = (p.broll ?? []).find((b) => t >= b.at && t < b.until);
+  const stackOn = ov.some((o) => o.type === "stack" && t >= o.items[0][0] && t < o.until);
+  const phoneOn = ov.some((o) => o.type === "phone" && t >= o.at && t < o.until);
+  const widgets = ov.filter((o) => ["price", "money", "url", "stack"].includes(o.type));
+  const blockPro = (o: Overlay): [number, number] => o.type === "stack" ? [-60, o.items.length * 110 - 40] : o.type === "price" ? [-80, 270] : o.type === "url" ? [-80, 190] : blockOf(o);
+  const wy = widgets.map((o) => { const [u, d] = blockPro(o); const [a, b] = widgetSpan(o); return placeY(p, a, b, u, d); });
+  const activeW = widgets.findIndex((o) => { const [a, b] = widgetSpan(o); return t >= a && t < b; });
+  const pg = pageAt(p.words, t);
+  const urlOn = ov.some((o) => o.type === "url" && t >= o.at && t < o.until);
+  const y = phoneOn ? (urlOn ? 1730 : 1590) : activeW >= 0 ? wy[activeW] : pg ? placeY(p, pg[2], pg[3], -70, 70) : p.captionY ?? 1200;
+  const behind = !!p.matte && presenterVisible(p, t);
+  // si la cifra ya va enorme detrás de la presentadora, no se repite en la píldora
+  const emd = (p.emph ?? []).map((e) => e.replace(/\D/g, "")).filter(Boolean);
+  const dupBig = (o: Extract<Overlay, { type: "price" }>) => !!p.matte && presenterVisible(p, o.at + 0.1) && emd.includes(o.value.replace(/\D/g, ""));
+  return (
+    <AbsoluteFill style={{ background: "black" }}>
+      <Camera p={p}>
+        <OffthreadVideo src={staticFile(p.clip)} style={{ width: "100%", height: "100%" }} />
+        {behind && <BigBehind p={p} />}
+        {behind && <AbsoluteFill><OffthreadVideo src={staticFile(p.matte!)} transparent muted style={{ width: "100%", height: "100%" }} /></AbsoluteFill>}
+        {(p.broll ?? []).map((b, i) => (t >= b.at && t < b.until ? (
+          <AbsoluteFill key={i}>
+            <OffthreadVideo src={staticFile(b.src)} startFrom={Math.round((b.from ?? 0) * 30)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          </AbsoluteFill>
+        ) : null))}
+      </Camera>
+      {br?.pip && <Pip clip={p.clip} b={br} ring />}
+      {ov.map((o, i) => o.type === "globe" ? <Globe key={i} o={o} /> : o.type === "catalog" ? <Catalog key={i} o={o} /> : o.type === "phone" ? <Phone key={i} o={o} clip={p.clip} /> : null)}
+      <AbsoluteFill style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0) 58%, rgba(15,0,10,0.28) 80%, rgba(15,0,10,0.55) 100%)" }} />
+      {ov.map((o, i) => {
+        switch (o.type) {
+          case "stack": return <ProStack key={i} o={o} y={wy[widgets.indexOf(o)]} />;
+          case "price": return dupBig(o) ? null : <ProPrice key={i} o={o} y={wy[widgets.indexOf(o)]} />;
+          case "money": return <Money key={i} o={o} y={wy[widgets.indexOf(o)]} />;
+          case "url": return <ProUrl key={i} o={o} y={phoneOn ? 1480 : wy[widgets.indexOf(o)]} />;
+          case "card": return <Card key={i} o={o} p={p} k={i} />;
+          case "icon": return <Icon key={i} o={o} p={p} k={i} avoid={[y - 90, y + 90]} />;
+          default: return null;
+        }
+      })}
+      {!stackOn && <ProCaptions p={p} y={y} />}
       <Flash at={p.flashes ?? []} />
     </AbsoluteFill>
   );

@@ -81,3 +81,24 @@ cada toma = una frase, desordenadas), entrega en la carpeta "Videos Finales Edit
   van al hueco entre palabras (±0,35 s) o 0,22 s antes de la palabra. Ruido de sala: `--noise-file` armado con los
   tramos de 50 ms más silenciosos de todas las tomas (s6 no tenía pausas > 0,25 s y `audio_master` fallaba).
 - Captions = lo que dice: no "corregir" gramática que sí pronunció ("ofrecerle a tus amigas").
+
+## v2 de la serie (dic 2026): look "pro"
+El usuario aprobó los cortes de la v1, pero pidió subtítulos más profesionales y bien ubicados, más recursos visuales, widgets
+flotantes que combinen con la presentadora, la tienda en movimiento y un audio más fuerte y limpio. Se resolvió así:
+- **`look: "pro"` en `PinkyAd.tsx`** (`PinkyPro`; sin `look` se renderiza la plantilla clásica intacta). Rosa de marca `#d6248f`
+  (botón de la tienda) con degradado `#ff5cb3`, vidrio claro con borde blanco.
+  - **Subtítulos**: Montserrat 800 en una caja oscura translúcida con desenfoque, y la frase completa visible desde el inicio. Las palabras
+    que aún no dice van al 55 %, la palabra activa en rosa claro y las palabras clave (`highlight`/`emph`) sobre una píldora rosa.
+    Sin la caja oscura, el texto blanco no se leía sobre la blusa rosa.
+  - **Texto detrás de la persona**: la palabra `emph` (500, $3,000, tres…) aparece enorme detrás de la cabeza, a una altura de y≈350.
+    Usa `matte` = `pinky/sN/matte.webm`, generado con `.claude/skills/replicar-estilo/scripts/matte.py` (unos 3–5 min por video; los webm están en gitignore).
+    Si la cifra ya aparece ahí, la píldora de precio no se repite.
+  - **`card`**: tarjeta de vidrio flotante junto a la cara, con ícono SVG propio (tag, hanger, truck, home, phone, factory, users…).
+    El texto es siempre lo que ella dice.
+  - **`phone`**: la tienda se desliza dentro de un teléfono 3D sobre la misma toma desenfocada y teñida de rosa, con la presentadora en círculo.
+    Usa capturas completas en `public/pinky/p8/web/*.jpg` (810 px de ancho). En `pinky_specs.py`, los B-roll `w_*` se convierten solos en `phone`
+    (tabla `WEB`).
+  - Lista (`stack`) en tarjetas de vidrio con check; precio y URL también en vidrio.
+- **Audio**: primero separación de voz MDX (`clientes/yahir/scripts/separar_voz.py voice_raw.wav voice_sep.wav`, +6 dB de voz/ruido).
+  Después `audio_master.py ... --sfx-db -7 --nr-amount 0.5 --lufs -12 --noise-file noise.wav --clarity`.
+  Cola completa: `run_v2.sh` (scratchpad de la sesión), que espera el matte → separa la voz → specs → render → sfx → máster.
