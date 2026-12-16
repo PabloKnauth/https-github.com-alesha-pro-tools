@@ -36,6 +36,11 @@ Verificá estos nombres antes de ponerlos en subtítulos o gráficos; Whisper lo
   que la cabeza tape solo la base de las letras y no choque con los widgets de arriba), subtítulos Inter Display en minúsculas con
   píldora azul en la palabra activa, tiles tipo "centro de control" detrás de la persona (escenas 1 y 7) y notificaciones apiladas al
   cierre (referencias del usuario). Clip crudo 720×1280 SDR (sin LUT) → `public/roka2/plate.mp4`.
+  **Correcciones pedidas:** (1) las letras se veían "raras" detrás del mecánico: u2net le hace una burbuja redonda en la cabeza que
+  tapa letras con pared. Fix: `sfx/roka_matte.py --solo-izq 3.433-13.833` (en esas escenas solo cuenta la persona de la izquierda;
+  el mecánico queda detrás del texto) — el usuario quiere las letras GRANDES, no achicarlas. (2) Imagen: `sfx/pinky_hd.py plate.mp4
+  plate_hd.mp4 --weight 0.7` (1080 + GFPGAN). (3) Audio: voz separada con MDX (`clientes/yahir/scripts/separar_voz.py`) →
+  `audio_master.py ... --sfx-db -7 --nr-amount 0.5 --clarity --lufs -13` (la "corrección de ruido que funcionó" en Pinky).
 - `RegalosMotoRoka.tsx` (guía de regalos): niveles $/$$/$$$, aro de descuento de estudiante, chat REGALO y CTA, empujes de cámara por
   escena; vidrio más denso sobre ropa clara. Transcripción, precios y frase final **confirmados con el usuario**.
 
