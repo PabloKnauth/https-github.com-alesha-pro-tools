@@ -19,3 +19,6 @@ __pycache__/
 public/replica/ritmo2/
 # Memes que manda el usuario (imágenes de terceros): no se versionan
 public/yahir/memes/
+
+# Moto Roka aditivos: clip del cliente y fotos de producto de liqui-moly.com (no versionar)
+public/lm/
