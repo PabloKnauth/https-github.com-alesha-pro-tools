@@ -21,8 +21,8 @@ const BEHIND: [number, number, string, string, number, number?][] = [
   [2.28, 3.38, "TAMPOCO", RED, 410],
   [3.64, 5.5, "MOTO ROKA", "white", 440],
   [6.02, 7.36, "PROFESIONAL", BLUE_SOFT, 440],
-  [10.26, 11.2, "CERTIFICADO", "white", 470, 100],
-  [11.26, 13.6, "CAPACITADO", BLUE_SOFT, 470, 100],
+  [10.26, 11.2, "CERTIFICADO", "white", 410],
+  [11.26, 13.6, "CAPACITADO", BLUE_SOFT, 410],
   [15.2, 16.3, "ORIGINALES", "white", 420],
   [17.24, 18.12, "LIQUI MOLY", "white", 420],
   [20.58, 22.4, "$499", GOLD, 540],
@@ -264,7 +264,7 @@ export const MotoRokaCalidad2: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "black" }}>
       <Camera>
-        <OffthreadVideo src={staticFile("roka2/plate.mp4")} muted style={{ width: "100%", height: "100%" }} />
+        <OffthreadVideo src={staticFile("roka2/plate_hd.mp4")} muted style={{ width: "100%", height: "100%" }} />
       </Camera>
 
       {/* capa trasera: palabra clave y centro de control, tapados por la persona */}
@@ -272,7 +272,7 @@ export const MotoRokaCalidad2: React.FC = () => {
       <ControlHook />
       <ControlBooking />
       <Camera>
-        <OffthreadVideo src={staticFile("roka2/matte.webm")} transparent muted style={{ width: "100%", height: "100%" }} />
+        <OffthreadVideo src={staticFile("roka2/matte_hd.webm")} transparent muted style={{ width: "100%", height: "100%" }} />
       </Camera>
 
       {/* widgets de la v1 (sin cambios) */}
