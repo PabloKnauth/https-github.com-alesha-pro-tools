@@ -8,6 +8,7 @@ import { PabloKnauth } from "./PabloKnauth";
 import { BodegaRenta } from "./BodegaRenta";
 import { BodegaChica } from "./BodegaChica";
 import { MotoRokaCalidad } from "./MotoRokaCalidad";
+import { MotoRokaCalidad2 } from "./MotoRokaCalidad2";
 import { calcPinky, PinkyAd, PinkyProps } from "./PinkyAd";
 import { calcGJ, GJProps, GrupoJoyero } from "./GrupoJoyero";
 import { calcYahir, YahirProps, YahirShop } from "./YahirShop";
@@ -69,6 +70,14 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="MotoRokaCalidad"
         component={MotoRokaCalidad}
+        durationInFrames={1049}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="MotoRokaCalidad2"
+        component={MotoRokaCalidad2}
         durationInFrames={1049}
         fps={30}
         width={1080}

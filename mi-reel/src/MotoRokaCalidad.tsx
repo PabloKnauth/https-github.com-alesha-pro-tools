@@ -4,13 +4,13 @@ import { BLUE, BLUE_SOFT, Float, FONT, glass, Icon, Kicker, springAt, useT } fro
 
 // Moto Roka · "¿en manos de cualquiera?" — mismo sistema que MotoRokaServicio: vidrio, azul de la marca,
 // cámara con acercamientos por escena y subtítulos palabra por palabra. Iluminación del clip intacta.
-const RED = "#ff4d4f";
-const GREEN = "#4ade80";
-const GOLD = "#ffc24a";
-const DENSE = "rgba(10, 14, 40, 0.62)";
-const END = 34.97;
+export const RED = "#ff4d4f";
+export const GREEN = "#4ade80";
+export const GOLD = "#ffc24a";
+export const DENSE = "rgba(10, 14, 40, 0.62)";
+export const END = 34.97;
 
-const WORDS: [number, number, string][] = [
+export const WORDS: [number, number, string][] = [
   [0.0, 0.46, "¿Dejarías"], [0.46, 0.64, "tu"], [0.64, 0.78, "moto"], [0.78, 0.92, "en"], [0.92, 1.06, "manos"], [1.06, 1.26, "de"],
   [1.26, 1.9, "cualquiera?"], [2.28, 2.68, "Nosotros"], [2.68, 3.1, "tampoco."], [3.5, 3.64, "En"], [3.64, 3.82, "Moto"],
   [3.82, 4.1, "Roka"], [4.1, 4.4, "sabemos"], [4.4, 4.72, "que"], [4.72, 4.86, "tu"], [4.86, 5.6, "motocicleta"], [5.6, 5.92, "merece"],
@@ -46,9 +46,9 @@ const PAGES: [number, number][] = (() => {
 })();
 
 // ---------- cámara: empuje suave por escena + golpes en palabras clave ----------
-const CUTS = [0, 3.433, 8.7, 13.833, 18.167, 22.5, 26.967, 31.267];
-const PUNCHES: [number, number][] = [[1.26, 0.06], [3.82, 0.07], [10.26, 0.06], [17.24, 0.07], [20.58, 0.1], [26.78, 0.06], [32.32, 0.08]];
-const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const CUTS = [0, 3.433, 8.7, 13.833, 18.167, 22.5, 26.967, 31.267];
+export const PUNCHES: [number, number][] = [[1.26, 0.06], [3.82, 0.07], [10.26, 0.06], [17.24, 0.07], [20.58, 0.1], [26.78, 0.06], [32.32, 0.08]];
+export const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t } = useT();
   const ci = CUTS.reduce((acc, c, i) => (t >= c ? i : acc), 0);
   const c0 = CUTS[ci], c1 = ci + 1 < CUTS.length ? CUTS[ci + 1] : END;
@@ -58,40 +58,40 @@ const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 // ---------- iconos (viewBox 64) ----------
-const HandPath = () => (
+export const HandPath = () => (
   <path d="M20 52V30l-4-6c-1-2 2-4 3-2l3 4V14c0-3 4-3 4 0v10-13c0-3 4-3 4 0v13-11c0-3 4-3 4 0v11-8c0-3 4-3 4 0v20c0 8-4 14-10 14z" fill="white" />
 );
-const MedalPath = () => (
+export const MedalPath = () => (
   <g>
     <path d="M22 8l6 14M42 8l-6 14" stroke="white" strokeWidth="5" strokeLinecap="round" />
     <circle cx="32" cy="38" r="16" fill="white" />
     <path d="M32 28l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill={BLUE} />
   </g>
 );
-const GearPath = () => (
+export const GearPath = () => (
   <g fill="white">
     <circle cx="32" cy="32" r="13" />
     {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <rect key={a} x="28" y="8" width="8" height="12" rx="2" transform={`rotate(${a} 32 32)`} />)}
     <circle cx="32" cy="32" r="6" fill={BLUE} />
   </g>
 );
-const DropPath = () => <path d="M32 10c7 10 14 18 14 26a14 14 0 0 1-28 0c0-8 7-16 14-26z" fill="white" />;
-const StarPath = () => <path d="M32 10l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="white" />;
-const WrenchPath = () => (
+export const DropPath = () => <path d="M32 10c7 10 14 18 14 26a14 14 0 0 1-28 0c0-8 7-16 14-26z" fill="white" />;
+export const StarPath = () => <path d="M32 10l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="white" />;
+export const WrenchPath = () => (
   <path d="M44 12a12 12 0 0 0-12 15L14 45a5 5 0 0 0 7 7l18-18a12 12 0 0 0 15-12l-7 7-6-2-2-6z" fill="white" />
 );
-const HeadsetPath = () => (
+export const HeadsetPath = () => (
   <g fill="none" stroke="white" strokeWidth="5" strokeLinecap="round">
     <path d="M14 36v-6a18 18 0 0 1 36 0v6" /><rect x="10" y="34" width="10" height="14" rx="4" fill="white" /><rect x="44" y="34" width="10" height="14" rx="4" fill="white" />
     <path d="M50 48c0 6-6 8-12 8" />
   </g>
 );
-const CalPath = () => (
+export const CalPath = () => (
   <g fill="none" stroke="white" strokeWidth="4.5"><rect x="12" y="16" width="40" height="36" rx="5" /><path d="M12 26h40M22 10v10M42 10v10" /></g>
 );
 
 // ---------- widgets ----------
-const HandsCard: React.FC = () => {
+export const HandsCard: React.FC = () => {
   const { t, frame, fps } = useT();
   const sp = t >= 2.28 ? springAt(frame, fps, 2.28, 13) : 0;
   return (
@@ -117,7 +117,7 @@ const HandsCard: React.FC = () => {
   );
 };
 
-const RokaCard: React.FC = () => {
+export const RokaCard: React.FC = () => {
   const { t, frame, fps } = useT();
   const l1 = t >= 6.02 ? springAt(frame, fps, 6.02, 10) : 0;
   const l2 = t >= 7.42 ? springAt(frame, fps, 7.42, 10) : 0;
@@ -138,7 +138,7 @@ const RokaCard: React.FC = () => {
   );
 };
 
-const CheckRow: React.FC<{ at: number; label: string; icon: React.ReactNode; big?: boolean }> = ({ at, label, icon, big }) => {
+export const CheckRow: React.FC<{ at: number; label: string; icon: React.ReactNode; big?: boolean }> = ({ at, label, icon, big }) => {
   const { t, frame, fps } = useT();
   const p = t >= at ? springAt(frame, fps, at, 9) : 0;
   return (
@@ -152,7 +152,7 @@ const CheckRow: React.FC<{ at: number; label: string; icon: React.ReactNode; big
   );
 };
 
-const StaffCard: React.FC = () => (
+export const StaffCard: React.FC = () => (
   <div style={{ ...glass, background: DENSE, padding: "26px 32px", width: 640, display: "flex", flexDirection: "column", gap: 16 }}>
     <Kicker>NUESTRO PERSONAL</Kicker>
     <CheckRow at={10.26} label="Certificado" icon={<MedalPath />} big />
@@ -160,7 +160,7 @@ const StaffCard: React.FC = () => (
   </div>
 );
 
-const PartsCard: React.FC = () => (
+export const PartsCard: React.FC = () => (
   <div style={{ ...glass, background: DENSE, padding: "26px 32px", width: 700, display: "flex", flexDirection: "column", gap: 16 }}>
     <Kicker>TRABAJAMOS CON</Kicker>
     <CheckRow at={14.74} label="Refacciones originales" icon={<GearPath />} />
@@ -168,7 +168,7 @@ const PartsCard: React.FC = () => (
   </div>
 );
 
-const PriceCard: React.FC = () => {
+export const PriceCard: React.FC = () => {
   const { t, frame, fps } = useT();
   const v = interpolate(t, [20.58, 21.3], [0, 499], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
   const shown = t >= 20.58;
@@ -188,7 +188,7 @@ const PriceCard: React.FC = () => {
   );
 };
 
-const QualityCard: React.FC = () => {
+export const QualityCard: React.FC = () => {
   const { t, frame, fps } = useT();
   const items: [number, string, React.ReactNode][] = [[22.48, "Calidad", <StarPath key="s" />], [22.94, "Experiencia", <WrenchPath key="w" />], [23.92, "Atención", <HeadsetPath key="h" />]];
   const p = interpolate(t, [25.0, 26.16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
@@ -219,7 +219,7 @@ const QualityCard: React.FC = () => {
   );
 };
 
-const BookingCard: React.FC = () => {
+export const BookingCard: React.FC = () => {
   const { t, frame, fps } = useT();
   const pick = t >= 27.46 ? springAt(frame, fps, 27.46, 9) : 0;
   const hands = t >= 30.4 ? springAt(frame, fps, 30.4, 9) : 0;
@@ -252,7 +252,7 @@ const BookingCard: React.FC = () => {
   );
 };
 
-const LastServiceCard: React.FC = () => {
+export const LastServiceCard: React.FC = () => {
   const { t } = useT();
   const spinning = t < 33.4;
   const n = spinning ? Math.floor((t * 37) % 97) + 3 : -1;
@@ -266,7 +266,7 @@ const LastServiceCard: React.FC = () => {
   );
 };
 
-const Cta: React.FC = () => {
+export const Cta: React.FC = () => {
   const { t } = useT();
   return (
     <div style={{
@@ -276,7 +276,7 @@ const Cta: React.FC = () => {
   );
 };
 
-const TeamPill: React.FC = () => (
+export const TeamPill: React.FC = () => (
   <div style={{ background: BLUE, color: "white", fontFamily: FONT, fontWeight: 900, fontSize: 34, padding: "10px 22px", borderRadius: 16, boxShadow: "0 8px 22px rgba(0,0,0,0.4)", whiteSpace: "nowrap" }}>
     NUESTRO EQUIPO ↓
   </div>
