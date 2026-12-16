@@ -1,5 +1,5 @@
 import { Composition } from "remotion";
-import { PacoTest } from "./paco/PacoTest";
+import { calcPaco, PacoPlata, PacoProps } from "./PacoPlata";
 import { MyComposition } from "./Composition";
 import { WidgetsFlotantes } from "./WidgetsFlotantes";
 import { MotoRokaServicio } from "./MotoRokaServicio";
@@ -124,7 +124,8 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         defaultProps={{ video: "", duration: 10, clipDur: 10, pages: [], zooms: [], flashes: [], texts: [], estilo: {} } as unknown as ReplicaProps}
       />
-      <Composition id="PacoTest" component={PacoTest} durationInFrames={120} fps={30} width={1080} height={1920} defaultProps={{ theme: "noche" }} />
+      <Composition id="PacoPlata" component={PacoPlata} calculateMetadata={calcPaco} durationInFrames={300} fps={30} width={1080} height={1920}
+        defaultProps={{ voz: "", duration: 10, words: [], heroes: [], widgets: [], chapters: [], tags: [] } as PacoProps} />
     </>
   );
 };
