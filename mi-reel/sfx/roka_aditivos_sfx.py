@@ -40,9 +40,9 @@ for at in [2.76, 2.92, 3.08, 3.24]: put("click_1", at, -13)
 put("pop_2", 2.66, -11)
 # cortes de escena y entrada de cada tarjeta de producto
 for at in [4.6, 8.36, 14.52, 21.96]:
-    put("whoosh_1", at - 0.08, -10); put("pop_2", at + 0.12, -12)
+    put("whoosh_1", (9.7 if at == 8.36 else at) - 0.08, -10); put("pop_2", (9.7 if at == 8.36 else at) + 0.12, -12)
 # palabras clave detrás de la persona
-for at in [1.24, 4.6, 8.36, 14.52, 21.96, 27.08, 34.54]:
+for at in [1.24, 4.6, 8.36, 14.52, 21.96, 27.08]:
     put("whoosh_3", at - 0.12, -19)
 # checks de función
 for at in [5.78, 9.78, 12.2, 16.54, 18.12, 23.18, 23.64]:

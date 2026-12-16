@@ -50,3 +50,15 @@ Verificá estos nombres antes de ponerlos en subtítulos o gráficos; Whisper lo
   `roka_calidad_sfx.py`, `regalos_sfx.py` (comando en el encabezado de cada uno).
 - Master: `mi-reel/sfx/audio_master.py video.mp4 voice_raw.wav sfx.wav words.json out.mp4` → −14 LUFS / −1 dBTP; clips con varias tomas
   `--scenes`, voz encajonada `--clarity --lufs -13`, sonidos reales a conservar `--keep-natural a-b` (ver `KIT-EDICION.md`).
+
+## Video de productos: "No le pongas cualquier aditivo" (dic 2026, `MotoRokaAditivos.tsx`, `sfx/roka_aditivos_sfx.py`)
+- Drive con 38 tomas de 2 guiones (iPhone HLG, rotadas): transcribir todas, elegir la toma limpia de cada frase, cortar con la LUT
+  y concatenar (`$SP/lm/seg/`). El usuario eligió solo el guion A (4 aditivos). Whisper se salta tramos con pausas largas:
+  re-transcribir esa porción.
+- Estructura para que se entienda: gancho (✗ NO + 4 aditivos) → tarjeta "ADITIVO n DE 4" con foto real y función dicha por él →
+  resumen "cada uno, una función" → notificaciones Moto Roka → encuesta "¿Cuál necesita tu moto?".
+- Fotos reales de liqui-moly.com/es (páginas `motorbike-speed-shooter-p003572`, `-engine-flush-shooter-p003807`, `-4t-shooter-p003571`,
+  `-mos2-shooter-p004197`); PNG en `public/lm/prod/` (no versionado). La función va con las palabras del video, no del sitio.
+- Texto detrás de la persona: si la cabeza queda a la altura del texto y tapa letras del centro (ENGINE FLUSH, ¿CUÁL?), subir el texto
+  a la zona del fondo (top ≈190) y retrasar la tarjeta, o quitarlo; nunca dejar palabras ilegibles. Revisar SIEMPRE un mosaico.
+- Notificaciones a top ≥1260 cuando la persona está baja en cuadro (no rozar la barbilla).

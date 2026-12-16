@@ -56,11 +56,10 @@ const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const BEHIND: [number, number, string, string, number][] = [
   [1.24, 3.5, "ADITIVO", "white", 430],
   [4.6, 7.2, "SPEED", "#ff8a3a", 430],
-  [8.36, 13.4, "ENGINE FLUSH", "white", 430],
+  [8.36, 9.62, "ENGINE FLUSH", "white", 190], // arriba y antes de su tarjeta: a 430 la cabeza lo cortaba
   [14.52, 19.9, "4T SHOOTER", "#ff5a5a", 430],
   [21.96, 24.5, "MoS2", BLUE_SOFT, 430],
   [27.08, 29.7, "EL ADECUADO", "white", 430],
-  [34.54, 36.87, "¿CUÁL?", GOLD, 700],
 ];
 const BehindWord: React.FC = () => {
   const { t, frame, fps } = useT();
@@ -298,7 +297,7 @@ const Notifications: React.FC = () => {
   if (t < NOTES[0][0] - 0.05 || t > 33.5) return null;
   const o = interpolate(t, [33.2, 33.5], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <div style={{ position: "absolute", left: 80, top: 1150, width: 920, display: "flex", flexDirection: "column", gap: 16, opacity: o }}>
+    <div style={{ position: "absolute", left: 80, top: 1260, width: 920, display: "flex", flexDirection: "column", gap: 16, opacity: o }}>
       {NOTES.map(([at, title, body], i) => {
         if (t < at) return null;
         const p = springAt(frame, fps, at, 12);
@@ -372,7 +371,7 @@ export const MotoRokaAditivos: React.FC = () => (
     <Float inAt={4.6} outAt={7.3} x={110} y={80} from="top" phase={0.4}>
       <ProductCard i={0} rows={[[5.78, "Eleva el octanaje", <OctPath key="o" />]]} />
     </Float>
-    <Float inAt={8.36} outAt={13.45} x={110} y={80} from="top" phase={0.9}>
+    <Float inAt={9.7} outAt={13.45} x={110} y={80} from="top" phase={0.9}>
       <ProductCard i={1} rows={[[9.78, "Limpia el motor por dentro", <GearPath key="g" />], [12.2, "Antes del cambio de aceite", <DropPath key="d" />]]} />
     </Float>
     <Float inAt={14.52} outAt={19.95} x={110} y={80} from="top" phase={1.3}>
