@@ -133,8 +133,8 @@ elif G == "g2":
         {"icon": "negocio", "label": "TU NEGOCIO", "at": A("venta")}, {"icon": "persona", "label": "TUS CLIENTES", "at": A("clientes")}])
     tag(A("confianza"), SE(6), "MÁS CONFIANZA")
     hero("anillo", S(7), end, scale=0.9, y=380)
-    tag(A("guarda"), A("sigue") - 0.1, "GUÁRDALO Y COMPÁRTELO")
-    wid(type="cierre", at=A("sigue") - 0.1, until=end + 1, follow="SÍGUENOS", web="joyeriapaco.com")
+    tag(A("guarda", after=S(7)), A("sigue", after=S(7)) - 0.1, "GUÁRDALO Y COMPÁRTELO")
+    wid(type="cierre", at=A("sigue", after=S(7)) - 0.1, until=end + 1, follow="SÍGUENOS", web="joyeriapaco.com")
 
 elif G == "g3":
     keywords = [".925", "92.5%", "7.5%", "cobre", "100%", "blando", "resistencia", "durabilidad", "estándares", "mayoreo"]

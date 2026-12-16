@@ -351,8 +351,8 @@ const Doblar: React.FC<{ w: Extract<Widget, { type: "doblar" }> }> = ({ w }) => 
   const bar = (curve: number, label: string, sub: string, ok: boolean, op: number) => (
     <div style={{ textAlign: "center", opacity: op, width: 380 }}>
       <svg viewBox="0 0 300 160" width={340} height={180}>
-        <defs><linearGradient id={`g${label}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="0.5" stopColor="#a9adb5" /><stop offset="1" stopColor="#eceef2" /></linearGradient></defs>
-        <path d={`M20 80 Q150 ${80 + curve * 90} 280 80`} stroke={`url(#g${label})`} strokeWidth="34" fill="none" strokeLinecap="round" />
+        <defs><linearGradient id={`g${label.replace(/[^A-Za-z0-9]/g, "")}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="0.5" stopColor="#a9adb5" /><stop offset="1" stopColor="#eceef2" /></linearGradient></defs>
+        <path d={`M20 80 Q150 ${80 + curve * 90} 280 80`} stroke={`url(#g${label.replace(/[^A-Za-z0-9]/g, "")})`} strokeWidth="34" fill="none" strokeLinecap="round" />
       </svg>
       <div style={{ fontFamily: SANS, color: "#fff", fontWeight: 900, fontSize: 38 }}>{label}</div>
       <div style={{ fontFamily: SANS, color: ok ? "#5fe39a" : "#ff8a7a", fontWeight: 800, fontSize: 30, marginTop: 6 }}>{sub}</div>
