@@ -16,18 +16,18 @@ const DISPLAY = "'Inter Display', Inter, sans-serif";
 // ---------- palabras clave detrás de la persona ----------
 // [desde, hasta, texto, color, top]
 const BEHIND: [number, number, string, string, number][] = [
-  [1.26, 2.2, "¿CUALQUIERA?", "white", 560],
-  [2.28, 3.38, "TAMPOCO", RED, 560],
-  [3.64, 5.5, "MOTO ROKA", "white", 560],
-  [6.02, 7.36, "PROFESIONAL", BLUE_SOFT, 560],
-  [10.26, 11.2, "CERTIFICADO", "white", 560],
-  [11.26, 13.6, "CAPACITADO", BLUE_SOFT, 560],
-  [15.2, 16.3, "ORIGINALES", "white", 560],
-  [17.24, 18.12, "LIQUI MOLY", "white", 560],
+  [1.26, 2.2, "¿CUALQUIERA?", "white", 420],
+  [2.28, 3.38, "TAMPOCO", RED, 410],
+  [3.64, 5.5, "MOTO ROKA", "white", 440],
+  [6.02, 7.36, "PROFESIONAL", BLUE_SOFT, 440],
+  [10.26, 11.2, "CERTIFICADO", "white", 410],
+  [11.26, 13.6, "CAPACITADO", BLUE_SOFT, 410],
+  [15.2, 16.3, "ORIGINALES", "white", 420],
+  [17.24, 18.12, "LIQUI MOLY", "white", 420],
   [20.58, 22.4, "$499", GOLD, 540],
   [26.02, 26.9, "CONFIANZA", BLUE_SOFT, 620],
-  [30.4, 31.22, "BUENAS MANOS", "white", 560],
-  [32.32, 33.7, "¿CUÁNTO?", GOLD, 560],
+  [30.4, 31.22, "BUENAS MANOS", "white", 420],
+  [32.32, 33.7, "¿CUÁNTO?", GOLD, 380],
 ];
 
 const BehindWord: React.FC = () => {
@@ -37,7 +37,7 @@ const BehindWord: React.FC = () => {
   const [a, b, text, color, top] = cur;
   const pin = springAt(frame, fps, a, 11);
   const out = interpolate(t, [b, b + 0.25], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const size = Math.min(300, 1010 / (text.length * 0.6));
+  const size = Math.min(top >= 500 ? 280 : 200, 1010 / (text.length * 0.6));
   const drift = interpolate(t, [a, b + 0.25], [0, -18]);
   return (
     <div style={{
@@ -89,12 +89,12 @@ const Captions: React.FC<{ bottom: number }> = ({ bottom }) => {
         const on = active ? Math.min(1, (t - s) / 0.08) : 0;
         const said = t >= s;
         const isKey = KEY.has(w) || w.startsWith("$");
-        const color = active ? "white" : w.startsWith("$") ? GOLD : isKey ? "#aeb8ff" : "white";
+        const color = active || !said ? "white" : w.startsWith("$") ? GOLD : isKey ? "#b9c3ff" : "white";
         const lift = active ? springAt(frame, fps, s, 12) : 0;
         return (
           <span key={k} style={{
             position: "relative", display: "inline-block", padding: "4px 16px 10px", fontFamily: DISPLAY, fontWeight: 800,
-            fontSize: 66, letterSpacing: -1.2, color, opacity: said ? 1 : 0.5,
+            fontSize: 66, letterSpacing: -1.2, color, opacity: said ? 1 : 0.78,
             transform: `translateY(${-6 * lift}px)`,
             textShadow: active ? "none" : "0 2px 2px rgba(0,0,0,0.55), 0 6px 24px rgba(0,0,0,0.55)",
           }}>
@@ -230,7 +230,7 @@ const Notifications: React.FC = () => {
   const { t, frame, fps } = useT();
   if (t < NOTES[0][0] - 0.05) return null;
   return (
-    <div style={{ position: "absolute", left: 80, top: 960, width: 920, display: "flex", flexDirection: "column", gap: 16 }}>
+    <div style={{ position: "absolute", left: 80, top: 1000, width: 920, display: "flex", flexDirection: "column", gap: 16 }}>
       {NOTES.map(([at, title, body], i) => {
         if (t < at) return null;
         const p = springAt(frame, fps, at, 12);
@@ -285,7 +285,7 @@ export const MotoRokaCalidad2: React.FC = () => {
       <Float inAt={26.78} outAt={31.2} x={180} y={100} from="top" phase={0.4}><BookingCard /></Float>
       <Float inAt={32.12} outAt={END + 1} x={200} y={110} from="top" phase={1.1}><LastServiceCard /></Float>
       <Notifications />
-      <Float inAt={33.74} outAt={END + 1} x={230} y={1420} from="bottom" phase={0.8}><Cta /></Float>
+      <Float inAt={33.74} outAt={END + 1} x={230} y={1440} from="bottom" phase={0.8}><Cta /></Float>
 
       <Captions bottom={t >= 31.4 ? 250 : 270} />
     </AbsoluteFill>

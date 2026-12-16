@@ -30,11 +30,18 @@ Verificá estos nombres antes de ponerlos en subtítulos o gráficos; Whisper lo
 - `MotoRokaCalidad.tsx` ("¿en manos de cualquiera?"): sello "¡NOSOTROS TAMPOCO!", tarjeta Moto Roka, checks de personal
   certificado/capacitado con píldora de equipo, refacciones originales + aceite Liqui Moly; el widget va bajo para que el letrero
   real de LIQUI MOLY siga visible.
+- `MotoRokaCalidad2.tsx` (v2 de "¿en manos de cualquiera?", dic 2026): **mismos widgets de la v1** (el cliente los aprobó; se
+  importan de `MotoRokaCalidad.tsx`) + palabra clave gigante **detrás de la persona** (matte con
+  `.claude/skills/replicar-estilo/scripts/matte.py` → `public/roka2/matte.webm`, dentro del mismo `Camera`; texto en top≈410–440 para
+  que la cabeza tape solo la base de las letras y no choque con los widgets de arriba), subtítulos Inter Display en minúsculas con
+  píldora azul en la palabra activa, tiles tipo "centro de control" detrás de la persona (escenas 1 y 7) y notificaciones apiladas al
+  cierre (referencias del usuario). Clip crudo 720×1280 SDR (sin LUT) → `public/roka2/plate.mp4`.
 - `RegalosMotoRoka.tsx` (guía de regalos): niveles $/$$/$$$, aro de descuento de estudiante, chat REGALO y CTA, empujes de cámara por
   escena; vidrio más denso sobre ropa clara. Transcripción, precios y frase final **confirmados con el usuario**.
 
 ## Audio
-- Efectos sintetizados (sin bancos de terceros) con una línea de tiempo por reel: `mi-reel/sfx/moto_roka_sfx.py`,
+- **Desde dic 2026, efectos solo de myinstants** (`mi-reel/sfx/myinstants/`): v2 con `roka_calidad2_sfx.py`. Los reels anteriores usaron
+  efectos sintetizados con una línea de tiempo por reel: `mi-reel/sfx/moto_roka_sfx.py`,
   `roka_calidad_sfx.py`, `regalos_sfx.py` (comando en el encabezado de cada uno).
 - Master: `mi-reel/sfx/audio_master.py video.mp4 voice_raw.wav sfx.wav words.json out.mp4` → −14 LUFS / −1 dBTP; clips con varias tomas
   `--scenes`, voz encajonada `--clarity --lufs -13`, sonidos reales a conservar `--keep-natural a-b` (ver `KIT-EDICION.md`).
