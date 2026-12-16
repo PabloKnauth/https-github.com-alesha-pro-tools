@@ -14,6 +14,7 @@ y, al terminar, anotá ahí lo aprendido y hacé commit + push (las sesiones no 
 | Pablo Knauth (marca personal) | `cliente-pablo-knauth` | `PabloKnauth.tsx`, `sfx/person_cutout.py` |
 | Vestidos Pinky | `cliente-vestidos-pinky` | `PinkyAd.tsx`, `sfx/pinky_*.py` |
 | Grupo Joyero | `cliente-grupo-joyero` | `GrupoJoyero.tsx`, `sfx/gj_*.py` |
+| Joyería Paco Plata (PACO.925, 3D Blender + motion) | `cliente-paco-plata` | `PacoPlata.tsx`, `sfx/paco_*.py` |
 | Yahir (gorras) | `cliente-yahir` | `YahirShop.tsx`, `sfx/yahir_*.py` |
 | Grupo Garce (inmobiliaria) | `cliente-grupo-garce` | `Replica.tsx`, `GarceRitmo.tsx`, `clientes/grupo-garce/` |
 | ROJU Consulting (prospección) | `captar-clientes-roju` | `prospectos/`, `kit-socio-roju/` |
