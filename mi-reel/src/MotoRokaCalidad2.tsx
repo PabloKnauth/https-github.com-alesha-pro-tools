@@ -15,13 +15,14 @@ const DISPLAY = "'Inter Display', Inter, sans-serif";
 
 // ---------- palabras clave detrás de la persona ----------
 // [desde, hasta, texto, color, top]
-const BEHIND: [number, number, string, string, number][] = [
+// 6º campo opcional: tamaño fijo alineado a la izquierda (escena del mecánico: que su cabeza no corte las letras)
+const BEHIND: [number, number, string, string, number, number?][] = [
   [1.26, 2.2, "¿CUALQUIERA?", "white", 420],
   [2.28, 3.38, "TAMPOCO", RED, 410],
   [3.64, 5.5, "MOTO ROKA", "white", 440],
   [6.02, 7.36, "PROFESIONAL", BLUE_SOFT, 440],
-  [10.26, 11.2, "CERTIFICADO", "white", 410],
-  [11.26, 13.6, "CAPACITADO", BLUE_SOFT, 410],
+  [10.26, 11.2, "CERTIFICADO", "white", 470, 100],
+  [11.26, 13.6, "CAPACITADO", BLUE_SOFT, 470, 100],
   [15.2, 16.3, "ORIGINALES", "white", 420],
   [17.24, 18.12, "LIQUI MOLY", "white", 420],
   [20.58, 22.4, "$499", GOLD, 540],
@@ -34,14 +35,14 @@ const BehindWord: React.FC = () => {
   const { t, frame, fps } = useT();
   const cur = BEHIND.find(([a, b]) => t >= a - 0.02 && t < b + 0.25);
   if (!cur) return null;
-  const [a, b, text, color, top] = cur;
+  const [a, b, text, color, top, fixed] = cur;
   const pin = springAt(frame, fps, a, 11);
   const out = interpolate(t, [b, b + 0.25], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const size = Math.min(top >= 500 ? 280 : 200, 1010 / (text.length * 0.6));
+  const size = fixed ?? Math.min(top >= 500 ? 280 : 200, 1010 / (text.length * 0.6));
   const drift = interpolate(t, [a, b + 0.25], [0, -18]);
   return (
     <div style={{
-      position: "absolute", top, left: 0, width: 1080, textAlign: "center", fontFamily: DISPLAY, fontWeight: 900,
+      position: "absolute", top, left: fixed ? 44 : 0, width: fixed ? undefined : 1080, textAlign: fixed ? "left" : "center", transformOrigin: fixed ? "0% 50%" : "50% 50%", fontFamily: DISPLAY, fontWeight: 900,
       fontSize: size, lineHeight: 1, letterSpacing: -size * 0.045, whiteSpace: "nowrap", color,
       opacity: Math.min(1, pin * 1.8) * (1 - out),
       transform: `translateY(${(1 - pin) * 60 + drift}px) scale(${0.9 + 0.1 * pin + out * 0.06})`,
