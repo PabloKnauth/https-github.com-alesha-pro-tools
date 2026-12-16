@@ -53,22 +53,23 @@ const Camera: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 // ---------- palabra clave detrás de la persona ----------
-const BEHIND: [number, number, string, string, number][] = [
-  [1.24, 3.5, "ADITIVO", "white", 430],
-  [4.6, 7.2, "SPEED", "#ff8a3a", 430],
-  [8.36, 9.62, "ENGINE FLUSH", "white", 190], // arriba y antes de su tarjeta: a 430 la cabeza lo cortaba
-  [14.52, 19.9, "4T SHOOTER", "#ff5a5a", 430],
-  [21.96, 24.5, "MoS2", BLUE_SOFT, 430],
-  [27.08, 29.7, "EL ADECUADO", "white", 430],
+// [desde, hasta, texto, color, top, tamaño]. Cada texto va en el hueco libre de su escena (medido sobre el matte):
+// debajo de la tarjeta (borde ≈480) y arriba de la cabeza, o arriba del todo ANTES de que entre la tarjeta. Nunca encimado a un widget.
+const BEHIND: [number, number, string, string, number, number][] = [
+  [1.24, 3.5, "ADITIVO", "white", 400, 210],          // tarjeta gancho termina ≈350, mosaicos desde 680, cabeza 775
+  [4.6, 7.2, "SPEED", "#ff8a3a", 492, 160],           // cabeza 661
+  [8.36, 9.42, "ENGINE FLUSH", "white", 190, 140],    // cabeza 490: arriba y antes de su tarjeta (entra 9.7)
+  [14.52, 19.9, "4T SHOOTER", "#ff5a5a", 540, 168],   // cabeza 780
+  [21.96, 22.5, "MoS2", "white", 340, 220],           // cabeza 586: arriba y antes de su tarjeta (entra 22.66)
+  [27.08, 29.7, "EL ADECUADO", "white", 486, 150],    // resumen termina ≈440, cabeza 763
 ];
 const BehindWord: React.FC = () => {
   const { t, frame, fps } = useT();
   const cur = BEHIND.find(([a, b]) => t >= a - 0.02 && t < b + 0.25);
   if (!cur) return null;
-  const [a, b, text, color, top] = cur;
+  const [a, b, text, color, top, size] = cur;
   const pin = springAt(frame, fps, a, 11);
   const out = interpolate(t, [b, b + 0.25], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const size = Math.min(top >= 500 ? 280 : 210, 1010 / (text.length * 0.6));
   const drift = interpolate(t, [a, b + 0.25], [0, -18]);
   return (
     <div style={{
@@ -267,7 +268,7 @@ const ControlHook: React.FC = () => {
   const level = interpolate(t, [0.2, 0.74, 1.4, 2.7, 3.3], [0.6, 0.6, 0.1, 0.1, 0.95], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
   return (
     <>
-      <Pop at={0.2} out={3.5} x={36} y={560}>
+      <Pop at={0.2} out={3.5} x={36} y={690}>
         <div style={{ ...tileBase, padding: 20, display: "grid", gridTemplateColumns: "100px 100px", gap: 16 }}>
           <Toggle at={2.76} color="#ff7a1a"><OctPath /></Toggle>
           <Toggle at={2.92} color="#7d8594"><GearPath /></Toggle>
@@ -275,7 +276,7 @@ const ControlHook: React.FC = () => {
           <Toggle at={3.24} color="#4aa8ff"><SparkPath /></Toggle>
         </div>
       </Pop>
-      <Pop at={0.2} out={3.5} x={900} y={580} delay={0.15}>
+      <Pop at={0.2} out={3.5} x={900} y={690} delay={0.15}>
         <div style={{ ...tileBase, width: 130, height: 320, overflow: "hidden", position: "relative" }}>
           <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${level * 100}%`, background: level < 0.3 ? `linear-gradient(180deg, #ff8080, ${RED})` : `linear-gradient(180deg, #8d9aff, ${BLUE})` }} />
           <div style={{ position: "absolute", bottom: 24, width: "100%", display: "flex", justifyContent: "center" }}>
@@ -356,6 +357,12 @@ const PollCard: React.FC = () => {
   );
 };
 
+// subtítulos más abajo mientras están las notificaciones (1260–1516) para que no se encimen
+const CaptionsAt: React.FC = () => {
+  const { t } = useT();
+  return <Captions bottom={t >= 29.9 && t < 33.55 ? 170 : 270} />;
+};
+
 export const MotoRokaAditivos: React.FC = () => (
   <AbsoluteFill style={{ background: "black" }}>
     <Camera>
@@ -377,13 +384,13 @@ export const MotoRokaAditivos: React.FC = () => (
     <Float inAt={14.52} outAt={19.95} x={110} y={80} from="top" phase={1.3}>
       <ProductCard i={2} rows={[[16.54, "Limpia el combustible", <TankPath key="t" />], [18.12, "Tanque e inyectores", <WrenchPath key="w" />]]} />
     </Float>
-    <Float inAt={21.96} outAt={24.55} x={110} y={80} from="top" phase={0.2}>
+    <Float inAt={22.66} outAt={24.55} x={110} y={80} from="top" phase={0.2}>
       <ProductCard i={3} rows={[[23.18, "Aditivo antifricción", <SparkPath key="s" />], [23.64, "Para tu motor", <GearPath key="g2" />]]} />
     </Float>
     <Float inAt={24.75} outAt={29.8} x={90} y={90} from="top" phase={0.7}><RecapCard /></Float>
     <Notifications />
     <Float inAt={33.75} outAt={END_ADIT + 1} x={110} y={90} from="top" phase={1.1}><PollCard /></Float>
 
-    <Captions bottom={270} />
+    <CaptionsAt />
   </AbsoluteFill>
 );

@@ -61,4 +61,8 @@ Verificá estos nombres antes de ponerlos en subtítulos o gráficos; Whisper lo
   `-mos2-shooter-p004197`); PNG en `public/lm/prod/` (no versionado). La función va con las palabras del video, no del sitio.
 - Texto detrás de la persona: si la cabeza queda a la altura del texto y tapa letras del centro (ENGINE FLUSH, ¿CUÁL?), subir el texto
   a la zona del fondo (top ≈190) y retrasar la tarjeta, o quitarlo; nunca dejar palabras ilegibles. Revisar SIEMPRE un mosaico.
+- **Regla del usuario: widgets y textos (texto detrás y subtítulos) NUNCA se enciman.** Medir el borde superior de la cabeza por
+  escena en el matte (`$SP/lm/tools/headtop.py`) y meter el texto en el hueco entre el borde de la tarjeta (≈480) y la cabeza, con
+  tamaño explícito por entrada; si no hay hueco, mostrar el texto arriba antes de que entre la tarjeta. Mosaicos del centro de
+  control debajo del texto. Con notificaciones abajo, bajar los subtítulos (bottom 170).
 - Notificaciones a top ≥1260 cuando la persona está baja en cuadro (no rozar la barbilla).
