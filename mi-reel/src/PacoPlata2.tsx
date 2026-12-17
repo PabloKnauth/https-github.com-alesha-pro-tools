@@ -296,7 +296,7 @@ const Formula: React.FC<{ it: Item }> = ({ it }) => {
   return (
     <div style={{ position: "absolute", top: 1430, width: "100%", display: "flex", justifyContent: "center", opacity: o, transform: `translateY(${(1 - o) * 60}px)` }}>
       <Card style={{ padding: "22px 40px", textAlign: "center" }}>
-        <div style={{ fontFamily: SERIF, fontSize: 76, letterSpacing: 2, backgroundImage: GOLD_GRAD, WebkitBackgroundClip: "text", color: "transparent" }}>{it.text}</div>
+        <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 76, letterSpacing: 1, backgroundImage: GOLD_GRAD, WebkitBackgroundClip: "text", color: "transparent" }}>{it.text}</div>
         <div style={{ fontSize: 30, fontWeight: 700, opacity: 0.9 }}>{it.sub}</div>
       </Card>
     </div>
