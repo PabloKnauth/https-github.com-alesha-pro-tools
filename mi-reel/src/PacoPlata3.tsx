@@ -414,7 +414,7 @@ const Comparar: React.FC<{ it: Item }> = ({ it }) => {
       <L x={0} text={it.la} />
       <L x={540} text={it.lb} />
       <div style={{ position: "absolute", left: 539, top: 560, height: 900 * sp(f, fps, it.at, 20), width: 2, background: "rgba(243,236,224,0.5)" }} />
-      <div style={{ position: "absolute", top: 1480, width: "100%", textAlign: "center" }}>
+      <div style={{ position: "absolute", top: 1660, width: "100%", textAlign: "center" }}>
         <Papel rot={-1} tape={false} style={{ display: "inline-block", padding: "12px 30px" }}>
           <span style={{ fontFamily: SANSX, fontSize: 34 }}>Misma pieza · día </span>
           <span style={{ fontFamily: ANTON, fontSize: 48, color: RED }}>{day}</span>
