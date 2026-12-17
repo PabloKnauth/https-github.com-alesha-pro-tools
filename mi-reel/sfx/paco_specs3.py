@@ -219,7 +219,7 @@ elif a.guion == "g3":
     t_en = A("en"); t_este = A("Este"); t_pero = A("Pero,"); t_porque = A("Porque"); t_al = A("Al", t_porque)
     t_ideal = A("ideal"); t_poreso = A("Por", t_ideal); t_con = A("Conocer"); t_enJ = A("En", t_con); t_desc = A("Descubre")
     t_9252 = A(".925", t_poreso); t_metal = A("metal", t_porque)
-    cap(t_este, t_pero - 0.1, "1", "¿QUÉ SIGNIFICA?")
+    cap(A("compuesta"), t_pero - 0.1, "1", "¿QUÉ SIGNIFICA?")
     cap(t_pero, t_al - 0.1, "2", "¿POR QUÉ NO 100 % PURA?")
     cap(t_al, t_poreso - 0.1, "3", "MÁS RESISTENCIA")
     cap(t_poreso, t_con - 0.1, "4", "UN ESTÁNDAR MUNDIAL")
