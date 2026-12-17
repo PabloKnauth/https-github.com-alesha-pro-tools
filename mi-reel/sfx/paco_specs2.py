@@ -52,10 +52,10 @@ if a.guion == "g1":
     P["keywords"] = ["negra", "mala", "calidad", "calidad.", "azufre", "ph", "sudoracion", "humedad", "perfumes", "cosmeticos",
                      "acelerar", "oscurecerse", "persona", "otra.", ".925", "negocio", "clientes", "necesariamente", "brillo", "siguenos"]
     t_aqui, t_la = A("Aquí"), A("La")
-    t_ademas, t_poreso = A("Además,"), A("Por")
-    t_incluso, t_si = A("Incluso"), A("Si")
-    t_te = A("¿Te")
-    t_sig = A("Síguenos")
+    t_ademas = A("Además,"); t_poreso = A("Por", t_ademas)   # anclas en orden: "por" también aparece en "por qué"
+    t_incluso = A("Incluso", t_poreso); t_si = A("Si", t_incluso)
+    t_te = A("¿Te", A("necesariamente"))                      # "te" también aparece en "Aquí te explicamos"
+    t_sig = A("Síguenos", t_te)
     # escenas 3D
     scene(0, t_aqui, "A_cadena_negra_acercar", zoom=(1.0, 1.12))
     scene(t_aqui, t_la, "B_cadena_limpia_orbita", zoom=(1.06, 1.0), dim=0.35)
@@ -76,34 +76,34 @@ if a.guion == "g1":
     ]
     # gancho
     item("gancho", 0.0, t_aqui - 0.05, big="¿TU PLATA SE PUSO", accent="NEGRA?", stampAt=A("mala"), stamp="¿MALA CALIDAD?")
-    item("encuesta", A("pensado"), t_la - 0.1, q="¿Te ha pasado?", a1="SÍ, A MÍ", a2="NUNCA", pickAt=A("Aquí") + 0.5)
-    item("serie", t_aqui, t_la - 0.05, title="¿Por qué se pone negra la plata?")
+    item("encuesta", A("pensado"), t_aqui + 0.45, q="¿Te ha pasado?", a1="SÍ, A MÍ", a2="NUNCA", pickAt=A("calidad?") + 0.25)
+    item("serie", t_aqui + 0.4, t_la - 0.05, title="¿Por qué se pone negra la plata?")  # sin encimarse con la encuesta
     # 1 azufre
     item("azufre", A("compuestos"), t_ademas - 0.1)
     item("formula", A("azufre") + 0.4, t_ademas - 0.1, text="Ag + S → Ag₂S", sub="sulfuro de plata: la capa oscura")
     item("experto", A("natural"), A("compuestos") - 0.1, text="Es un proceso NATURAL")
     # 2 factores
     item("factores", A("factores"), t_poreso - 0.1, list=[
-        {"icon": "ph", "label": "pH de la piel", "at": A("pH")},
+        {"icon": "ph", "label": "pH de la piel", "at": A("pH", t_ademas)},
         {"icon": "sudor", "label": "Sudoración", "at": A("sudoración,")},
         {"icon": "humedad", "label": "Humedad", "at": A("humedad,")},
         {"icon": "perfume", "label": "Perfumes", "at": A("perfumes")},
         {"icon": "cosmetico", "label": "Cosméticos", "at": A("cosméticos")}],
-        speedAt=A("acelerar"))
+        speedAt=A("acelerar", t_ademas))
     # 3 cada persona
-    item("comparar", t_poreso + 0.3, t_incluso - 0.1, la="PERSONA A", lb="PERSONA B", fastAt=A("rápido"))
+    item("comparar", t_poreso + 0.3, t_incluso - 0.1, la="PERSONA A", lb="PERSONA B", fastAt=A("rápido", t_poreso))
     # 4 .925
-    item("sello925", A(".925") - 0.1, t_si - 0.1, sub="92.5 % plata pura", colorAt=A("cambio"))
+    item("sello925", A(".925", t_incluso) - 0.1, t_si - 0.1, sub="92.5 % plata pura", colorAt=A("cambio", t_incluso))
     # 5 negocio
-    item("chat", A("dudas"), A("necesariamente") - 0.2,
-         q="¿Por qué se puso negra? ¿Es de mala calidad? 😟", r="Es un proceso natural de la plata ✨", rAt=A("explicarles"))
+    item("chat", A("dudas", t_si), A("necesariamente") - 0.2,
+         q="¿Por qué se puso negra? ¿Es de mala calidad? 😟", r="Es un proceso natural de la plata ✨", rAt=A("explicarles", t_si))
     item("tachado", A("necesariamente"), t_te - 0.1, bad="MALA CALIDAD", good="PROCESO NATURAL", goodAt=A("calidad.", A("necesariamente")) )
-    item("experto", t_si + 0.2, A("dudas") - 0.1, text="Dato de experto para tu negocio")
+    item("experto", t_si + 0.2, A("dudas", t_si) - 0.1, text="Dato de experto para tu negocio")
     # cierre
     item("proximo", t_te, t_sig - 0.05, kicker="PRÓXIMO VIDEO", text="Cómo conservar el brillo de tu plata")
     item("cierre", t_sig, DUR, web="joyeriapaco.com", share="Compártelo con alguien que vende joyería")
     # destellos sobre la pieza
-    P["glints"] = [A("plata"), A("natural"), A(".925") + 0.3, A("brillo"), t_sig + 0.4]
+    P["glints"] = [A("plata"), A("natural"), A(".925", t_incluso) + 0.3, A("brillo", t_te), t_sig + 0.4]
 
 # ---- efectos (myinstants) ----
 sfx(0.0, "brillo_1", 0.5)
@@ -124,5 +124,7 @@ for it in I:
     if t == "cierre": sfx(it["at"] + 0.1, "whoosh_4", 0.45); sfx(it["at"] + 0.6, "brillo_1", 0.5)
 for g in P["glints"]:
     sfx(g, "brillo_1", 0.3)
+for z in S + I + C:
+    assert z["until"] > z["at"], f"rango invertido: {z}"
 json.dump(P, open(a.out, "w"), ensure_ascii=False, indent=1)
 print(a.out, "dur", DUR, "escenas", len(S), "elementos", len(I), "sfx", len(X))
