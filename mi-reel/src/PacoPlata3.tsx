@@ -49,7 +49,7 @@ type Depth = { text: string; at?: number; color?: string; y?: number; sub?: stri
 type Obj = { img: string; x: number; y: number; w: number; at: number; rot?: number; label?: string; labelAt?: number; dark?: boolean };
 type Scene = {
   at: number; until: number; kind: "shot" | "plate"; src?: string; fg?: string; img?: string; depth?: Depth;
-  zoom?: [number, number]; objects?: Obj[]; dim?: number; enter?: "golpe" | "barrido" | "corte"; rate?: number;
+  zoom?: [number, number]; objects?: Obj[]; dim?: number; logo?: { src: string; track: number[][] }; enter?: "golpe" | "barrido" | "corte"; rate?: number;
 };
 type Item = { type: string; at: number; until: number; [k: string]: any };
 export type Paco3Props = {
@@ -112,6 +112,7 @@ const Escena: React.FC<{ s: Scene; first: boolean }> = ({ s, first }) => {
     <AbsoluteFill style={{ transform: `translateX(${tx}px) scale(${k * punch})`, filter: blur > 0.3 ? `blur(${blur}px)` : undefined, overflow: "hidden" }}>
       {s.kind === "shot" && s.src ? <OffthreadVideo src={src(s.src)} playbackRate={rate} muted style={{ width: 1080, height: 1920, objectFit: "cover" }} /> : null}
       {s.kind === "plate" && s.img ? <Img src={src(s.img)} style={{ width: 1080, height: 1920, objectFit: "cover" }} /> : null}
+      {s.kind === "shot" && s.logo ? <LogoVitrina l={s.logo} vt={t * rate} /> : null}
       {s.depth ? <DepthText d={s.depth} t={t} f={f} fps={fps} /> : null}
       {s.kind === "shot" && s.fg ? (
         <AbsoluteFill><OffthreadVideo src={src(s.fg)} transparent playbackRate={rate} muted style={{ width: 1080, height: 1920, objectFit: "cover" }} /></AbsoluteFill>
@@ -119,6 +120,18 @@ const Escena: React.FC<{ s: Scene; first: boolean }> = ({ s, first }) => {
       {(s.objects ?? []).map((o, i) => <Objeto key={i} o={o} t={t} f={f} fps={fps} />)}
       {s.dim ? <AbsoluteFill style={{ background: `rgba(0,0,0,${s.dim})` }} /> : null}
     </AbsoluteFill>
+  );
+};
+
+// Logo vectorial (SVG, sin fondo) montado sobre la vitrina vacía: sigue el rectángulo proyectado por Blender (15 fps)
+const LogoVitrina: React.FC<{ l: { src: string; track: number[][] }; vt: number }> = ({ l, vt }) => {
+  const n = l.track.length;
+  const p = Math.max(0, Math.min(n - 1, vt * 15));
+  const i = Math.min(n - 2, Math.floor(p)); const u = p - i;
+  const r = l.track[i].map((v, k) => v + (l.track[i + 1][k] - v) * u);
+  return (
+    <Img src={src(l.src)} style={{ position: "absolute", left: r[0], top: r[1], width: r[2] - r[0], height: r[3] - r[1],
+      filter: "drop-shadow(0 3px 4px rgba(0,0,0,0.55)) drop-shadow(0 0 18px rgba(243,217,122,0.12))" }} />
   );
 };
 
@@ -188,15 +201,6 @@ const Marca: React.FC<{ duration: number; episode?: string }> = ({ duration, epi
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <div style={{ position: "absolute", top: 0, left: 0, height: 6, width: `${(t / duration) * 100}%`, background: GOLD_GRAD }} />
-      <div style={{ position: "absolute", top: 54, left: 48, display: "flex", alignItems: "center", gap: 16 }}>
-        <div style={{ width: 70, height: 70, borderRadius: 14, overflow: "hidden", background: "#fff", boxShadow: `0 0 0 2px ${GOLD}` }}>
-          <Img src={src("paco/marca/logo.jpg")} style={{ width: 70, height: 70 }} />
-        </div>
-        <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 34, color: "#fff", textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>Paco .925</div>
-      </div>
-      <div style={{ position: "absolute", top: 70, right: 48, fontFamily: SANS, fontSize: 22, letterSpacing: 5, color: "rgba(255,255,255,0.85)", textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>
-        EL MUNDO DE LA PLATA · <span style={{ color: GOLD2 }}>{episode ?? ""}</span>
-      </div>
     </AbsoluteFill>
   );
 };

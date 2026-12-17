@@ -35,9 +35,14 @@ P = {"voz": a.wav, "offset": OFF, "duration": DUR, "words": W, "scenes": [], "it
 S, I, C, X = P["scenes"], P["items"], P["chapters"], P["sfx"]
 
 
-def shot(at, until, name, fg=True, depth=None, zoom=(1.0, 1.06), dim=0.0, enter="golpe"):
+LOGO_TRACK = __import__("os").path.join(__import__("os").path.dirname(__file__), "paco3_vitrina_logo_track.json")
+
+
+def shot(at, until, name, fg=True, depth=None, zoom=(1.0, 1.06), dim=0.0, enter="golpe", logo=False):
     sc = {"at": round(at, 3), "until": round(until, 3), "kind": "shot", "src": M + name + ".mp4", "zoom": list(zoom), "dim": dim, "enter": enter}
     if fg: sc["fg"] = M + name + "_fg.webm"
+    if logo:  # logo vectorial sin fondo, montado sobre la vitrina vacía
+        sc["logo"] = {"src": "paco/marca/logo_vector_oscuro.svg", "track": json.load(open(LOGO_TRACK))}
     if depth:
         depth = dict(depth); depth["at"] = round(depth.get("at", at + 0.25) - at, 3)   # relativo a la escena
         sc["depth"] = depth
@@ -123,7 +128,7 @@ if a.guion == "g1":
     item("proximo", t_te + 0.2, t_sig - 0.05, kicker="PRÓXIMO VIDEO", text="Cómo conservar el brillo de tu plata", y=1360)
     item("encuesta", t_te + 0.6, t_sig - 0.05, q="¿Te ha pasado?", a1="Sí, a mí", a2="Todavía no", pickAt=A("brillo", t_te), y=640)
     # 10 cierre: el logo en la vitrina del museo
-    shot(t_sig, DUR, "G3_vitrina_logo", fg=False, zoom=(1.0, 1.03))
+    shot(t_sig, DUR, "G3_vitrina_logo", fg=False, zoom=(1.0, 1.03), logo=True)
     item("cierre", t_sig, DUR, web="joyeriapaco.com", share="Compártelo con alguien que vende joyería")
 
 # ---- efectos (solo myinstants) ----

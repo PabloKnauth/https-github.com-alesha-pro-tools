@@ -33,6 +33,8 @@ ap.add_argument("--giro", type=float, default=110.0, help="grados que gira la pi
 ap.add_argument("--empuje", type=float, default=0.6, help="cuánto se acerca la cámara (unidades)")
 ap.add_argument("--cuadro", default="pieza")
 ap.add_argument("--logo", default="")
+ap.add_argument("--proyeccion", default="", help="galería: guardar JSON con el rectángulo del cuadro (px 1080x1920) por fotograma")
+ap.add_argument("--solo-proyeccion", action="store_true")
 ap.add_argument("--mascara", action="store_true", help="guardar máscara de la pieza (solo muro)")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
@@ -232,6 +234,15 @@ elif a.escena == "galeria":
         ml = bpy.data.materials.new("logo"); ml.use_nodes = True
         N = ml.node_tree.nodes; b = N["Principled BSDF"]; tx = N.new("ShaderNodeTexImage"); tx.image = img
         ml.node_tree.links.new(tx.outputs["Color"], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 0.55
+        if img.channels == 4:  # logo vectorizado con transparencia: se ve el terciopelo detrás
+            ml.node_tree.links.new(tx.outputs["Alpha"], b.inputs["Alpha"])
+            if hasattr(ml, "blend_method"): ml.blend_method = "BLEND"
+            # que el foco no lo queme: poca reflectancia + emisión suave con sus colores reales
+            mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"; mx.blend_type = "MULTIPLY"; mx.inputs["Factor"].default_value = 1.0
+            ml.node_tree.links.new(tx.outputs["Color"], mx.inputs["A"]); mx.inputs["B"].default_value = (0.3, 0.3, 0.3, 1)
+            ml.node_tree.links.new(mx.outputs["Result"], b.inputs["Base Color"])
+            ml.node_tree.links.new(tx.outputs["Color"], b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = 0.55
+            b.inputs["Specular IOR Level"].default_value = 0.15; b.inputs["Roughness"].default_value = 0.8
         bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 2.9, cz), rotation=(math.radians(90), 0, 0))
         lg = bpy.context.object; lg.scale = (fw * 0.86, fw * 0.86, 1); lg.data.materials.append(ml)
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
@@ -346,6 +357,19 @@ def colocar(f):
     if a.oxido_fin is not None:
         ox.default_value = a.oxido + (a.oxido_fin - a.oxido) * ease(f / max(1, a.n - 1))
 
+
+if a.proyeccion and a.escena == "galeria":
+    # el logo vectorial se monta en Remotion sobre la vitrina vacía, siguiendo este rectángulo
+    from bpy_extras.object_utils import world_to_camera_view
+    import json
+    h = fw * 0.86 / 2; rects = []
+    for f in range(a.n):
+        colocar(f); bpy.context.view_layer.update()
+        pts = [world_to_camera_view(sc, cam, Vector((x, 2.9, cz + zz))) for x in (-h, h) for zz in (-h, h)]
+        xs = [p.x * 1080 for p in pts]; ys = [(1 - p.y) * 1920 for p in pts]
+        rects.append([round(min(xs), 2), round(min(ys), 2), round(max(xs), 2), round(max(ys), 2)])
+    json.dump(rects, open(a.proyeccion, "w")); print("proyeccion", a.proyeccion)
+    if a.solo_proyeccion: raise SystemExit(0)
 
 for f in range(a.frames[0], a.frames[1] + 1):
     colocar(f)
