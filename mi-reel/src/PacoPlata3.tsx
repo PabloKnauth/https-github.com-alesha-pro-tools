@@ -8,7 +8,7 @@
 // Tiempos: sfx/paco_specs3.py. Audio: sfx/paco_mezcla.py (render mudo).
 import React from "react";
 import {
-  AbsoluteFill, CalculateMetadataFunction, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, random,
+  AbsoluteFill, CalculateMetadataFunction, Easing, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, random,
   spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
 
@@ -46,10 +46,12 @@ const SHOT_S = 4; // cada toma 3D dura 4 s a velocidad normal
 
 type W = { w: string; s: number; e: number; sent: number };
 type Depth = { text: string; at?: number; color?: string; y?: number; sub?: string; size?: number };
+// foto real en B/N: "marco" = copia impresa con borde blanco; "recorte" = PNG recortado con contorno de papel
+type Foto = { img: string; x: number; y: number; w: number; at: number; until?: number; rot?: number; kind?: "marco" | "recorte"; from?: "izq" | "der" | "abajo"; caption?: string };
 type Obj = { img: string; x: number; y: number; w: number; at: number; rot?: number; label?: string; labelAt?: number; dark?: boolean };
 type Scene = {
   at: number; until: number; kind: "shot" | "plate"; src?: string; fg?: string; img?: string; depth?: Depth;
-  zoom?: [number, number]; objects?: Obj[]; dim?: number; logo?: { src: string; track: number[][] }; enter?: "golpe" | "barrido" | "corte"; rate?: number;
+  zoom?: [number, number]; objects?: Obj[]; photos?: Foto[]; dim?: number; logo?: { src: string; track: number[][] }; enter?: Trans; rate?: number;
 };
 type Item = { type: string; at: number; until: number; [k: string]: any };
 export type Paco3Props = {
@@ -96,30 +98,73 @@ const DepthText: React.FC<{ d: Depth; t: number; f: number; fps: number }> = ({ 
   );
 };
 
-const Escena: React.FC<{ s: Scene; first: boolean }> = ({ s, first }) => {
-  const { f, fps } = useT();
-  const t = f / fps; // tiempo dentro de la escena (Sequence)
+type Trans = "golpe" | "barrido" | "corte" | "empuje" | "cortina" | "iris" | "subir" | "giro";
+const CICLO: Trans[] = ["empuje", "barrido", "cortina", "golpe", "iris", "subir", "giro", "barrido", "empuje", "cortina", "iris", "giro"];
+const SOLAPE = 10; // cuadros que la escena entrante se encima sobre la anterior
+
+const Escena: React.FC<{ s: Scene; idx: number; pre: number }> = ({ s, idx, pre }) => {
+  const { f: f0, fps } = useT();
+  const f = f0 - pre;
+  const t = f / fps; // tiempo dentro de la escena (0 = corte nominal)
   const dur = s.until - s.at;
   const z = s.zoom ?? [1.0, 1.06];
   const k = interpolate(t, [0, dur], z, clamp);
-  const enter = first ? "corte" : s.enter ?? "golpe";
-  const e = sp(f, fps, 0, 18, 0.6);
-  const punch = enter === "golpe" ? 1 + (1 - e) * 0.14 : 1;
-  const blur = enter === "golpe" ? (1 - e) * 14 : 0;
-  const tx = enter === "barrido" ? (1 - e) * 1080 : 0;
+  const enter: Trans = idx === 0 ? "corte" : s.enter ?? CICLO[(idx - 1) % CICLO.length];
+  const e = pre > 0 ? Easing.bezier(0.7, 0, 0.2, 1)(Math.min(1, f0 / (pre + 6))) : sp(f0, fps, 0, 18, 0.6);
+  const u = 1 - e;
+  let tf = "", clip: string | undefined, blur = 0, op = 1;
+  if (enter === "golpe") { tf = `scale(${1 + u * 0.16})`; blur = u * 14; op = Math.min(1, e * 3); }
+  else if (enter === "barrido") { tf = `translateX(${u * 1080}px) skewX(${-u * 6}deg)`; blur = u * 10; }
+  else if (enter === "empuje") { tf = `scale(${1 + u * 0.45})`; blur = u * 16; op = e; }
+  else if (enter === "cortina") { const x = -40 + e * 180; clip = `polygon(${x - 60}% 0, 100% 0, 100% 100%, ${x - 100}% 100%)`; if (e >= 1) clip = undefined; }
+  else if (enter === "iris") { clip = e >= 1 ? undefined : `circle(${e * 120}% at 50% 48%)`; tf = `scale(${1 + u * 0.12})`; }
+  else if (enter === "subir") { tf = `translateY(${u * 1920}px)`; blur = u * 8; }
+  else if (enter === "giro") { tf = `rotate(${-u * 14}deg) scale(${1 + u * 0.5})`; blur = u * 12; op = Math.min(1, e * 2); }
+  // deriva continua de cámara para que nada quede quieto
+  const dx = Math.sin(t * 0.7 + idx) * 14, dr = Math.sin(t * 0.5 + idx * 2) * 0.6;
   const rate = s.rate ?? Math.max(0.5, Math.min(1.4, SHOT_S / Math.max(0.5, dur)));
   return (
-    <AbsoluteFill style={{ transform: `translateX(${tx}px) scale(${k * punch})`, filter: blur > 0.3 ? `blur(${blur}px)` : undefined, overflow: "hidden" }}>
+    <AbsoluteFill style={{ transform: `${tf} translateX(${dx}px) rotate(${dr}deg) scale(${k * 1.02})`, clipPath: clip, opacity: op,
+      filter: blur > 0.3 ? `blur(${blur}px)` : undefined, overflow: "hidden" }}>
       {s.kind === "shot" && s.src ? <OffthreadVideo src={src(s.src)} playbackRate={rate} muted style={{ width: 1080, height: 1920, objectFit: "cover" }} /> : null}
       {s.kind === "plate" && s.img ? <Img src={src(s.img)} style={{ width: 1080, height: 1920, objectFit: "cover" }} /> : null}
-      {s.kind === "shot" && s.logo ? <LogoVitrina l={s.logo} vt={t * rate} /> : null}
+      {s.kind === "shot" && s.logo ? <LogoVitrina l={s.logo} vt={Math.max(0, t) * rate} /> : null}
       {s.depth ? <DepthText d={s.depth} t={t} f={f} fps={fps} /> : null}
       {s.kind === "shot" && s.fg ? (
         <AbsoluteFill><OffthreadVideo src={src(s.fg)} transparent playbackRate={rate} muted style={{ width: 1080, height: 1920, objectFit: "cover" }} /></AbsoluteFill>
       ) : null}
+      {(s.photos ?? []).map((ph, i) => <FotoC key={i} p={ph} t={t} f={f} fps={fps} />)}
       {(s.objects ?? []).map((o, i) => <Objeto key={i} o={o} t={t} f={f} fps={fps} />)}
       {s.dim ? <AbsoluteFill style={{ background: `rgba(0,0,0,${s.dim})` }} /> : null}
     </AbsoluteFill>
+  );
+};
+
+const FotoC: React.FC<{ p: Foto; t: number; f: number; fps: number }> = ({ p, t, f, fps }) => {
+  if (t < p.at - 0.05 || (p.until !== undefined && t > p.until + 0.4)) return null;
+  const e = sp(f, fps, p.at, 16, 0.75);
+  const out = p.until !== undefined ? interpolate(t, [p.until, p.until + 0.35], [0, 1], clamp) : 0;
+  const d = p.from ?? "abajo";
+  const off = (1 - e) + out;
+  const tx = d === "izq" ? -off * 700 : d === "der" ? off * 700 : 0;
+  const ty = d === "abajo" ? off * 900 : 0;
+  const rot = (p.rot ?? 0) + (1 - e) * (d === "izq" ? -12 : 12) + Math.sin(t * 0.9 + p.x) * 0.8;
+  const bob = Math.sin(t * 1.3 + p.y) * 6;
+  const kb = 1.0 + Math.max(0, t - p.at) * 0.025; // Ken Burns dentro del marco
+  const recorte = p.kind === "recorte";
+  return (
+    <div style={{ position: "absolute", left: p.x, top: p.y + bob, width: p.w, transform: `translate(${tx}px, ${ty}px) rotate(${rot}deg)`, opacity: Math.min(1, e * 2) * (1 - out) }}>
+      {recorte ? (
+        <Img src={src(p.img)} style={{ width: "100%", filter: "drop-shadow(0 0 0 #f3ece0) drop-shadow(5px 0 0 #f3ece0) drop-shadow(-5px 0 0 #f3ece0) drop-shadow(0 5px 0 #f3ece0) drop-shadow(0 -5px 0 #f3ece0) drop-shadow(0 22px 26px rgba(0,0,0,0.55))" }} />
+      ) : (
+        <div style={{ background: "#f3ece0", padding: "14px 14px 18px", boxShadow: "0 24px 40px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3)" }}>
+          <div style={{ overflow: "hidden", width: "100%" }}>
+            <Img src={src(p.img)} style={{ width: "100%", display: "block", transform: `scale(${kb})` }} />
+          </div>
+          {p.caption ? <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 30, color: INK, marginTop: 8, textAlign: "center" }}>{p.caption}</div> : null}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -159,9 +204,10 @@ const Escenas: React.FC<{ scenes: Scene[] }> = ({ scenes }) => {
   return (
     <>
       {scenes.map((s, i) => {
-        const from = Math.round(s.at * fps);
+        const pre = i === 0 || s.enter === "corte" ? 0 : SOLAPE;
+        const from = Math.round(s.at * fps) - pre;
         const d = Math.max(1, Math.round(s.until * fps) - from);
-        return <Sequence key={i} from={from} durationInFrames={d}><Escena s={s} first={i === 0} /></Sequence>;
+        return <Sequence key={i} from={from} durationInFrames={d}><Escena s={s} idx={i} pre={pre} /></Sequence>;
       })}
     </>
   );
@@ -227,12 +273,13 @@ const Subtitulos: React.FC<{ words: W[]; keys: string[]; capY?: Paco3Props["capY
         const p = sp(f, fps, w.s - 0.06, 15, 0.6);
         const act = t >= w.s - 0.03 && t < w.e + 0.05;
         return (
-          <span key={i} style={{ display: "inline-block", overflow: "hidden", padding: key ? "0 8px 14px" : "0 0 8px", lineHeight: 1.08 }}>
+          <span key={i} style={{ display: "inline-block", padding: key ? "0 6px" : 0, lineHeight: 1.15 }}>
             <span style={{
-              display: "inline-block", transform: `translateY(${(1 - p) * 110}%)`,
+              // sin overflow:hidden (cortaba la "g" y recortaba la sombra en un rectángulo): sube, aparece y se enfoca
+              display: "inline-block", opacity: Math.min(1, p * 1.6), transform: `translateY(${(1 - p) * 38}px) scale(${act ? 1.04 : 1})`,
               ...(key
-                ? { fontFamily: SERIF, fontStyle: "italic", fontSize: 104, backgroundImage: GOLD_GRAD, WebkitBackgroundClip: "text", color: "transparent", filter: `${p < 0.9 ? `blur(${(1 - p) * 6}px) ` : ""}drop-shadow(0 6px 14px rgba(0,0,0,0.75))` }
-                : { fontFamily: SANSX, fontSize: 66, filter: p < 0.9 ? `blur(${(1 - p) * 6}px)` : undefined, color: act ? "#fff" : "rgba(255,255,255,0.92)", textShadow: "0 5px 22px rgba(0,0,0,0.85)", letterSpacing: -1 }),
+                ? { fontFamily: SERIF, fontStyle: "italic", fontSize: 104, backgroundImage: GOLD_GRAD, WebkitBackgroundClip: "text", color: "transparent", padding: "0 0.1em 0.16em", margin: "0 -0.06em -0.16em", filter: `${p < 0.9 ? `blur(${(1 - p) * 6}px) ` : ""}drop-shadow(0 2px 2px rgba(0,0,0,0.55)) drop-shadow(0 0 16px rgba(0,0,0,0.35))` }
+                : { fontFamily: SANSX, fontSize: 66, filter: p < 0.9 ? `blur(${(1 - p) * 6}px)` : undefined, color: act ? "#fff" : "rgba(255,255,255,0.92)", textShadow: "0 2px 3px rgba(0,0,0,0.5), 0 0 20px rgba(0,0,0,0.38)", letterSpacing: -1 }),
             }}>{w.w}</span>
           </span>
         );
@@ -530,7 +577,99 @@ const Cierre: React.FC<{ it: Item }> = ({ it }) => {
   );
 };
 
+// ───────────── v3: consejos y datos de los guiones 2 y 3 ─────────────
+const Consejo: React.FC<{ it: Item }> = ({ it }) => {
+  const { f, fps, t } = useT();
+  const o = life(f, fps, it.at, it.until);
+  const m = t >= it.markAt ? sp(f, fps, it.markAt, 10) : 0;
+  const x = it.mark === "x";
+  return (
+    <div style={{ position: "absolute", top: it.y ?? 1400, left: 60, right: 60, opacity: o, transform: `translateY(${(1 - o) * 120}px) rotate(${(1 - o) * -4}deg)` }}>
+      <Papel rot={-1.5} style={{ padding: "26px 34px 26px 200px", minHeight: 170 }}>
+        <div style={{ position: "absolute", left: 28, top: 8, fontFamily: ANTON, fontSize: 150, lineHeight: 1, backgroundImage: GOLD_GRAD, WebkitBackgroundClip: "text", color: "transparent", padding: "0 6px 10px" }}>{String(it.n).padStart(2, "0")}</div>
+        <div style={{ fontFamily: SANS, fontSize: 22, letterSpacing: 5, color: "#8a6a14" }}>CONSEJO {it.n} DE {it.total}</div>
+        <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 50, lineHeight: 1.08, marginTop: 6, paddingRight: 80 }}>{it.title}</div>
+        <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+          {Array.from({ length: it.total }).map((_, k) => <div key={k} style={{ width: 34, height: 6, borderRadius: 3, background: k < it.n ? GOLD : "rgba(20,18,16,0.15)" }} />)}
+        </div>
+        {m > 0 ? (
+          <div style={{ position: "absolute", right: 26, top: 30, width: 96, height: 96, borderRadius: 48, border: `6px solid ${x ? RED : "#2f7d4f"}`, transform: `scale(${interpolate(m, [0, 1], [1.8, 1])}) rotate(-8deg)`, opacity: Math.min(1, m * 2), display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <span style={{ fontFamily: ANTON, fontSize: 64, color: x ? RED : "#2f7d4f", lineHeight: 1 }}>{x ? "✕" : "✓"}</span>
+          </div>
+        ) : null}
+      </Papel>
+    </div>
+  );
+};
+
+const Composicion: React.FC<{ it: Item }> = ({ it }) => {
+  const { f, fps, t } = useT();
+  const o = life(f, fps, it.at, it.until);
+  const fa = interpolate(t, [it.aAt, it.aAt + 0.8], [0, 92.5], clamp), fb = interpolate(t, [it.bAt, it.bAt + 0.6], [0, 7.5], clamp);
+  const cu = t >= it.cuAt ? sp(f, fps, it.cuAt, 10) : 0;
+  const Fila: React.FC<{ v: number; label: string; color: string; show: boolean }> = ({ v, label, color, show }) => (
+    <div style={{ opacity: show ? 1 : 0.25, marginTop: 14 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+        <span style={{ fontFamily: ANTON, fontSize: 84, lineHeight: 1 }}>{v.toFixed(1)} %</span>
+        <span style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 44 }}>{label}</span>
+      </div>
+      <div style={{ height: 16, background: "rgba(20,18,16,0.12)", borderRadius: 8, marginTop: 8 }}><div style={{ height: 16, width: `${v}%`, background: color, borderRadius: 8 }} /></div>
+    </div>
+  );
+  return (
+    <div style={{ position: "absolute", top: it.y ?? 1180, left: 90, right: 90, opacity: o, transform: `translateY(${(1 - o) * 100}px)` }}>
+      <Papel rot={1.2} style={{ padding: "24px 36px 30px" }}>
+        <div style={{ fontFamily: SANS, fontSize: 22, letterSpacing: 5, color: "#8a6a14" }}>COMPOSICIÓN DE LA PLATA .925</div>
+        <Fila v={fa} label="plata pura" color={GOLD_GRAD} show={t >= it.aAt} />
+        <Fila v={fb} label="cobre" color="linear-gradient(90deg,#b8653a,#d9895a)" show={t >= it.bAt} />
+        {cu > 0 ? <div style={{ position: "absolute", right: -26, top: -30, width: 110, height: 110, borderRadius: 14, background: "#b8653a", color: CREAM, transform: `rotate(10deg) scale(${interpolate(cu, [0, 1], [1.6, 1])})`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", boxShadow: "0 14px 24px rgba(0,0,0,0.4)" }}>
+          <span style={{ fontFamily: ANTON, fontSize: 56, lineHeight: 1 }}>Cu</span><span style={{ fontFamily: SANS, fontSize: 18 }}>cobre</span></div> : null}
+      </Papel>
+    </div>
+  );
+};
+
+const Dureza: React.FC<{ it: Item }> = ({ it }) => {
+  const { f, fps, t } = useT();
+  const o = life(f, fps, it.at, it.until);
+  const a = t >= it.softAt ? sp(f, fps, it.softAt, 12) : 0, b = t >= it.resAt ? sp(f, fps, it.resAt, 12) : 0;
+  const Col: React.FC<{ k: number; top: string; big: string; txt: string; good: boolean }> = ({ k, top, big, txt, good }) => (
+    <div style={{ flex: 1, opacity: 0.2 + 0.8 * k, transform: `translateY(${(1 - k) * 40}px)`, textAlign: "center" }}>
+      <div style={{ fontFamily: SANS, fontSize: 22, letterSpacing: 4, color: "#8a6a14" }}>{top}</div>
+      <div style={{ fontFamily: ANTON, fontSize: 92, lineHeight: 1.05, color: good ? INK : "#7d756b" }}>{big}</div>
+      <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 40, color: good ? "#2f7d4f" : RED }}>{txt}</div>
+    </div>
+  );
+  return (
+    <div style={{ position: "absolute", top: it.y ?? 1250, left: 70, right: 70, opacity: o, transform: `translateY(${(1 - o) * 100}px)` }}>
+      <Papel rot={-1} style={{ display: "flex", gap: 20, padding: "26px 20px" }}>
+        <Col k={a} top="PLATA 100 %" big="BLANDA" txt="se raya y deforma" good={false} />
+        <div style={{ width: 2, background: "rgba(20,18,16,0.2)" }} />
+        <Col k={b} top="PLATA .925" big="RESISTE" txt="dura mucho más" good />
+      </Papel>
+    </div>
+  );
+};
+
+const Usos: React.FC<{ it: Item }> = ({ it }) => {
+  const { f, fps, t } = useT();
+  const o = life(f, fps, it.at, it.until);
+  return (
+    <div style={{ position: "absolute", top: it.y ?? 1180, left: 0, right: 0, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 18, padding: "0 70px", opacity: o }}>
+      {(it.list as { label: string; at: number }[]).map((u, k) => {
+        const e = t >= u.at ? sp(f, fps, u.at, 11) : 0;
+        return (
+          <div key={k} style={{ transform: `translateY(${(1 - e) * 80}px) rotate(${(k % 2 ? 2 : -2) + (1 - e) * 10}deg) scale(${0.6 + 0.4 * e})`, opacity: e }}>
+            <Papel rot={0} tape={false} style={{ padding: "12px 30px" }}><span style={{ fontFamily: ANTON, fontSize: 64, letterSpacing: 1 }}>{u.label.toUpperCase()}</span></Papel>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 const ITEMS: Record<string, React.FC<{ it: Item }>> = {
+  consejo: Consejo, composicion: Composicion, dureza: Dureza, usos: Usos,
   sello: Sello, encuesta: Encuesta, titulo: Titulo, formula: Formula, particulas: Particulas, nota: Nota, flecha: Flecha,
   comparar: Comparar, sello925: Sello925, chat: Chat, tachado: Tachado, proximo: Proximo, cierre: Cierre,
 };
