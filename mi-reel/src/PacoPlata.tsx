@@ -229,7 +229,7 @@ const Subtitulos: React.FC<{ words: W[]; keys: string[] }> = ({ words, keys }) =
 };
 
 // ── Iconos dibujados (SVG propios).
-const ICON: Record<string, React.ReactNode> = {
+export const ICON: Record<string, React.ReactNode> = {
   azufre: <text x="50" y="66" textAnchor="middle" fontSize="48" fontWeight="900" fill="#2b2100" fontFamily="Montserrat">S</text>,
   gota: <path d="M50 12 C50 12 22 46 22 64 a28 28 0 0 0 56 0 C78 46 50 12 50 12Z" fill="#7ec8ff" />,
   sudor: <g fill="#9fd8ff"><path d="M32 18 C32 18 16 40 16 52 a16 16 0 0 0 32 0 C48 40 32 18 32 18Z" /><path d="M68 34 C68 34 54 54 54 64 a14 14 0 0 0 28 0 C82 54 68 34 68 34Z" /></g>,
@@ -246,7 +246,7 @@ const ICON: Record<string, React.ReactNode> = {
   persona: <g fill="#e8e8ec"><circle cx="50" cy="32" r="18" /><path d="M16 92 q34 -50 68 0Z" /></g>,
   negocio: <g><rect x="16" y="40" width="68" height="46" rx="6" fill="#e8e8ec" /><path d="M10 42 L22 18 H78 L90 42Z" fill={GOLD} /><rect x="42" y="58" width="16" height="28" fill="#2a2a30" /></g>,
 };
-const Icono: React.FC<{ k: string; size?: number; ring?: boolean }> = ({ k, size = 130, ring = true }) => (
+export const Icono: React.FC<{ k: string; size?: number; ring?: boolean }> = ({ k, size = 130, ring = true }) => (
   <div style={{ width: size, height: size, borderRadius: 28, background: ring ? "rgba(255,255,255,0.08)" : "transparent", border: ring ? "2px solid rgba(255,255,255,0.25)" : "none",
     display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(6px)" }}>
     <svg viewBox="0 0 100 100" width={size * 0.72} height={size * 0.72}>{k === "azufre" ? <circle cx="50" cy="50" r="38" fill={GOLD2} /> : null}{ICON[k]}</svg>

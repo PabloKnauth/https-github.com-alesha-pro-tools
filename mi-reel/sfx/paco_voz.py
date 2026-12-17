@@ -1,4 +1,4 @@
-"""Narración gratuita (Piper, español de México) + tiempos por palabra alineados al guion exacto.
+"""Narración gratuita (Piper, o Kokoro con --voz kokoro:ef_dora / kokoro:em_alex — más natural, v2 dic 2026) + tiempos por palabra alineados al guion exacto.
 
   python3 -I paco_voz.py guion.txt salida_base --voz es_MX-claude-high [--speed 0.8] [--pausa 0.22]
   → salida_base.wav  y  salida_base.json  {"duration", "words": [{"w","s","e","sent"}]}
@@ -59,9 +59,13 @@ sents = [s.strip() for s in open(a.guion, encoding="utf-8").read().split("\n") i
 model = os.path.expanduser(f"~/.cache/piper/{a.voz}.onnx")
 tmp = tempfile.mkdtemp()
 clips, sr = [], 22050
+if a.voz.startswith("kokoro:"):  # Kokoro corre en su venv; una llamada para todas las líneas
+    subprocess.run(["/root/.venvs/tts/bin/python", "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "paco_kokoro.py"),
+                    a.guion, tmp, "--voz", a.voz.split(":", 1)[1], "--speed", str(a.speed)], check=True, capture_output=True)
 for i, s in enumerate(sents):
     p = os.path.join(tmp, f"{i}.wav")
-    subprocess.run([sys.executable, "-m", "piper", "-m", model, "-f", p, "--length-scale", str(a.speed)], input=s.encode(), check=True, capture_output=True)
+    if not a.voz.startswith("kokoro:"):
+        subprocess.run([sys.executable, "-m", "piper", "-m", model, "-f", p, "--length-scale", str(a.speed)], input=s.encode(), check=True, capture_output=True)
     x, sr = read_wav(p)
     nz = np.where(np.abs(x) > 0.01)[0]  # recorta silencio de los extremos
     x = x[max(0, nz[0] - int(0.03 * sr)): nz[-1] + int(0.06 * sr)] if len(nz) else x
