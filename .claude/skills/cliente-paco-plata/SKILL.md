@@ -1,6 +1,6 @@
 ---
 name: cliente-paco-plata
-description: Videos educativos animados de Joyería Paco Plata (PACO.925, plata .925 al mayoreo, joyeriapaco.com): piezas 3D en Blender (bpy/Cycles) + motion graphics en Remotion, voz gratuita Piper femenina y masculina, serie "El mundo de la plata". Usar con "Paco Plata", "Joyería Paco", "PACO.925", "joyeriapaco".
+description: Videos educativos animados de Joyería Paco Plata (PACO.925, plata .925 al mayoreo, joyeriapaco.com): piezas 3D en Blender (bpy/Cycles) + motion graphics en Remotion, v2: voz Kokoro femenina, música original FluidSynth, serie "El mundo de la plata". Usar con "Paco Plata", "Joyería Paco", "PACO.925", "joyeriapaco".
 ---
 
 # Cliente: Joyería Paco Plata (PACO.925)
@@ -12,7 +12,7 @@ description: Videos educativos animados de Joyería Paco Plata (PACO.925, plata 
 - Carpeta de entrega: Drive `1WWMkdjLg1zKxLgSiBUdLjeNw_ciur9s6` ("Videos editados"). Subir con la sesión resumable de
   Composio (`googledrive`) + `curl PUT` (el conector Drive corta en ~7 MB), igual que en `cliente-vestidos-pinky`.
 - **Pedido del usuario (dic 2026): todo nativo y gratis, sin herramientas de pago** (nada de Higgsfield/ElevenLabs/Canva IA).
-  Blender + motion graphics híbrido. Entregar **ambas voces** (femenina y masculina) por guion.
+  Blender + motion graphics híbrido. v1 se entregó con ambas voces; **v2 (dic 2026): el cliente aprobó y pidió SOLO voz femenina**.
 
 ## Marca (joyeriapaco.com, Shopify; hosts `joyeriapaco.com` permitidos en el entorno)
 - Logo PACO.925 JOYERÍA (martillo, anillo dorado con diamante azul, pinzas; serif negra, líneas doradas). JPG con fondo
@@ -47,5 +47,24 @@ description: Videos educativos animados de Joyería Paco Plata (PACO.925, plata 
 5. Render por tramos de 300 + concat + `loudnorm` −14 LUFS (script de referencia en la sesión: `paco/tools/render.sh`).
    Nombres: `PacoPlata_guionN_<tema>_voz_femenina|masculina.mp4`.
 
-## Pendiente / decisiones
-- Música: el guion pide instrumental moderna baja; la regla del repo prohíbe música con copyright → se entregó sin música.
+## v2 (correcciones del cliente, dic 2026) — USAR ESTA
+Pedido: voz natural (no robótica), más dinamismo, identidad de marca constante, realismo de las piezas, ganchos de
+pregunta/interacción, música y efectos, posicionamiento como especialistas. Aprobado el prototipo g1 tal cual.
+1. **Voz** Kokoro ONNX (Apache-2.0, sin torch): venv `/root/.venvs/tts` (`kokoro-onnx soundfile`), modelo en
+   `~/.cache/kokoro/` (GitHub releases thewh1teagle/kokoro-onnx `model-files-v1.0`). `lang="es-419"` (con "es" sale θ castellana).
+   `python3 -I sfx/paco_voz.py guion.txt out --voz kokoro:ef_dora --speed 1.0 --pausa 0.3` (llama `sfx/paco_kokoro.py`).
+2. **3D** `sfx/paco_blender2.py --pieza cadena|anillo|duo --toma acercar|orbita|macro|subir|fija [--oxido X --oxido-fin Y]
+   --frames A B --n 60 --res 720 --samples 24 --out DIR` (~18 s/fotograma). Óxido realista (ruido + pointiness, rampa plata→
+   dorado-café→café→negro azulado), piso negro brillante, mundo con banda de horizonte. Codificar con minterpolate a 30 fps,
+   1080×1920 (`public/paco2/tomas/<toma>.mp4`, 4 s). Tomas hechas: A cadena negra acercar, B cadena limpia órbita,
+   C cadena oxidándose, D anillo macro oxidándose, E dúo subir, F cadena limpia acercar, G anillo limpio órbita, H anillo limpio macro.
+3. **Música** original `sfx/paco_musica.py out.wav --dur D --corte <inicio cierre> --seed N` (FluidSynth + FluidR3_GM MIT,
+   92 BPM Re mayor, motivo de celesta). **Mezcla** `sfx/paco_mezcla.py props.json voz.wav musica.wav out.wav` (ducking, SFX, −14 LUFS).
+4. **Escenas** `sfx/paco_specs2.py g1|g2|g3 voz.json paco2/voz/<v>.wav props.json`. Anclas `A(palabra, después_de)`:
+   **siempre encadenadas en orden** ("por" está en "por qué", "te" en "aquí te…" → elementos a destiempo). Escenas ≤ 8 s.
+5. **Plantilla** `src/PacoPlata2.tsx` (composición `PacoPlata2`): marco de marca (logo en tarjeta blanca, EP. n, barra
+   dorada), bokeh dorado, subtítulos arriba (top 250), capítulo top 470, tarjetas abajo (≥1180). Elementos: gancho (contorno
+   con `paintOrder: "stroke fill"`; sin eso las uniones de la fuente se ven encimadas), encuesta, serie, azufre, fórmula (sans:
+   "Ag"), experto, factores, comparar, sello925, chat, tachado, próximo, cierre, consejo (g2), composición/dureza/usos (g3).
+6. Render `paco2/tools/render.sh <id> salida.mp4` (tramos de 150, mudo, luego mux de la mezcla). Nombres
+   `PacoPlata_v2_guionN_<tema>_voz_femenina.mp4`.
