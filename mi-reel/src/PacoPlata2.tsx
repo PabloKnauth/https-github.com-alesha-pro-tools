@@ -217,10 +217,10 @@ const Gancho: React.FC<{ it: Item }> = ({ it }) => {
   return (
     <div style={{ position: "absolute", top: 1180, width: "100%", textAlign: "center", fontFamily: SANS, opacity: o }}>
       <div style={{ fontSize: 64, fontWeight: 900, color: "#fff", letterSpacing: 1, textShadow: "0 6px 20px rgba(0,0,0,0.9)", transform: `translateY(${(1 - o) * 40}px)` }}>{it.big}</div>
-      <div style={{ fontSize: 170, fontWeight: 900, lineHeight: 1, letterSpacing: -4, color: "#0d0d0f", WebkitTextStroke: `4px ${GOLD2}`,
+      <div style={{ fontSize: 170, fontWeight: 900, lineHeight: 1, letterSpacing: -4, color: "#0d0d0f", WebkitTextStroke: `8px ${GOLD2}`, paintOrder: "stroke fill",
         textShadow: `0 0 40px rgba(243,217,122,0.5)`, transform: `scale(${0.7 + 0.3 * o})` }}>{it.accent}</div>
       {st > 0 ? (
-        <div style={{ marginTop: 26, display: "inline-block", padding: "14px 34px", border: "6px solid #ff4d3d", borderRadius: 14, color: "#ff4d3d", fontWeight: 900, fontSize: 64,
+        <div style={{ marginTop: 26, display: "inline-block", padding: "14px 34px", border: `6px solid ${it.stampColor ?? "#ff4d3d"}`, borderRadius: 14, color: it.stampColor ?? "#ff4d3d", fontWeight: 900, fontSize: 64,
           background: "rgba(10,10,12,0.85)", transform: `rotate(-7deg) scale(${interpolate(st, [0, 1], [2.4, 1])}) translateX(${shake}px)`, opacity: Math.min(1, st * 3) }}>{it.stamp}</div>
       ) : null}
     </div>
@@ -386,7 +386,7 @@ const Comparar: React.FC<{ it: Item }> = ({ it }) => {
 const Sello925: React.FC<{ it: Item }> = ({ it }) => {
   const { f, fps, t } = useT();
   const o = life(f, fps, it.at, it.until);
-  const c = t >= it.colorAt ? sp(f, fps, it.colorAt, 16) : 0;
+  const c = it.colorAt != null && t >= it.colorAt ? sp(f, fps, it.colorAt, 16) : 0;
   return (
     <div style={{ position: "absolute", top: 1380, width: "100%", display: "flex", justifyContent: "center", gap: 22, opacity: o, transform: `translateY(${(1 - o) * 70}px)` }}>
       <div style={{ width: 230, height: 230, borderRadius: 115, background: "radial-gradient(circle at 35% 30%, #ffffff, #d7d9de 45%, #8d9199 85%)",
@@ -394,7 +394,7 @@ const Sello925: React.FC<{ it: Item }> = ({ it }) => {
         fontFamily: SERIF, fontSize: 84, color: "#2b2d33", transform: `rotate(${(1 - o) * -90}deg)` }}>.925</div>
       <Card style={{ padding: "22px 28px", alignSelf: "center" }}>
         <div style={{ fontSize: 34, fontWeight: 900 }}>{it.sub}</div>
-        <div style={{ marginTop: 10, fontSize: 28, fontWeight: 700, color: c > 0.5 ? "#ffb36b" : "rgba(255,255,255,0.8)" }}>{c > 0.5 ? "y también puede oscurecerse" : "la más usada en joyería"}</div>
+        <div style={{ marginTop: 10, fontSize: 28, fontWeight: 700, color: c > 0.5 ? "#ffb36b" : "rgba(255,255,255,0.8)" }}>{it.sub2 ?? (c > 0.5 ? "y también puede oscurecerse" : "la más usada en joyería")}</div>
       </Card>
     </div>
   );
@@ -479,9 +479,124 @@ const Cierre: React.FC<{ it: Item }> = ({ it }) => {
   );
 };
 
+
+// ───── guion 2: consejo numerado ─────
+const Consejo: React.FC<{ it: Item }> = ({ it }) => {
+  const { f, fps, t } = useT();
+  const o = life(f, fps, it.at, it.until);
+  const m = it.markAt != null && t >= it.markAt ? sp(f, fps, it.markAt, 9) : 0;
+  return (
+    <div style={{ position: "absolute", top: 1250, width: "100%", display: "flex", justifyContent: "center", opacity: o, transform: `translateY(${(1 - o) * 90}px)` }}>
+      <Card style={{ width: 900, padding: "26px 34px", display: "flex", alignItems: "center", gap: 28 }}>
+        <div style={{ fontFamily: SERIF, fontSize: 150, lineHeight: 0.9, backgroundImage: GOLD_GRAD, WebkitBackgroundClip: "text", color: "transparent",
+          transform: `scale(${0.6 + 0.4 * o})` }}>{String(it.n).padStart(2, "0")}</div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: 5, color: GOLD2 }}>CONSEJO {it.n} DE {it.total ?? 5}</div>
+          <div style={{ fontSize: 44, fontWeight: 900, lineHeight: 1.1, marginTop: 8 }}>{it.title}</div>
+          <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
+            {Array.from({ length: it.total ?? 5 }).map((_, i) => (
+              <div key={i} style={{ width: 46, height: 8, borderRadius: 4, background: i < it.n ? GOLD_GRAD : "rgba(255,255,255,0.2)" }} />
+            ))}
+          </div>
+        </div>
+        <div style={{ position: "relative", transform: `rotate(${(1 - o) * 25}deg)` }}>
+          <Icono k={it.icon} size={150} />
+          {m > 0 ? (
+            <div style={{ position: "absolute", right: -14, bottom: -10, width: 70, height: 70, borderRadius: 35, display: "flex", alignItems: "center", justifyContent: "center",
+              background: it.mark === "x" ? "#ff4d3d" : "#2ecc71", color: "#fff", fontSize: 44, fontWeight: 900, border: "4px solid #fff",
+              transform: `scale(${m})` }}>{it.mark === "x" ? "✕" : "✓"}</div>
+          ) : null}
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+// ───── guion 3: composición, resistencia, usos ─────
+const Composicion: React.FC<{ it: Item }> = ({ it }) => {
+  const { f, fps, t } = useT();
+  const o = life(f, fps, it.at, it.until);
+  const a = interpolate(t, [it.at + 0.1, it.aAt + 0.6], [0, 92.5], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const b = t >= it.bAt ? interpolate(t, [it.bAt, it.bAt + 0.6], [0, 7.5], { extrapolateRight: "clamp" }) : 0;
+  const cu = t >= it.cuAt ? sp(f, fps, it.cuAt, 12) : 0;
+  const R = 100, L = 2 * Math.PI * R;
+  return (
+    <div style={{ position: "absolute", top: 1220, width: "100%", display: "flex", justifyContent: "center", opacity: o, transform: `translateY(${(1 - o) * 90}px)` }}>
+      <Card style={{ width: 900, padding: "28px 34px", display: "flex", alignItems: "center", gap: 34 }}>
+        <svg width={250} height={250} viewBox="0 0 250 250">
+          <defs><linearGradient id="gS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#9a9ea6" /></linearGradient></defs>
+          <circle cx={125} cy={125} r={R} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={34} />
+          <circle cx={125} cy={125} r={R} fill="none" stroke="url(#gS)" strokeWidth={34} strokeDasharray={`${(a / 100) * L} ${L}`} transform="rotate(-90 125 125)" />
+          <circle cx={125} cy={125} r={R} fill="none" stroke="#c8773a" strokeWidth={34} strokeDasharray={`${(b / 100) * L} ${L}`} strokeDashoffset={-(92.5 / 100) * L} transform="rotate(-90 125 125)" />
+          <text x={125} y={138} textAnchor="middle" fontFamily="PacoSerif, Georgia, serif" fontSize={52} fill="#fff">.925</text>
+        </svg>
+        <div style={{ flex: 1 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <div style={{ width: 26, height: 26, borderRadius: 6, background: "linear-gradient(135deg,#fff,#9a9ea6)" }} />
+            <div style={{ fontSize: 64, fontWeight: 900 }}>{a.toFixed(1)}%</div>
+          </div>
+          <div style={{ fontSize: 30, fontWeight: 800, color: "rgba(255,255,255,0.85)", marginLeft: 40 }}>plata pura</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 18, opacity: t >= it.bAt ? 1 : 0.25 }}>
+            <div style={{ width: 26, height: 26, borderRadius: 6, background: "#c8773a" }} />
+            <div style={{ fontSize: 64, fontWeight: 900, color: "#f0a56a" }}>{b.toFixed(1)}%</div>
+          </div>
+          <div style={{ fontSize: 30, fontWeight: 800, color: "rgba(255,255,255,0.85)", marginLeft: 40, opacity: t >= it.bAt ? 1 : 0.25 }}>
+            otros metales{cu > 0 ? <span style={{ color: "#f0a56a", display: "inline-block", transform: `scale(${cu})` }}> · cobre</span> : null}
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+const Dureza: React.FC<{ it: Item }> = ({ it }) => {
+  const { f, fps, t } = useT();
+  const o = life(f, fps, it.at, it.until);
+  const p1 = t >= it.softAt ? sp(f, fps, it.softAt, 14) : 0;
+  const p2 = t >= it.resAt ? sp(f, fps, it.resAt, 14) : 0;
+  const Row: React.FC<{ label: string; tag: string; w: number; p: number; tone: string; tagTone: string }> = ({ label, tag, w, p, tone, tagTone }) => (
+    <div style={{ marginTop: 20, opacity: 0.25 + 0.75 * Math.min(1, p * 2) }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+        <div style={{ fontSize: 36, fontWeight: 900 }}>{label}</div>
+        <div style={{ fontSize: 28, fontWeight: 900, color: tagTone, transform: `scale(${p})` }}>{tag}</div>
+      </div>
+      <div style={{ marginTop: 10, height: 30, borderRadius: 15, background: "rgba(255,255,255,0.12)", overflow: "hidden" }}>
+        <div style={{ width: `${w * p}%`, height: "100%", background: tone, borderRadius: 15 }} />
+      </div>
+    </div>
+  );
+  return (
+    <div style={{ position: "absolute", top: 1220, width: "100%", display: "flex", justifyContent: "center", opacity: o, transform: `translateY(${(1 - o) * 90}px)` }}>
+      <Card style={{ width: 900, padding: "26px 36px 32px" }}>
+        <div style={{ fontSize: 24, fontWeight: 900, letterSpacing: 5, color: GOLD2 }}>RESISTENCIA</div>
+        <Row label="Plata pura 100 %" tag="BLANDA · SE DEFORMA" w={32} p={p1} tone="linear-gradient(90deg,#d7d9de,#9a9ea6)" tagTone="#ff8a6b" />
+        <Row label="Plata .925" tag="MÁS RESISTENTE ✓" w={92} p={p2} tone={GOLD_GRAD} tagTone={GOLD2} />
+      </Card>
+    </div>
+  );
+};
+
+const Usos: React.FC<{ it: Item }> = ({ it }) => {
+  const { f, fps, t } = useT();
+  const o = life(f, fps, it.at, it.until);
+  return (
+    <div style={{ position: "absolute", top: 1260, left: 60, right: 60, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 20, opacity: o }}>
+      {it.list.map((x: any, i: number) => {
+        const p = t >= x.at ? sp(f, fps, x.at, 10) : 0;
+        return (
+          <div key={i} style={{ padding: "16px 30px", borderRadius: 40, background: i % 2 ? GLASS : GOLD_GRAD, border: `2px solid ${GOLD2}`, color: i % 2 ? "#fff" : INK,
+            fontFamily: SANS, fontWeight: 900, fontSize: 40, opacity: Math.min(1, p * 1.5), transform: `translateY(${(1 - p) * 60}px) scale(${0.6 + 0.4 * p})`,
+            boxShadow: "0 14px 34px rgba(0,0,0,0.5)" }}>{x.label}</div>
+        );
+      })}
+    </div>
+  );
+};
+
 const ITEMS: Record<string, React.FC<{ it: Item }>> = {
   gancho: Gancho, encuesta: Encuesta, serie: Serie, azufre: Azufre, formula: Formula, experto: Experto, factores: Factores,
   comparar: Comparar, sello925: Sello925, chat: Chat, tachado: Tachado, proximo: Proximo, cierre: Cierre,
+  consejo: Consejo, composicion: Composicion, dureza: Dureza, usos: Usos,
 };
 
 export const PacoPlata2: React.FC<Paco2Props> = (p) => {
