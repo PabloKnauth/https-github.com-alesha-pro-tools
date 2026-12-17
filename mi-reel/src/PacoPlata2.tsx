@@ -167,7 +167,7 @@ const Subtitulos: React.FC<{ words: W[]; keys: string[] }> = ({ words, keys }) =
   const pg = pages[idx];
   const pin = sp(f, fps, pg[0].s - 0.06, 14);
   return (
-    <div style={{ position: "absolute", top: 250, left: 60, right: 60, display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "baseline", gap: "0 22px",
+    <div style={{ position: "absolute", top: 250, left: 60, right: 60, display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "baseline", gap: "0 36px",
       fontFamily: SANS, transform: `translateY(${(1 - pin) * 26}px) scale(${0.94 + 0.06 * pin})`, opacity: Math.min(1, pin * 1.6) }}>
       {pg.map((w, i) => {
         const on = t >= w.s - 0.03;
@@ -176,7 +176,7 @@ const Subtitulos: React.FC<{ words: W[]; keys: string[] }> = ({ words, keys }) =
         return (
           <span key={i} style={{
             fontSize: key ? 88 : 74, fontWeight: 900, lineHeight: 1.08, letterSpacing: -1, display: "inline-block",
-            transform: `scale(${act ? 1.08 : 1}) translateY(${act ? -4 : 0}px)`,
+            transform: `scale(${act ? 1.05 : 1}) translateY(${act ? -4 : 0}px)`,
             ...(key && on
               ? { backgroundImage: GOLD_GRAD, WebkitBackgroundClip: "text", color: "transparent", filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.85)) drop-shadow(0 0 18px rgba(212,175,55,0.45))" }
               : { color: on ? "#fff" : "rgba(255,255,255,0.5)", textShadow: "0 4px 16px rgba(0,0,0,0.9)" }),
