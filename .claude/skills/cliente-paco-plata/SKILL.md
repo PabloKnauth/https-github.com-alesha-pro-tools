@@ -68,3 +68,19 @@ pregunta/interacción, música y efectos, posicionamiento como especialistas. Ap
    "Ag"), experto, factores, comparar, sello925, chat, tachado, próximo, cierre, consejo (g2), composición/dureza/usos (g3).
 6. Render `paco2/tools/render.sh <id> salida.mp4` (tramos de 150, mudo, luego mux de la mezcla). Nombres
    `PacoPlata_v2_guionN_<tema>_voz_femenina.mp4`.
+
+## v3 (dic 2026, editorial) — USAR ESTA
+- Plantilla `mi-reel/src/PacoPlata3.tsx` + `sfx/paco_specs3.py <g> <voz.json> <voz.wav> <props.json>`; render por trozos
+  con `sfx/paco3_render.sh <id> salida.mp4` (un render a la vez; borrar `chunks/<id>` antes de re-renderizar).
+- Escenarios Blender `sfx/paco_blender3.py` (muro claro/oscuro con texto en profundidad: bg mp4 + `_fg.webm` con alfa;
+  vitrina/galería). **Sin cabecera** (el cliente la rechazó): solo barra de progreso.
+- **Logo vectorizado** (vtracer, sin fondo blanco): `public/paco/marca/logo_vector*.svg`; se superpone en Remotion sobre
+  la vitrina vacía siguiendo el track proyectado (`--proyeccion json`) porque AgX de Blender lavaba sus colores.
+- **Subtítulos**: sin `overflow:hidden` (recortaba palabras) y sombra suave; nada de contornos duros.
+- **Transiciones**: 8 tipos (empuje, barrido, cortina, golpe, iris, subir, giro, corte) que ciclan solas, solape de 10 cuadros
+  y deriva continua; el cliente pidió variedad y fluidez.
+- **Fotos B/N reales** para llenar vacíos (manos con anillos, mujer con collar): marco crema o recorte, con resorte y Ken
+  Burns. Fuente: Pexels (licencia libre comercial, sin atribución), localizadas con el índice público HF
+  `jovianzm/Pexels-400k` y bajadas de images.pexels.com. **No usar Unsplash** (el usuario lo excluyó); Openverse,
+  Commons y Burst bloquean esta IP. Tratamiento con `sfx/paco_fotos_bn.py` (curva S, grano, papel cálido, 4:5).
+- Cuidar choques: tarjetas (consejo, dureza…) contra el número de capítulo grande (~y 1450-1600).
