@@ -11,6 +11,7 @@ import { MotoRokaCalidad } from "./MotoRokaCalidad";
 import { MotoRokaCalidad2 } from "./MotoRokaCalidad2";
 import { MotoRokaAditivos } from "./MotoRokaAditivos";
 import { PacoPlata2, calcPaco2 } from "./PacoPlata2";
+import { PacoPlata3, calcPaco3 } from "./PacoPlata3";
 import { calcPinky, PinkyAd, PinkyProps } from "./PinkyAd";
 import { calcGJ, GJProps, GrupoJoyero } from "./GrupoJoyero";
 import { calcYahir, YahirProps, YahirShop } from "./YahirShop";
@@ -94,6 +95,16 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={{ voz: "", offset: 0, duration: 10, words: [], scenes: [], items: [], chapters: [], keywords: [], glints: [] }}
+      />
+      <Composition
+        id="PacoPlata3"
+        component={PacoPlata3}
+        calculateMetadata={calcPaco3}
+        durationInFrames={300}
+        fps={30}
+        width={1080}
+        height={1920}
+        defaultProps={{ voz: "", offset: 0, duration: 10, words: [], keywords: [], scenes: [], items: [], chapters: [] }}
       />
       <Composition
         id="MotoRokaAditivos"
