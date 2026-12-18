@@ -112,7 +112,7 @@ elif V == "decants":
 elif V == "emprender":
     cosas = t({"cosas"}); uno = t({"uno"}, after=cosas); todos = t({"todos"}, after=uno, end=True)
     llega = t({"llega"}, after=todos, end=True)
-    dos = t({"todos", "dos"}, after=llega); conf = t({"confianza"}, after=dos); hace = t({"hace", "haces"}, after=conf, end=True)
+    dos = t({"todos", "dos"}, after=llega); conf = t({"confianza"}, after=dos); hace = t({"hace", "haces", "das"}, after=conf, end=True)
     tres = t({"tres"}, after=hace); numeros = t({"numeros"}, after=tres, end=True)
     a2027 = t({"2027"}, after=numeros); proceso = t({"proceso"}, after=a2027, end=True)
     gracias = t({"gracias"}, after=proceso); verdad = t({"verdad"}, after=gracias, end=True)
