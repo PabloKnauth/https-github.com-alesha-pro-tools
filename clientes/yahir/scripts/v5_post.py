@@ -4,7 +4,7 @@ anclados a palabras. Los cuatro van EN BUCLE (pedido del usuario): nada después
 Uso: python3 v5_post.py [video] words.json sfx_extra.json      -> efectos a mano
      python3 v5_post.py <video> words.json --props props.json  -> props.stickers y props.ctas
 """
-import json, re, sys, unicodedata
+import difflib, json, re, sys, unicodedata
 
 import os
 if sys.argv[1].endswith(".json"): sys.argv.insert(1, os.path.basename(sys.argv[1]).split(".")[0])  # cortes/<video>.words.json
@@ -16,6 +16,10 @@ def t(formas, after=0.0, end=False):
     formas = {b(f) for f in formas}
     for w in W:
         if w[0] >= after - 1e-6 and b(w[2]) in formas: return w[1] if end else w[0]
+    for w in W:  # Whisper deforma palabras ("Undican", "regreses"): segunda pasada parecida
+        x = b(w[2])
+        if w[0] >= after - 1e-6 and len(x) > 2 and any(len(f) > 3 and (f in x or difflib.SequenceMatcher(None, f, x).ratio() >= 0.75) for f in formas):
+            print(f"{V}: ancla aproximada {w[2]!r} para {sorted(formas)}", file=sys.stderr); return w[1] if end else w[0]
     raise SystemExit(f"{V}: no encuentro {formas} después de {after}")
 ORO, CORAL, MENTA = "#FFC83D", "#FF6B5B", "#5BE3B0"
 G = "yahir/img/"; F = "yahir/v5/"
@@ -90,7 +94,7 @@ elif V == "decants":
     perf = t({"prefume", "perfume"}); gusto = t({"gusto"}, after=perf, end=True)
     dec = t({"regalondica", "decant", "dica"}, after=gusto); chiq = t({"chiquito"}, after=dec, end=True)
     dias = t({"dias"}, after=chiq); gusta = t({"gusta"}, after=dias, end=True)
-    dos = t({"dos"}, after=gusta); dif = t({"diferentes"}, after=dos, end=True)
+    dos = t({"dos", "2"}, after=gusta); dif = t({"diferentes"}, after=dos, end=True)
     p90 = t({"90", "noventa"}, after=dif); estilo = t({"estilo"}, after=p90, end=True)
     ultimo = t({"ultimo"}, after=estilo); el = t({"el"}, after=t({"pasas"}, after=ultimo), end=True)
     gastarte = t({"gastarte"}, after=el)
