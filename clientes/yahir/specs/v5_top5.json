@@ -1,0 +1,150 @@
+{
+ "salida": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_v5/top5/cortes/top5.mov",
+ "fuentes": {
+  "17": {
+   "clip": "/root/yahir_v5_raw/YS_17.mp4",
+   "words": "/root/yahir_v5_tr/YS_17.fix.json"
+  },
+  "19": {
+   "clip": "/root/yahir_v5_raw/YS_19.mp4",
+   "words": "/root/yahir_v5_tr/YS_19.fix.json"
+  },
+  "20": {
+   "clip": "/root/yahir_v5_raw/YS_20.mp4",
+   "words": "/root/yahir_v5_tr/YS_20.fix.json"
+  },
+  "21": {
+   "clip": "/root/yahir_v5_raw/YS_21.mp4",
+   "words": "/root/yahir_v5_tr/YS_21.fix.json"
+  },
+  "22": {
+   "clip": "/root/yahir_v5_raw/YS_22.mp4",
+   "words": "/root/yahir_v5_tr/YS_22.fix.json"
+  },
+  "23": {
+   "clip": "/root/yahir_v5_raw/YS_23.mp4",
+   "words": "/root/yahir_v5_tr/YS_23.fix.json"
+  },
+  "24": {
+   "clip": "/root/yahir_v5_raw/YS_24.mp4",
+   "words": "/root/yahir_v5_tr/YS_24.fix.json"
+  },
+  "25": {
+   "clip": "/root/yahir_v5_raw/YS_25.mp4",
+   "words": "/root/yahir_v5_tr/YS_25.fix.json"
+  }
+ },
+ "tramos": [
+  [
+   "17",
+   1.66,
+   5.5,
+   1,
+   {
+    "z": 1.0,
+    "cx": 0.5,
+    "cy": 0.5
+   }
+  ],
+  [
+   "19",
+   2.69,
+   3.56,
+   1,
+   {
+    "z": 1.36,
+    "cx": 0.588,
+    "cy": 0.501
+   }
+  ],
+  [
+   "19",
+   4.32,
+   9.92,
+   1,
+   {
+    "z": 1.18,
+    "cx": 0.576,
+    "cy": 0.523
+   }
+  ],
+  [
+   "20",
+   0.0,
+   3.2,
+   1,
+   {
+    "z": 1.3,
+    "cx": 0.615,
+    "cy": 0.519
+   }
+  ],
+  [
+   "21",
+   2.7,
+   4.88,
+   1,
+   {
+    "z": 1.0,
+    "cx": 0.5,
+    "cy": 0.5
+   }
+  ],
+  [
+   "21",
+   12.24,
+   16.08,
+   1,
+   {
+    "z": 1.36,
+    "cx": 0.436,
+    "cy": 0.479
+   }
+  ],
+  [
+   "22",
+   0.56,
+   4.5,
+   1,
+   {
+    "z": 1.18,
+    "cx": 0.572,
+    "cy": 0.518
+   }
+  ],
+  [
+   "23",
+   0.96,
+   7.26,
+   1,
+   {
+    "z": 1.3,
+    "cx": 0.588,
+    "cy": 0.517
+   }
+  ],
+  [
+   "24",
+   0.74,
+   5.88,
+   1,
+   {
+    "z": 1.0,
+    "cx": 0.5,
+    "cy": 0.5
+   }
+  ],
+  [
+   "25",
+   0.82,
+   4.0,
+   1,
+   {
+    "z": 1.36,
+    "cx": 0.572,
+    "cy": 0.504
+   }
+  ]
+ ],
+ "acortar": false
+}

@@ -1,0 +1,124 @@
+{
+ "salida": "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/yahir_v5/decants/cortes/decants.mov",
+ "fuentes": {
+  "35": {
+   "clip": "/root/yahir_v5_raw/YS_35.mp4",
+   "words": "/root/yahir_v5_tr/YS_35.fix.json"
+  },
+  "37": {
+   "clip": "/root/yahir_v5_raw/YS_37.mp4",
+   "words": "/root/yahir_v5_tr/YS_37.fix.json"
+  },
+  "38": {
+   "clip": "/root/yahir_v5_raw/YS_38.mp4",
+   "words": "/root/yahir_v5_tr/YS_38.fix.json"
+  },
+  "39": {
+   "clip": "/root/yahir_v5_raw/YS_39.mp4",
+   "words": "/root/yahir_v5_tr/YS_39.fix.json"
+  },
+  "40": {
+   "clip": "/root/yahir_v5_raw/YS_40.mp4",
+   "words": "/root/yahir_v5_tr/YS_40.fix.json"
+  },
+  "41": {
+   "clip": "/root/yahir_v5_raw/YS_41.mp4",
+   "words": "/root/yahir_v5_tr/YS_41.fix.json"
+  },
+  "42": {
+   "clip": "/root/yahir_v5_raw/YS_42.mp4",
+   "words": "/root/yahir_v5_tr/YS_42.fix.json"
+  }
+ },
+ "tramos": [
+  [
+   "35",
+   0.9,
+   5.38,
+   1,
+   {
+    "z": 1.0,
+    "cx": 0.5,
+    "cy": 0.5
+   }
+  ],
+  [
+   "37",
+   1.96,
+   5.78,
+   1,
+   {
+    "z": 1.36,
+    "cx": 0.533,
+    "cy": 0.632
+   }
+  ],
+  [
+   "38",
+   1.2,
+   4.9,
+   1,
+   {
+    "z": 1.18,
+    "cx": 0.531,
+    "cy": 0.576
+   }
+  ],
+  [
+   "39",
+   0.82,
+   5.46,
+   1,
+   {
+    "z": 1.3,
+    "cx": 0.549,
+    "cy": 0.615
+   }
+  ],
+  [
+   "40",
+   0.0,
+   3.86,
+   1,
+   {
+    "z": 1.0,
+    "cx": 0.5,
+    "cy": 0.5
+   }
+  ],
+  [
+   "41",
+   0.54,
+   5.12,
+   1,
+   {
+    "z": 1.36,
+    "cx": 0.5,
+    "cy": 0.397
+   }
+  ],
+  [
+   "42",
+   0.0,
+   3.44,
+   1,
+   {
+    "z": 1.18,
+    "cx": 0.532,
+    "cy": 0.576
+   }
+  ],
+  [
+   "42",
+   3.76,
+   4.66,
+   1,
+   {
+    "z": 1.3,
+    "cx": 0.532,
+    "cy": 0.615
+   }
+  ]
+ ],
+ "acortar": false
+}

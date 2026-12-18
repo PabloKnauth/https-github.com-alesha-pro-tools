@@ -33,8 +33,11 @@ cd $RS && python3 aplicar.py $EST $S/cortes/$N.mov $S/out/$N --nombre yh_$N --pa
   --uniones $S/cortes/$N.uniones.json --voz $S/trab/${N}_voz.wav --esquivar-cara $X > $S/out/${N}_prep.log 2>&1
 python3 $G/subir_claves.py $S/out/$N/props.json $R/mi-reel/public/replica/yh_$N/persona.webm --ancho-max --haar $S/cortes/$N.mov > $S/out/${N}_caras.log
 [ -n "$POSTPY" ] && python3 $POSTPY $S/cortes/$N.words.json --props $S/out/$N/props.json
+[ -n "$SIN_RENDER" ] && { echo "PREPARADO $S/out/$N/props.json"; exit 0; }  # render aparte (p. ej. por trozos: render_trozos.sh)
 while pgrep -f "remotion render|cola7.sh" >/dev/null; do sleep 20; done  # un render pesado a la vez
-cd $R/mi-reel && npx remotion render src/index.ts Replica $S/out/$N/yh_${N}_video.mp4 --props=$S/out/$N/props.json \
+# PUBLIC_DIR=<carpeta>: render con una public mínima (Remotion copia public/ entera en cada render; con 7 GB de replica/ llenó el disco)
+PD=""; if [ -n "$PUBLIC_DIR" ]; then rm -rf "${PUBLIC_DIR:?}/replica/yh_$N"; cp -al $R/mi-reel/public/replica/yh_$N "$PUBLIC_DIR/replica/"; PD="--public-dir=$PUBLIC_DIR"; fi
+cd $R/mi-reel && npx remotion render src/index.ts Replica $S/out/$N/yh_${N}_video.mp4 --props=$S/out/$N/props.json $PD \
   --browser-executable=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell \
   --color-space=bt709 --image-format=png --crf=12 --x264-preset=slow --concurrency=2 > $S/out/${N}_render.log 2>&1
 ffmpeg -y -v error -i $S/out/$N/yh_${N}_video.mp4 -i $S/out/$N/mezcla.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest \
