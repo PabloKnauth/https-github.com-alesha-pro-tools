@@ -6,7 +6,7 @@ S=$1; N=$2; PUB=${3:-}; R=/home/user/https-github.com-alesha-pro-tools
 B=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell
 P=$S/out/$N/props.json; C=$S/out/$N/trozos; mkdir -p "$C"; cd $R/mi-reel
 PD=""; if [ -n "$PUB" ]; then rm -rf "${PUB:?}/replica/yh_$N"; cp -al $R/mi-reel/public/replica/yh_$N "$PUB/replica/"; PD="--public-dir=$PUB"; fi
-NF=$(python3 -c "import json,math;print(math.ceil(json.load(open('$P'))['duration']*30))"); : > "$C/list.txt"
+NF=$(python3 -c "import json,math;print(int(json.load(open('$P'))['duration']*30 + 0.5))"); : > "$C/list.txt"
 for ((s=0; s<NF; s+=200)); do e=$((s+199)); ((e>=NF)) && e=$((NF-1)); f="$C/c_$s.mp4"
   for try in 1 2 3; do [ -s "$f" ] && break
     npx remotion render src/index.ts Replica "$f" --props="$P" $PD --frames=$s-$e --browser-executable=$B --color-space=bt709 \
