@@ -102,3 +102,20 @@ Spec `clientes/yahir/specs/anuncio_navidad.json`, guion `guiones/anuncio_navidad
 - **Audio sin ruido de fondo y parejo**: `yahir_completo.sh` separa la voz con MDX-Net (`scripts/separar_voz.py`) antes de
   `yahir_voice.py`; las pausas pasaron de −37/−41 dB a −42/−60 dB con la voz en −20, y las palabras quedan en ±2 dB. `SIN_SEPARAR=1` lo salta.
 - **Cortes**: nunca dejar una palabra suelta de otra toma ("Y" de IMG_9610 0,15–0,7) pegada a la toma siguiente: se ve como un salto trabado.
+
+### Serie v5 (dic 2026): Top 5 regalos, Visítanos en Malinalco, Decants, 3 cosas emprendiendo
+- **Material**: álbum de Google Photos (hosts `photos.app.goo.gl`, `photos.google.com`, `video-downloads.googleusercontent.com`,
+  `lh3.googleusercontent.com` permitidos). El HTML del álbum trae `["AF1Qip…",["https://lh3…/pw/…"`; `url=dv` da el original
+  (4K HEVC HLG ~97 Mbps): transcodificar a 1440×2560 x264 high10 veryfast CRF 18 conservando las etiquetas HLG.
+- **Flujo**: plan `{"tramos":[[clip, palabra_ini, palabra_fin],…]}` → `scripts/spec_tomas.py` (inicios por envolvente, finales de
+  Whisper +0,12/+0,30, zoom 1/1,36/1,18/1,3 centrado en la cara) → `specs/v5_<n>.json` → `yahir_completo.sh` con `SIN_RECORTE=1
+  SIN_RENDER=1` → `scripts/render_trozos.sh <S> <n> $HOME/pub_v5` (trozos de 200 cuadros: el render de una vez se caía en el
+  cuadro ~350 con "Failed to fetch proxy"). Guiones en `guiones/v5_*.txt`; fotos, tarjetas y efectos en `scripts/v5_post.py`.
+- **Disco**: Remotion copia toda `public/` (7,5 GB) en cada render; usar `PUBLIC_DIR`/tercer argumento con una public mínima de
+  enlaces duros (`yahir/`, `replica/fonts`, `replica/yh_<n>`). Los 404 de fuentes de Paco/Pinky ahí son inofensivos.
+- **Anclas de `v5_post.py`**: Whisper deforma palabras del corte ("Undican", "regreses", "menco"); `t()` hace una segunda pasada
+  aproximada y lo avisa por stderr. No editar un .sh mientras corre (se rompe la cadena): encadenar con scripts aparte.
+- **Fotos**: Canva (generate-image) y ElevenLabs se quedaron sin créditos: reacciones con fotos reales de Pexels (licencia libre,
+  índice `p400k.parquet`) y productos con cuadros de sus propios clips con la LUT (`public/yahir/v5/`, no versionado).
+- Los videos van en bucle: el de emprender termina justo en "estas son las…". Él no dice "Número 4" en el Top 5: va en tarjeta.
+- Palabra dudosa a confirmar: emprender "el trato que les **das**" (Whisper dudó entre "das" y "hace", ~0,7).
