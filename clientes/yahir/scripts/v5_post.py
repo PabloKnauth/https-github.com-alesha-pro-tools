@@ -67,7 +67,7 @@ elif V == "malinalco":
     perf = t({"perfumes", "perfume"}, after=dec, end=True)
     asesoro = t({"asesoro"}, after=perf); va = t({"va"}, after=asesoro, end=True)
     abrimos = t({"abrimos"}, after=va); tarde = t({"tarde"}, after=t({"media"}, after=abrimos), end=True)
-    regre = t({"regalice", "regresaste"}, after=tarde); mando = t({"mando", "manda"}, after=regre); mexico = t({"mexico"}, after=mando, end=True)
+    regre = t({"regalice", "regresaste", "regreses", "regresas"}, after=tarde); mando = t({"mando", "manda", "domando", "lomando"}, after=regre); mexico = t({"mexico", "menco"}, after=mando, end=True)
     vienes = t({"vienes"}, after=mexico)
     card(malin - 0.1, aqui + 0.3, "pin", "Yahir Shop", "Malinalco", ORO, w=480)
     card(estamos - 0.1, centro + 0.4, "pin", "Av. del Panteón y Calle Morelos", "A 5 minutos del centro", CORAL, w=700)
