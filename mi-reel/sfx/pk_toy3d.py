@@ -19,13 +19,16 @@ ap.add_argument("--outdir", required=True)
 ap.add_argument("--res", type=int, default=1080)
 ap.add_argument("--samples", type=int, default=24)
 ap.add_argument("--solo", default="")
+ap.add_argument("--anim", default="", help="montaje.json: anima cada plano (stop-motion) con los tiempos de la voz")
+ap.add_argument("--voz", default="", help="voz.json (tiempos por palabra) para --anim")
+ap.add_argument("--fps", type=int, default=12)
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 PH = os.path.expanduser("~/.cache/polyhaven")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = a.samples; sc.cycles.use_denoising = True
-sc.cycles.max_bounces = 6; sc.cycles.transparent_max_bounces = 4
+sc.cycles.max_bounces = int(os.environ.get("PK_BOUNCES", 6)); sc.cycles.transparent_max_bounces = 4
 sc.render.resolution_x = a.res; sc.render.resolution_y = int(round(a.res * 16 / 9))
 sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"; sc.view_settings.exposure = -0.5
 
@@ -193,7 +196,8 @@ class Personaje:
         s.n = nombre; s.mujer = mujer; s.ropa = ropa; s.pelo = pelo
         s.g = bpy.data.objects.new(nombre, None); sc.collection.objects.link(s.g); s.g.location = pos; s.g.rotation_euler = (0, 0, rot_z)
         g = s.g
-        esfera(nombre + "_torso", 0.3, (0, 0, 1.06), M[ropa], (0.95, 0.8, 1.2), g)
+        s.torso = esfera(nombre + "_torso", 0.3, (0, 0, 1.06), M[ropa], (0.95, 0.8, 1.2), g)
+        s.brillos = []
         suave(caja(nombre + "_piernas", (0.42, 0.3, 0.8), (0, 0, 0.42), M["pantalon"], 0.1, g), 1)
         s.cab = bpy.data.objects.new(nombre + "_cab", None); sc.collection.objects.link(s.cab); s.cab.parent = g; s.cab.location = (0, 0, HZ)
         c = s.cab
@@ -202,7 +206,7 @@ class Personaje:
         s.ojos, s.cejas, s.lagr, s.extra = [], [], [], []
         for lado in (-1, 1):
             s.ojos.append(esfera(f"{nombre}_ojo{lado}", 0.062, (0.12 * lado, -0.29, 0.05), M["negro"], (1, 0.6, 1.2), c))
-            esfera(f"{nombre}_brillo{lado}", 0.018, (0.12 * lado + 0.02, -0.335, 0.085), M["blanco"], padre=c)
+            s.brillos.append(esfera(f"{nombre}_brillo{lado}", 0.018, (0.12 * lado + 0.02, -0.335, 0.085), M["blanco"], padre=c))
             esfera(f"{nombre}_rubor{lado}", 0.05, (0.2 * lado, -0.265, -0.07), M["rubor"], (1, 0.3, 0.6), c)
             s.cejas.append(caja(f"{nombre}_ceja{lado}", (0.095, 0.02, 0.02), (0.12 * lado, -0.3, 0.165), M[pelo], 0.008, c))
             s.lagr.append(esfera(f"{nombre}_lagrima{lado}", 0.03, (0.14 * lado, -0.3, -0.06), M["lagrima"], (0.8, 0.5, 1.6), c))
@@ -232,7 +236,11 @@ class Personaje:
         ver(s.g, d.get("ver", True))
         if not d.get("ver", True): return
         if not hasattr(s, "base"): s.base = (tuple(s.g.location), s.g.rotation_euler.z)
-        s.g.location = d.get("pos", s.base[0]); s.g.rotation_euler.z = math.radians(d["rot"]) if "rot" in d else s.base[1]
+        s.g.location = Vector(d.get("pos", s.base[0])) + Vector((0, 0, d.get("dz", 0.0)))
+        s.g.rotation_euler.z = (math.radians(d["rot"]) if "rot" in d else s.base[1]) + math.radians(d.get("drot", 0.0))
+        s.torso.scale = (0.95 * (2 - d.get("resp", 1.0)) ** 0.5, 0.8, 1.2 * d.get("resp", 1.0))
+        for o in s.ojos: o.scale.z = 1.2 * (0.1 if d.get("parp") else 1.0)
+        for o in s.brillos: o.hide_render = bool(d.get("parp"))
         bpy.context.view_layer.update()
         tipo, alto, giro, sube = EXPR[d.get("expr", "sonrisa")]
         for k, o in s.bocas.items(): o.hide_render = True
@@ -248,6 +256,7 @@ class Personaje:
         if d.get("mira"):
             loc = s.g.matrix_world.inverted() @ Vector(d["mira"]); dz = loc - Vector((0, 0, HZ))
             s.cab.rotation_euler = (max(-0.35, min(0.35, math.atan2(dz.z, -dz.y) * 0.6)), 0, max(-0.6, min(0.6, math.atan2(dz.x, -dz.y) * 0.7)))
+        cd = d.get("cab_d", (0, 0, 0)); s.cab.rotation_euler = tuple(x + y for x, y in zip(s.cab.rotation_euler, cd))
         # brazos como tubos hombro→mano (mano derecha opcional en un punto del mundo)
         for b in s.brazos: bpy.data.objects.remove(b, do_unlink=True)
         s.brazos = []
@@ -281,15 +290,12 @@ r.rotation_euler = (math.radians(60), 0, math.radians(50))
 bpy.ops.object.camera_add(location=(0, -4, 1.6)); cam = act(); sc.camera = cam
 
 # ---------- render de cada pose ----------
-os.makedirs(a.outdir, exist_ok=True)
-solo = set(filter(None, a.solo.split(",")))
-for p in json.load(open(a.plano)):
-    if solo and p["id"] not in solo: continue
+def render(p, ruta):
     ELLA.pose(p.get("ella", {})); EL.pose(p.get("el", {}))
     f = p.get("fr", {})
     ver(ISLA, p.get("isla", False))
     FR.location = f.get("pos", (FX, FY, FZ)); FR.rotation_euler.z = math.radians(f.get("rot", 0))
-    DISP.data.body = f.get("display", "200°C  05")
+    DISP.data.body = f"{int(round(f['temp']))}°C  05" if "temp" in f else f.get("display", "200°C  05")
     CAJON.location = (0, -0.2 * f.get("abierta", 0.0), 0)
     VENT.data.materials[0] = VENT_ON if f.get("luz", True) else VENT_OFF
     for k, objs in CONT.items():
@@ -299,5 +305,24 @@ for p in json.load(open(a.plano)):
     dv = Vector(mira) - Vector(pos); cam.rotation_euler = dv.to_track_quat("-Z", "Y").to_euler()
     cam.data.dof.use_dof = bool(p.get("f")); cam.data.dof.focus_distance = dv.length; cam.data.dof.aperture_fstop = p.get("f") or 8
     bpy.context.view_layer.update()
-    sc.render.filepath = os.path.join(a.outdir, p["id"] + ".png"); bpy.ops.render.render(write_still=True)
-    print("LISTO", p["id"], flush=True)
+    sc.render.filepath = ruta; bpy.ops.render.render(write_still=True)
+
+os.makedirs(a.outdir, exist_ok=True)
+solo = set(filter(None, a.solo.split(",")))
+PLANO = json.load(open(a.plano))
+if not a.anim:
+    for p in PLANO:
+        if solo and p["id"] not in solo: continue
+        render(p, os.path.join(a.outdir, p["id"] + ".png"))
+        print("LISTO", p["id"], flush=True)
+else:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from pk_anim import cuadros
+    for carpeta, n, gen in cuadros(PLANO, json.load(open(a.anim)), json.load(open(a.voz)), a.fps):
+        if solo and carpeta.split("_", 1)[1] not in solo: continue
+        os.makedirs(os.path.join(a.outdir, carpeta), exist_ok=True)
+        for i in range(n):
+            ruta = os.path.join(a.outdir, carpeta, f"{i:04d}.png")
+            if os.path.exists(ruta): continue  # reanudable
+            render(gen(i), ruta)
+        print("LISTO", carpeta, n, flush=True)

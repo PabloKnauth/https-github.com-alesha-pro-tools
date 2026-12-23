@@ -2,50 +2,294 @@
  "dir": "pk/freidora",
  "final": 1.2,
  "shots": [
-  ["s01_ancha", 0, {"z0": 1.0, "z1": 1.12}],
-  ["s02_el", 5, {"z0": 1.05, "z1": 1.15}],
-  ["s03_ella", 13, {"z0": 1.05, "z1": 1.12}],
-  ["s04_ella_mira", 22, {"z0": 1.12, "z1": 1.2}],
-  ["s05_hero", 26, {"z0": 1.0, "z1": 1.1}],
-  ["s06_pollo", 31, {"z0": 1.0, "z1": 1.1}],
-  ["s07_panel", 39, {"z0": 1.0, "z1": 1.12}],
-  ["s08_canasta", 40, {"z0": 1.0, "z1": 1.15}],
-  ["s07_panel", 47, {"z0": 1.15, "z1": 1.25, "x0": 0.04, "x1": -0.04}],
-  ["s10_ventana", 49, {"z0": 1.0, "z1": 1.12}],
-  ["s07_panel", 53, {"z0": 1.1, "z1": 1.18}],
-  ["s12a_60", 55, {"z0": 1.0, "z1": 1.06}],
-  ["s12b_200", 58, {"z0": 1.06, "z1": 1.14, "sacude": 0.3}],
-  ["s13_gag", 59, {"z0": 1.0, "z1": 1.18}],
-  ["s14_confiesa", 25.0, {"z0": 1.05, "z1": 1.12, "sacude": 0.25}],
-  ["s15_triste", 72, {"z0": 1.05, "z1": 1.18}]
+  [
+   "s01_ancha",
+   0,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s02_el",
+   5,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s03_ella",
+   13,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s04_ella_mira",
+   22,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s05_hero",
+   26,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s06_pollo",
+   31,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s07_panel",
+   39,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s08_canasta",
+   40,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s07_panel",
+   47,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s10_ventana",
+   49,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s07_panel",
+   53,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s12a_60",
+   55,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s13_gag",
+   59,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s14_confiesa",
+   71,
+   {
+    "sacude": 0.25,
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ],
+  [
+   "s15_triste",
+   72,
+   {
+    "z0": 1.0,
+    "z1": 1.04
+   }
+  ]
  ],
  "huds": [
-  [26, 31, "FREIDORA DE AIRE", "Oster digital", 0.5, 0.22],
-  [31, 35, "4 L", "capacidad", 0.5, 0.2],
-  [35, 39, "2.3 kg", "pollo entero", 0.5, 0.2],
-  [39, 40, "1300 W", "potencia", 0.5, 0.25],
-  [41, 42, "DIAMONDFORCE", "antiadherente", 0.5, 0.22],
-  [42, 47, "12× MÁS", "resistente a rayaduras", 0.5, 0.22],
-  [47, 49, "10", "programas automáticos", 0.5, 0.3],
-  [49, 53, "LUZ INTERNA", "ventana transparente", 0.5, 0.25],
-  [53, 55, "TÁCTIL", "panel digital", 0.5, 0.25],
-  [56, 58, "60 °C", "mínima", 0.5, 0.25],
-  [58, 59, "200 °C", "máxima", 0.5, 0.25]
+  [
+   26,
+   31,
+   "FREIDORA DE AIRE",
+   "Oster digital",
+   0.5,
+   0.22
+  ],
+  [
+   31,
+   35,
+   "4 L",
+   "capacidad",
+   0.5,
+   0.2
+  ],
+  [
+   35,
+   39,
+   "2.3 kg",
+   "pollo entero",
+   0.5,
+   0.2
+  ],
+  [
+   39,
+   40,
+   "1300 W",
+   "potencia",
+   0.5,
+   0.25
+  ],
+  [
+   41,
+   42,
+   "DIAMONDFORCE",
+   "antiadherente",
+   0.5,
+   0.22
+  ],
+  [
+   42,
+   47,
+   "12× MÁS",
+   "resistente a rayaduras",
+   0.5,
+   0.22
+  ],
+  [
+   47,
+   49,
+   "10",
+   "programas automáticos",
+   0.5,
+   0.3
+  ],
+  [
+   49,
+   53,
+   "LUZ INTERNA",
+   "ventana transparente",
+   0.5,
+   0.25
+  ],
+  [
+   53,
+   55,
+   "TÁCTIL",
+   "panel digital",
+   0.5,
+   0.25
+  ],
+  [
+   56,
+   58,
+   "60 °C",
+   "mínima",
+   0.5,
+   0.25
+  ],
+  [
+   58,
+   59,
+   "200 °C",
+   "máxima",
+   0.5,
+   0.25
+  ]
  ],
  "bubbles": [
-  [1.5, 3.1, "¡Había un tráfico horrible, amor!", 0.55, 0.15, "der"],
-  [4.0, 6.05, "¿Y por dónde te viniste?", 0.45, 0.15, "izq"],
-  [25.05, 26.7, "¡Perdón! ¡Estaba con mis amigos!", 0.6, 0.14, "der"]
+  [
+   6,
+   13,
+   "¡Había un tráfico horrible, amor!",
+   0.55,
+   0.15,
+   "der"
+  ],
+  [
+   15,
+   22,
+   "¿Y por dónde te viniste?",
+   0.45,
+   0.15,
+   "izq"
+  ],
+  [
+   71,
+   76,
+   "¡Perdón! ¡Estaba con mis amigos!",
+   0.6,
+   0.14,
+   "der"
+  ]
  ],
- "taps": [[20.3, 0.62, 0.46]],
- "cta": {"word": 80, "img": "s05_hero", "titulo": "Freidora de aire Oster 4 L", "sub": "10 programas · ventana con luz", "boton": "LINK EN MI PERFIL"},
+ "taps": [
+  [
+   54,
+   0.62,
+   0.46
+  ]
+ ],
+ "cta": {
+  "word": 80,
+  "img": "s05_hero",
+  "titulo": "Freidora de aire Oster 4 L",
+  "sub": "10 programas · ventana con luz",
+  "boton": "LINK EN MI PERFIL"
+ },
  "sfx": [
-  ["cortes", "whoosh_3", -8],
-  ["huds", "pop_1", -6],
-  [23.1, "subida_1", -10],
-  [25.0, "boom_1", -9],
-  [20.3, "click_1", -4],
-  [26.75, "triste_1", -12],
-  [28.6, "ding_1", -6]
- ]
+  [
+   "cortes",
+   "whoosh_3",
+   -8
+  ],
+  [
+   "huds",
+   "pop_1",
+   -6
+  ],
+  [
+   62,
+   "subida_1",
+   -10
+  ],
+  [
+   71,
+   "boom_1",
+   -9
+  ],
+  [
+   54,
+   "click_1",
+   -4
+  ],
+  [
+   76,
+   "triste_1",
+   -12
+  ],
+  [
+   81,
+   "ding_1",
+   -6
+  ]
+ ],
+ "fps_seq": 12
 }

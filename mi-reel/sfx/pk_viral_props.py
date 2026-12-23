@@ -14,16 +14,24 @@ W = V["words"]; DUR = V["duration"] + M.get("final", 1.0)
 def T(x): return W[x]["s"] if isinstance(x, int) else float(x)
 
 pub = os.path.join(R, "public", M["dir"]); os.makedirs(pub, exist_ok=True); os.makedirs(out, exist_ok=True)
-usadas = {s[0] for s in M["shots"]} | {M["cta"]["img"]}
-for n in usadas: shutil.copy(os.path.join(poses, n + ".png"), os.path.join(pub, n + ".png"))
+FPS = M.get("fps_seq")  # con secuencias: poses/<NN_id>/0000.png… (pk_toy3d.py --anim)
+for j, (n, _i, _o) in enumerate(M["shots"]):
+    if FPS:
+        d = os.path.join(pub, f"{j:02d}_{n}"); shutil.rmtree(d, ignore_errors=True); shutil.copytree(os.path.join(poses, f"{j:02d}_{n}"), d)
+    else: shutil.copy(os.path.join(poses, n + ".png"), os.path.join(pub, n + ".png"))
+cta_src = next((f"{j:02d}_{n}" for j, (n, _i, _o) in enumerate(M["shots"]) if n == M["cta"]["img"]), None) if FPS else None
+if cta_src: shutil.copy(os.path.join(poses, cta_src, "0000.png"), os.path.join(pub, M["cta"]["img"] + ".png"))
+else: shutil.copy(os.path.join(poses, M["cta"]["img"] + ".png"), os.path.join(pub, M["cta"]["img"] + ".png"))
 
 shots = []
 for i, (img, ini, o) in enumerate(M["shots"]):
     fin = T(M["shots"][i + 1][1]) if i + 1 < len(M["shots"]) else DUR
-    shots.append({"img": f"{M['dir']}/{img}.png", "s": round(T(ini), 3), "e": round(fin, 3), **o})
+    sh = {"img": f"{M['dir']}/{img}.png", "s": round(T(ini), 3), "e": round(fin, 3), **o}
+    if FPS: sh.update({"seq": f"{M['dir']}/{i:02d}_{img}", "n": len(os.listdir(os.path.join(poses, f"{i:02d}_{img}"))), "fps": FPS})
+    shots.append(sh)
 huds = [{"s": round(T(a), 3), "e": round(T(b), 3), "text": t, "sub": sub, "x": x, "y": y} for a, b, t, sub, x, y in M["huds"]]
-bubbles = [{"s": a, "e": b, "text": t, "x": x, "y": y, "cola": c} for a, b, t, x, y, c in M["bubbles"]]
-taps = [{"s": s, "x": x, "y": y} for s, x, y in M.get("taps", [])]
+bubbles = [{"s": round(T(a), 3), "e": round(T(b), 3), "text": t, "x": x, "y": y, "cola": c} for a, b, t, x, y, c in M["bubbles"]]
+taps = [{"s": round(T(s), 3), "x": x, "y": y} for s, x, y in M.get("taps", [])]
 c = M["cta"]; cta = {"s": round(T(c["word"]), 3), "img": f"{M['dir']}/{c['img']}.png", "titulo": c["titulo"], "sub": c["sub"], "boton": c["boton"]}
 props = {"duration": round(DUR, 3), "words": [{"w": w["w"], "s": w["s"], "e": w["e"]} for w in W], "shots": shots,
          "huds": huds, "bubbles": bubbles, "taps": taps, "cta": cta}
