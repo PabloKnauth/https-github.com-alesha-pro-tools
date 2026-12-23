@@ -40,3 +40,13 @@ analizadas (4 grabaciones de Reels, 26–73 s; transcripciones y hojas en el scr
   personajes que escalan (panadero, alcalde, novios, perro) → misterio o antagonista → giro y final abierto en bucle.
 - Personajes 3D estilo juguete/arcilla o de bloques genéricos (no copiar Roblox ni otras marcas), subtítulo de una palabra al centro
   (blanco/amarillo con contorno negro), corte cada 1–1,5 s.
+
+### Flujo gratuito probado (freidora Oster, dic 2026)
+1. `mi-reel/sfx/pk_toy3d.py --plano clientes/pablo-knauth/viral/<prod>/plano.json --outdir <dir> --res 1080 --samples 24`
+   (Cycles CPU ≈ 4–5 min por pose; probar antes con `--res 360 --samples 10`). Tomas con `"isla": true` ponen una isla de cocina;
+   `fr.pos/rot` mueve el producto; personajes con `pos/rot` (miran hacia (sinθ, −cosθ)). Sin logos de marca en el 3D.
+2. Voz: `paco_voz.py guion_hablado.txt <out> --voz kokoro:ef_dora --speed 1.15 --pausa 0.08 --display display.json`
+   (guion escrito como se pronuncia: "Dáimond Fors", "Óster"; `display.json` lo devuelve a "DiamondForce", "4 litros").
+3. `pk_viral_props.py montaje.json voz.json voz.wav <poses> <out>` → props + mezcla (efectos solo myinstants); en montaje.json
+   los enteros son índices de palabra y los decimales segundos. Render `PKViral` con bt709 y unir audio.
+- Datos del producto: solo de las capturas del anuncio que manda el usuario (Mercado Libre bloquea bots).
