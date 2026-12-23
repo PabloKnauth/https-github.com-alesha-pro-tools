@@ -9,3 +9,7 @@ Tomas animadas a 12 fps (720×1280) que se reutilizan en TODOS los productos; po
 3. Armar: `python3 -I pk_lib.py <lib> <anim_lib> <anim_freidora>`
 4. Por producto: `pk_recorte.py foto.jpg foto_cut.png` (fotos de fondo blanco) y
    `python3 -I pk_rapido.py ../../clientes/pablo-knauth/viral/<id>/producto.json --lib <lib> --out <dir>` (≈2 min + voz).
+
+**Respaldo (23 dic 2026):** Drive del usuario, carpeta privada "Respaldo PK - Biblioteca plantilla rápida (privado)"
+(id `1qppkhI1wpZYJbFl3Kldh8rz6hPzEZOwt`), archivo `pk_biblioteca_rapida.tar` (id `1FqsesoyjK9lgk1vcFMxV7zZzNEGJiipt`, md5
+2dec363fcdf889438645b1f7b50bab9e) = carpeta `pk_libr` ya armada (pasos 1–3). Bajar y `tar -xf` en vez de re-renderizar.
