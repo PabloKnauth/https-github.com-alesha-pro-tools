@@ -12,7 +12,7 @@ if (typeof window !== "undefined" && !window.__pkFonts) {
 }
 
 export type PKWord = { w: string; s: number; e: number };
-export type PKShot = { img: string; s: number; e: number; z0?: number; z1?: number; x0?: number; x1?: number; y0?: number; y1?: number; sacude?: number };
+export type PKShot = { img: string; seq?: string; n?: number; fps?: number; s: number; e: number; z0?: number; z1?: number; x0?: number; x1?: number; y0?: number; y1?: number; sacude?: number };
 export type PKHud = { text: string; s: number; e: number; x?: number; y?: number; sub?: string };
 export type PKBubble = { text: string; s: number; e: number; x?: number; y?: number; cola?: "izq" | "der" };
 export type PKTap = { s: number; x: number; y: number };
@@ -33,7 +33,7 @@ const Shot: React.FC<{ s: PKShot; t: number }> = ({ s, t }) => {
   const sh = s.sacude ? Math.sin(t * 70) * s.sacude * 14 : 0;
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      <Img src={staticFile(s.img)} style={{ width: "100%", height: "100%", objectFit: "cover",
+      <Img src={staticFile(s.seq ? `${s.seq}/${String(Math.min((s.n ?? 1) - 1, Math.max(0, Math.floor((t - s.s) * (s.fps ?? 12) + 1e-6)))).padStart(4, "0")}.png` : s.img)} style={{ width: "100%", height: "100%", objectFit: "cover",
         transform: `translate(${x * 100 + sh}%, ${y * 100}%) scale(${z * pop})` }} />
     </AbsoluteFill>
   );
