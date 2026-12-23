@@ -27,6 +27,7 @@ ap.add_argument("out")
 ap.add_argument("--voz", default="es_MX-claude-high")
 ap.add_argument("--speed", type=float, default=0.8, help="length-scale de Piper (<1 = más rápido)")
 ap.add_argument("--pausa", type=float, default=0.22)
+ap.add_argument("--display", default="", help="json [[forma hablada, texto en pantalla], ...] extra (otros clientes)")
 a = ap.parse_args()
 
 DISPLAY = [
@@ -37,6 +38,7 @@ DISPLAY = [
     ("novecientos veinticinco", ".925"),
     ("pe hache", "pH"),
 ]
+if a.display: DISPLAY = [tuple(x) for x in json.load(open(a.display, encoding="utf-8"))] + DISPLAY
 
 
 def norm(w):

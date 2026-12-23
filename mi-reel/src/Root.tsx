@@ -16,6 +16,7 @@ import { calcPinky, PinkyAd, PinkyProps } from "./PinkyAd";
 import { calcGJ, GJProps, GrupoJoyero } from "./GrupoJoyero";
 import { calcYahir, YahirProps, YahirShop } from "./YahirShop";
 import { calcReplica, Replica, ReplicaProps } from "./Replica";
+import { calcPK, PKViral, PKProps } from "./PKViral";
 import { calcGarceRitmo, GarceRitmo, GRProps } from "./GarceRitmo";
 
 export const RemotionRoot: React.FC = () => {
@@ -166,6 +167,8 @@ export const RemotionRoot: React.FC = () => {
       />
       <Composition id="PacoPlata" component={PacoPlata} calculateMetadata={calcPaco} durationInFrames={300} fps={30} width={1080} height={1920}
         defaultProps={{ voz: "", duration: 10, words: [], heroes: [], widgets: [], chapters: [], tags: [] } as PacoProps} />
+      <Composition id="PKViral" component={PKViral} calculateMetadata={calcPK} durationInFrames={300} fps={30} width={1080} height={1920}
+        defaultProps={{ duration: 10, words: [], shots: [], huds: [], bubbles: [], taps: [] } as PKProps} />
     </>
   );
 };
