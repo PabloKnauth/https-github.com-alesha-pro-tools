@@ -29,3 +29,14 @@ Estilo definido por el usuario con dos imágenes de referencia; respetalo en tod
 - Plantilla: `mi-reel/src/PabloKnauth.tsx`. Efectos de sonido de papelería: `mi-reel/sfx/pablo_sfx.py`.
 - Whisper oye "Knauth" como "Klauth" y "Claude" como "Klauth"/"cloud"; "prompts, skills y guías" sale mal.
   Pasá esos términos en `initial_prompt` y confirmá con el usuario las frases dudosas.
+
+## Serie viral 3D (dic 2026, en definición)
+Pablo quiere videos virales para su canal con productos de Mercado Libre (links de afiliado) y datos en tendencia. Referencias
+analizadas (4 grabaciones de Reels, 26–73 s; transcripciones y hojas en el scratchpad `refs_pk/`, no versionadas):
+- **Fórmula A, "producto absurdo"** (2 refs, 26–29 s, ~205 palabras/min): consejo de pareja ("Si tu novio…, lo recomendable es…")
+  → "y no agarrar un [producto] con [5–8 especificaciones de la ficha, una por plano de ~1 s con etiqueta tipo HUD: 32 cm, 3,6 kg,
+  110 000 rpm]" → uso absurdo/slapstick → remate fijo "Ya que si no, te quedas sin novio" → CTA (mándaselo a tu amiga / link del perfil).
+- **Fórmula B, "pueblo absurdo"** (2 refs, 37–73 s): "¡Pueblo! / En esta ciudad…" + regla imposible → estribillo que se repite con
+  personajes que escalan (panadero, alcalde, novios, perro) → misterio o antagonista → giro y final abierto en bucle.
+- Personajes 3D estilo juguete/arcilla o de bloques genéricos (no copiar Roblox ni otras marcas), subtítulo de una palabra al centro
+  (blanco/amarillo con contorno negro), corte cada 1–1,5 s.
