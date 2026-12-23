@@ -1,0 +1,122 @@
+{
+ "id": "freidora_oster_rapida",
+ "dir": "pk/r_freidora",
+ "frases": [
+  "Si tu novio llega tarde y te dice que fue por el tráfico, lo más recomendable es preguntarle por dónde se vino.",
+  "Y no agarrar una freidora de aire Óster de cuatro litros, donde cabe un pollo entero de dos kilos trescientos, mil trescientos watts, recubrimiento Dáimond Fors, doce veces más resistente a rayaduras, diez programas automáticos, ventana con luz interna, pantalla táctil, de sesenta a doscientos grados, y meterle el celular en el programa de papas fritas hasta que confiese.",
+  "Ya que si no, te quedas sin novio.",
+  "El link está en mi perfil."
+ ],
+ "display": [
+  [
+   "cuatro litros",
+   "4 litros"
+  ],
+  [
+   "dos kilos trescientos",
+   "2.3 kg"
+  ],
+  [
+   "mil trescientos watts",
+   "1300 watts"
+  ],
+  [
+   "dáimond fors",
+   "DiamondForce"
+  ],
+  [
+   "doce veces",
+   "12 veces"
+  ],
+  [
+   "diez programas",
+   "10 programas"
+  ],
+  [
+   "sesenta",
+   "60"
+  ],
+  [
+   "doscientos grados",
+   "200 grados"
+  ],
+  [
+   "óster",
+   "Oster"
+  ]
+ ],
+ "producto": {
+  "palabra": "freidora",
+  "fotos": [
+   "/tmp/claude-0/-home-user-https-github-com-alesha-pro-tools/0949fc31-48f8-5558-be33-abcffc0b4ee5/scratchpad/pk_rp/freidora_cut.png"
+  ],
+  "ancho_m": 0.3
+ },
+ "sub_nombre": "Oster digital",
+ "specs": [
+  {
+   "en": "4 litros",
+   "text": "4 L",
+   "sub": "capacidad"
+  },
+  {
+   "en": "2.3 kg",
+   "text": "2.3 kg",
+   "sub": "pollo entero"
+  },
+  {
+   "en": "1300 watts",
+   "text": "1300 W",
+   "sub": "potencia"
+  },
+  {
+   "en": "DiamondForce",
+   "text": "DIAMONDFORCE",
+   "sub": "recubrimiento"
+  },
+  {
+   "en": "12 veces",
+   "text": "12× MÁS",
+   "sub": "resistente a rayaduras"
+  },
+  {
+   "en": "10 programas",
+   "text": "10",
+   "sub": "programas automáticos"
+  },
+  {
+   "en": "ventana",
+   "text": "LUZ INTERNA",
+   "sub": "ventana transparente"
+  },
+  {
+   "en": "pantalla",
+   "text": "TÁCTIL",
+   "sub": "pantalla"
+  },
+  {
+   "en": "60",
+   "text": "60–200 °C",
+   "sub": "temperatura"
+  }
+ ],
+ "gag": "meterle",
+ "burbujas": [
+  {
+   "desde": 6,
+   "hasta": 13,
+   "text": "¡Había un tráfico horrible, amor!",
+   "quien": "el"
+  },
+  {
+   "desde": 15,
+   "hasta": 22,
+   "text": "¿Y por dónde te viniste?",
+   "quien": "ella"
+  }
+ ],
+ "cta": {
+  "titulo": "Freidora de aire Oster 4 L",
+  "sub": "10 programas · ventana con luz"
+ }
+}

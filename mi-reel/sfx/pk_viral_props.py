@@ -32,7 +32,7 @@ for i, (img, ini, o) in enumerate(M["shots"]):
 huds = [{"s": round(T(a), 3), "e": round(T(b), 3), "text": t, "sub": sub, "x": x, "y": y} for a, b, t, sub, x, y in M["huds"]]
 bubbles = [{"s": round(T(a), 3), "e": round(T(b), 3), "text": t, "x": x, "y": y, "cola": c} for a, b, t, x, y, c in M["bubbles"]]
 taps = [{"s": round(T(s), 3), "x": x, "y": y} for s, x, y in M.get("taps", [])]
-c = M["cta"]; cta = {"s": round(T(c["word"]), 3), "img": f"{M['dir']}/{c['img']}.png", "titulo": c["titulo"], "sub": c["sub"], "boton": c["boton"]}
+c = M["cta"]; cta = {"s": round(T(c["word"]), 3), "img": f"{M['dir']}/{c['img']}.png", "titulo": c["titulo"], "sub": c["sub"], "boton": c["boton"], **({"contain": True} if c.get("contain") else {})}
 props = {"duration": round(DUR, 3), "words": [{"w": w["w"], "s": w["s"], "e": w["e"]} for w in W], "shots": shots,
          "huds": huds, "bubbles": bubbles, "taps": taps, "cta": cta}
 json.dump(props, open(os.path.join(out, "props.json"), "w"), ensure_ascii=False, indent=1)

@@ -12,17 +12,49 @@ if (typeof window !== "undefined" && !window.__pkFonts) {
 }
 
 export type PKWord = { w: string; s: number; e: number };
-export type PKShot = { img: string; seq?: string; n?: number; fps?: number; s: number; e: number; z0?: number; z1?: number; x0?: number; x1?: number; y0?: number; y1?: number; sacude?: number };
+// prod: foto recortada de un producto real pegada en la escena (plantilla rápida). ancla[i] = [u, v, ancho de 1 m] por cuadro
+// (pk_toy3d.py "ancla"), w = ancho real del producto en m; sin ancla usa x, y (base, 0..1) y a (ancho en fracción de pantalla).
+export type PKProd = { img: string; w?: number; ancla?: number[][]; x?: number; y?: number; a?: number; mov?: "entra" | "giro" | "flota" | "zoom"; brillo?: boolean };
+export type PKShot = { img: string; seq?: string; n?: number; fps?: number; loop?: boolean; prod?: PKProd; s: number; e: number; z0?: number; z1?: number; x0?: number; x1?: number; y0?: number; y1?: number; sacude?: number };
 export type PKHud = { text: string; s: number; e: number; x?: number; y?: number; sub?: string };
 export type PKBubble = { text: string; s: number; e: number; x?: number; y?: number; cola?: "izq" | "der" };
 export type PKTap = { s: number; x: number; y: number };
-export type PKCta = { s: number; img: string; titulo: string; sub: string; boton: string };
+export type PKCta = { s: number; img: string; titulo: string; sub: string; boton: string; contain?: boolean };
 export type PKProps = { duration: number; words: PKWord[]; shots: PKShot[]; huds: PKHud[]; bubbles: PKBubble[]; taps: PKTap[]; cta?: PKCta };
 
 export const calcPK = ({ props }: { props: PKProps }) => ({ durationInFrames: Math.max(1, Math.round(props.duration * 30)) });
 
 const AMARILLO = "#f7c12e";
 const FONT = "PKSans, sans-serif";
+
+const cuadro = (s: PKShot, t: number) => {
+  const n = s.n ?? 1, i = Math.max(0, Math.floor((t - s.s) * (s.fps ?? 12) + 1e-6));
+  if (!s.loop || n < 2) return Math.min(n - 1, i);
+  const per = 2 * (n - 1), k = i % per; return k < n ? k : per - k;  // ida y vuelta
+};
+
+const Producto: React.FC<{ p: PKProd; t: number; t0: number; idx: number }> = ({ p, t, t0, idx }) => {
+  const { fps } = useVideoConfig();
+  const an = p.ancla?.[Math.min(idx, (p.ancla?.length ?? 1) - 1)];
+  const u = an ? an[0] : p.x ?? 0.5, v = an ? an[1] : p.y ?? 0.8, a = an ? an[2] * (p.w ?? 0.3) : p.a ?? 0.6;
+  const d = t - t0;
+  let tr = "", op = 1;
+  if (p.mov === "entra") { const k = spring({ frame: d * fps, fps, config: { damping: 9, stiffness: 160 } }); tr = `translateY(${(1 - k) * -120}%) scaleY(${0.9 + 0.1 * k})`; op = Math.min(1, d * 8); }
+  else if (p.mov === "giro") tr = `perspective(1400px) rotateY(${Math.sin(d * 2.2) * 16}deg)`;
+  else if (p.mov === "flota") tr = `translateY(${-4 - Math.sin(d * 3) * 3}%) rotate(${Math.sin(d * 2) * 2}deg)`;
+  else if (p.mov === "zoom") tr = `scale(${1 + 0.12 * Math.min(1, d / 2)})`;
+  const barrido = ((d * 0.7) % 1.6) * 100 - 30;
+  return (
+    <div style={{ position: "absolute", left: `${u * 100}%`, top: `${v * 100}%`, width: `${a * 100}%`, transform: "translate(-50%, -100%)", opacity: op }}>
+      <div style={{ position: "absolute", left: "8%", right: "8%", bottom: "-3%", height: "9%", borderRadius: "50%", background: "rgba(0,0,0,0.45)", filter: "blur(14px)" }} />
+      <div style={{ position: "relative", transform: tr, transformOrigin: "50% 100%" }}>
+        <Img src={staticFile(p.img)} style={{ width: "100%", display: "block", filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.35))" }} />
+        {p.brillo !== false ? <div style={{ position: "absolute", inset: 0, WebkitMaskImage: `url(${staticFile(p.img)})`, WebkitMaskSize: "100% 100%",
+          background: `linear-gradient(105deg, transparent ${barrido}%, rgba(255,255,255,0.55) ${barrido + 8}%, transparent ${barrido + 16}%)` }} /> : null}
+      </div>
+    </div>
+  );
+};
 
 const Shot: React.FC<{ s: PKShot; t: number }> = ({ s, t }) => {
   const p = Math.min(1, Math.max(0, (t - s.s) / Math.max(0.01, s.e - s.s)));
@@ -31,10 +63,13 @@ const Shot: React.FC<{ s: PKShot; t: number }> = ({ s, t }) => {
   const pop = 1 + 0.06 * Math.max(0, 1 - (t - s.s) / 0.18);  // golpe de entrada en cada corte
   const x = (s.x0 ?? 0) + ((s.x1 ?? 0) - (s.x0 ?? 0)) * ease, y = (s.y0 ?? 0) + ((s.y1 ?? 0) - (s.y0 ?? 0)) * ease;
   const sh = s.sacude ? Math.sin(t * 70) * s.sacude * 14 : 0;
+  const idx = cuadro(s, t);
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
-      <Img src={staticFile(s.seq ? `${s.seq}/${String(Math.min((s.n ?? 1) - 1, Math.max(0, Math.floor((t - s.s) * (s.fps ?? 12) + 1e-6)))).padStart(4, "0")}.png` : s.img)} style={{ width: "100%", height: "100%", objectFit: "cover",
-        transform: `translate(${x * 100 + sh}%, ${y * 100}%) scale(${z * pop})` }} />
+      <AbsoluteFill style={{ transform: `translate(${x * 100 + sh}%, ${y * 100}%) scale(${z * pop})` }}>
+        <Img src={staticFile(s.seq ? `${s.seq}/${String(idx).padStart(4, "0")}.png` : s.img)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        {s.prod ? <Producto p={s.prod} t={t} t0={s.s} idx={idx} /> : null}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
@@ -85,7 +120,7 @@ const Cta: React.FC<{ c: PKCta; t: number; fps: number }> = ({ c, t, fps }) => {
     <AbsoluteFill style={{ background: `rgba(10,10,12,${0.55 * Math.min(1, sc)})`, alignItems: "center", justifyContent: "center" }}>
       <div style={{ transform: `scale(${sc})`, width: 760, background: "#141416", borderRadius: 56, padding: "56px 48px", textAlign: "center",
         border: `6px solid ${AMARILLO}`, boxShadow: "0 30px 80px rgba(0,0,0,0.6)" }}>
-        <Img src={staticFile(c.img)} style={{ width: 520, height: 520, objectFit: "cover", borderRadius: 36 }} />
+        <Img src={staticFile(c.img)} style={{ width: 520, height: 520, objectFit: c.contain ? "contain" : "cover", borderRadius: 36, background: c.contain ? "#fff" : undefined, padding: c.contain ? 24 : 0, boxSizing: "border-box" }} />
         <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 62, color: "#fff", marginTop: 34, lineHeight: 1.05 }}>{c.titulo}</div>
         <div style={{ fontFamily: FONT, fontWeight: 700, fontSize: 36, color: "#bbb", marginTop: 12 }}>{c.sub}</div>
         <div style={{ display: "inline-block", marginTop: 36, background: AMARILLO, color: "#111", borderRadius: 999, padding: "22px 70px",

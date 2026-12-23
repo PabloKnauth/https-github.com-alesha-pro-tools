@@ -7,7 +7,10 @@ Renderiza fotogramas clave (poses) que luego anima Remotion (empuje de cámara, 
 plano.json: [{"id":"s01","cam":[[x,y,z],[mx,my,mz],lente],"f":2.8,
               "ella":{"expr":"sonrisa|habla|o|triste|enojo|picara","mira":[x,y,z],"mano_d":[x,y,z],"tel":true,"ver":true},
               "el":{...igual...,"sudor":true},
-              "fr":{"display":"200°C  05","abierta":0.0,"luz":true,"contenido":"vacio|papas|tel|pollo","dedo":false,"brillo":false}}]
+              "fr":{"display":"200°C  05","abierta":0.0,"luz":true,"contenido":"vacio|papas|tel|pollo","dedo":false,"brillo":false,"ver":true},
+              "ancla":[x,y,z], "transparente":false}]
+"ancla" (con --anim) escribe <carpeta>.ancla.json: por cuadro [u, v, ancho de 1 m en pantalla] para pegar encima en 2D
+la foto recortada de un producto real (plantilla rápida, pk_rapido.py). "fr":{"ver":false} quita la freidora 3D.
 """
 import argparse, json, math, os, sys
 import bpy
@@ -290,10 +293,11 @@ r.rotation_euler = (math.radians(60), 0, math.radians(50))
 bpy.ops.object.camera_add(location=(0, -4, 1.6)); cam = act(); sc.camera = cam
 
 # ---------- render de cada pose ----------
-def render(p, ruta):
+def colocar(p):
     ELLA.pose(p.get("ella", {})); EL.pose(p.get("el", {}))
     f = p.get("fr", {})
-    ver(ISLA, p.get("isla", False))
+    ver(ISLA, p.get("isla", False)); ver(FR, f.get("ver", True))
+    sc.render.film_transparent = bool(p.get("transparente", False))
     FR.location = f.get("pos", (FX, FY, FZ)); FR.rotation_euler.z = math.radians(f.get("rot", 0))
     DISP.data.body = f"{int(round(f['temp']))}°C  05" if "temp" in f else f.get("display", "200°C  05")
     CAJON.location = (0, -0.2 * f.get("abierta", 0.0), 0)
@@ -305,7 +309,16 @@ def render(p, ruta):
     dv = Vector(mira) - Vector(pos); cam.rotation_euler = dv.to_track_quat("-Z", "Y").to_euler()
     cam.data.dof.use_dof = bool(p.get("f")); cam.data.dof.focus_distance = dv.length; cam.data.dof.aperture_fstop = p.get("f") or 8
     bpy.context.view_layer.update()
-    sc.render.filepath = ruta; bpy.ops.render.render(write_still=True)
+
+def render(p, ruta):
+    colocar(p); sc.render.filepath = ruta; bpy.ops.render.render(write_still=True)
+
+def ancla(punto):
+    """[u, v, s]: posición en pantalla (0..1, origen arriba-izq.) del punto y ancho en pantalla de 1 m a esa distancia."""
+    from bpy_extras.object_utils import world_to_camera_view
+    P = Vector(punto); der = cam.matrix_world.to_quaternion() @ Vector((1, 0, 0))
+    a0 = world_to_camera_view(sc, cam, P); a1 = world_to_camera_view(sc, cam, P + der)
+    return [round(a0.x, 4), round(1 - a0.y, 4), round(a1.x - a0.x, 4)]
 
 os.makedirs(a.outdir, exist_ok=True)
 solo = set(filter(None, a.solo.split(",")))
@@ -321,8 +334,12 @@ else:
     for carpeta, n, gen in cuadros(PLANO, json.load(open(a.anim)), json.load(open(a.voz)), a.fps):
         if solo and carpeta.split("_", 1)[1] not in solo: continue
         os.makedirs(os.path.join(a.outdir, carpeta), exist_ok=True)
+        anclas = []
         for i in range(n):
-            ruta = os.path.join(a.outdir, carpeta, f"{i:04d}.png")
-            if os.path.exists(ruta): continue  # reanudable
-            render(gen(i), ruta)
+            ruta = os.path.join(a.outdir, carpeta, f"{i:04d}.png"); p = gen(i)
+            if os.path.exists(ruta):  # reanudable
+                if p.get("ancla"): colocar(p)
+            else: render(p, ruta)
+            if p.get("ancla"): anclas.append(ancla(p["ancla"]))
+        if anclas: json.dump(anclas, open(os.path.join(a.outdir, carpeta + ".ancla.json"), "w"))
         print("LISTO", carpeta, n, flush=True)
