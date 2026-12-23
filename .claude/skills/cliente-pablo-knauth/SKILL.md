@@ -50,3 +50,12 @@ analizadas (4 grabaciones de Reels, 26–73 s; transcripciones y hojas en el scr
 3. `pk_viral_props.py montaje.json voz.json voz.wav <poses> <out>` → props + mezcla (efectos solo myinstants); en montaje.json
    los enteros son índices de palabra y los decimales segundos. Render `PKViral` con bt709 y unir audio.
 - Datos del producto: solo de las capturas del anuncio que manda el usuario (Mercado Libre bloquea bots).
+
+### v2 (feedback: voz más natural, más movimiento) — APROBAR ESTE MODO POR DEFECTO
+- **Voz**: sintetizar frases COMPLETAS (no cortar por comas: suena entrecortado), Kokoro `ef_dora` a velocidad 1.1, `--pausa 0.25`;
+  `guion_hablado.txt` en palabras habladas + `display.json` (`paco_voz.py --display`) para mostrar cifras escritas.
+- **Animación real a 12 fps**: `PK_BOUNCES=4 pk_toy3d.py --plano … --anim montaje.json --voz voz.json --res 720 --samples 8`
+  (≈11 s/cuadro, ~400 cuadros ≈ 75 min; reanuda si se corta). `pk_anim.py`: claves `"k":[{"t":0..1, ella/el/fr/cam}]` por toma,
+  cámara automática (`mov`, `orbita`), vida idle (respira, balanceo, parpadeo, `flap` de boca, `tiembla`, `salta`).
+  `montaje.json` con `"fps_seq": 12` → Remotion reproduce las secuencias escaladas a 1080.
+- Máster: medir la mezcla tras mux y compensar ganancia + `alimiter=limit=0.8:level=false` (≈ −14,7 LUFS, pico −1,4 dBTP).
