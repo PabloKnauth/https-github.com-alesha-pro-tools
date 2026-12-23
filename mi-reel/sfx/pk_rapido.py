@@ -12,6 +12,7 @@ producto.json:
  "frases": ["Si tu novio llega tarde …", "Y no agarrar una freidora … hasta que confiese.", "Ya que si no, te quedas sin novio.",
             "El link está en mi perfil."],            # 4 frases: gancho, producto+absurdo, remate, CTA (escritas como se pronuncian)
  "display": [["cuatro litros", "4 litros"], …],         # forma hablada → texto en pantalla
+ "nombre_hud": "FREIDORA DE AIRE", "sub_nombre": "Oster digital",   # etiqueta al nombrar el producto (opcional)
  "producto": {"palabra": "freidora", "fotos": ["a_cut.png", …], "ancho_m": 0.3},   # fotos YA recortadas (PNG con alfa)
  "specs": [{"en": "4 litros", "text": "4 L", "sub": "capacidad"}, …],             # "en" = palabra (en pantalla) donde aparece
  "gag": "meterle",                                      # palabra donde empieza el uso absurdo
@@ -72,18 +73,18 @@ for i in (range(1, ini_frase[1]) if not b0 else []):
 # frase 2: ella mira → producto (entra) → especificaciones → gag
 toma("lib_mira", ini_frase[1])
 ip = buscar(P["producto"]["palabra"], ini_frase[1])
-toma("lib_isla", ip, prod=prod("lib_isla", 0, mov="entra"))
+toma("lib_isla", ip, prod=prod("lib_isla", 0, mov="entra"), sub_y=0.84)
 ig = buscar(P["gag"], ip)
 huds, movs, fondos = [], ["giro", "flota", "zoom"], ["lib_isla", "lib_isla2"]
 nombre_fin = buscar(P["specs"][0]["en"], ip) if P["specs"] else ig
-huds.append([ip, nombre_fin, P["cta"]["titulo"].upper()[:22], P.get("sub_nombre", ""), 0.5, 0.2])
+huds.append([ip, nombre_fin, P.get("nombre_hud", " ".join(P["cta"]["titulo"].split()[:3])).upper(), P.get("sub_nombre", ""), 0.5, 0.2])
 pos, t_corte = ip, W[ip]["s"]
 for k, sp in enumerate(P["specs"]):
     i = buscar(sp["en"], pos); pos = i + 1
     fin = buscar(P["specs"][k + 1]["en"], pos) if k + 1 < len(P["specs"]) else ig
     huds.append([i, fin, sp["text"], sp.get("sub", ""), 0.5, 0.2 if k % 2 == 0 else 0.24])
     if W[i]["s"] - t_corte >= 1.2:  # no cortar más seguido que 1.2 s
-        lib = fondos[sum(1 for x in shots if x[0].startswith("lib_isla")) % 2]; toma(lib, i, prod=prod(lib, k + 1, mov=movs[k % 3])); t_corte = W[i]["s"]
+        lib = fondos[sum(1 for x in shots if x[0].startswith("lib_isla")) % 2]; toma(lib, i, prod=prod(lib, k + 1, mov=movs[k % 3]), sub_y=0.84); t_corte = W[i]["s"]
 toma("lib_gag", ig, prod=prod("lib_gag", 0), sacude=0.15)
 # remate: él confiesa → ella triste ; CTA
 ic = max(ig + 1, ini_frase[2] - 2)

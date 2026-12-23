@@ -59,3 +59,12 @@ analizadas (4 grabaciones de Reels, 26–73 s; transcripciones y hojas en el scr
   cámara automática (`mov`, `orbita`), vida idle (respira, balanceo, parpadeo, `flap` de boca, `tiembla`, `salta`).
   `montaje.json` con `"fps_seq": 12` → Remotion reproduce las secuencias escaladas a 1080.
 - Máster: medir la mezcla tras mux y compensar ganancia + `alimiter=limit=0.8:level=false` (≈ −14,7 LUFS, pico −1,4 dBTP).
+
+### Plantilla RÁPIDA (dic 2026) — para volumen (varios videos al día)
+- `pk_rapido.py producto.json --lib <lib> --out <dir>`: voz → montaje automático por palabras → props → Remotion → −14 LUFS,
+  ≈2 min por video + voz. Reutiliza la biblioteca (`clientes/pablo-knauth/viral/_lib/LEEME.md`) y pega la FOTO REAL del producto
+  recortada (`pk_recorte.py`, fondo blanco) anclada a la isla de la cocina (`"ancla"` en pk_toy3d → `.ancla.json`), con sombra,
+  brillo y movimiento (`entra`, `giro`, `flota`, `zoom`). Ejemplo: `clientes/pablo-knauth/viral/r_freidora/producto.json`.
+- La biblioteca vive en el scratchpad (no se versiona): si se pierde, regenerarla (≈45 min) o pedir respaldo en Drive.
+- Datos de productos: API oficial de Mercado Libre con la app "PK Tendencias" del usuario (client_credentials; en validación
+  al 23 dic 2026). La página web de ML pide login desde la nube; no usar scraping.

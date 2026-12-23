@@ -15,7 +15,7 @@ export type PKWord = { w: string; s: number; e: number };
 // prod: foto recortada de un producto real pegada en la escena (plantilla rápida). ancla[i] = [u, v, ancho de 1 m] por cuadro
 // (pk_toy3d.py "ancla"), w = ancho real del producto en m; sin ancla usa x, y (base, 0..1) y a (ancho en fracción de pantalla).
 export type PKProd = { img: string; w?: number; ancla?: number[][]; x?: number; y?: number; a?: number; mov?: "entra" | "giro" | "flota" | "zoom"; brillo?: boolean };
-export type PKShot = { img: string; seq?: string; n?: number; fps?: number; loop?: boolean; prod?: PKProd; s: number; e: number; z0?: number; z1?: number; x0?: number; x1?: number; y0?: number; y1?: number; sacude?: number };
+export type PKShot = { img: string; seq?: string; n?: number; fps?: number; loop?: boolean; prod?: PKProd; s: number; e: number; z0?: number; z1?: number; x0?: number; x1?: number; y0?: number; y1?: number; sacude?: number; sub_y?: number };
 export type PKHud = { text: string; s: number; e: number; x?: number; y?: number; sub?: string };
 export type PKBubble = { text: string; s: number; e: number; x?: number; y?: number; cola?: "izq" | "der" };
 export type PKTap = { s: number; x: number; y: number };
@@ -83,7 +83,7 @@ const Hud: React.FC<{ h: PKHud; t: number; fps: number }> = ({ h, t, fps }) => {
       transform: `translate(-50%, -50%) scale(${sc * out})`, textAlign: "center" }}>
       <div style={{ background: "rgba(12,12,14,0.86)", border: `6px solid ${AMARILLO}`, borderRadius: 26, padding: "16px 38px",
         boxShadow: "0 14px 40px rgba(0,0,0,0.45)" }}>
-        <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 92, color: AMARILLO, lineHeight: 1, whiteSpace: "nowrap", letterSpacing: -1 }}>{h.text}</div>
+        <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: Math.min(92, Math.round(1250 / Math.max(1, h.text.length))), color: AMARILLO, lineHeight: 1, whiteSpace: "nowrap", letterSpacing: -1 }}>{h.text}</div>
         {h.sub ? <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 38, color: "#fff", marginTop: 8, whiteSpace: "nowrap", textTransform: "uppercase" }}>{h.sub}</div> : null}
       </div>
     </div>
@@ -143,7 +143,7 @@ export const PKViral: React.FC<PKProps> = (p) => {
       {p.bubbles.filter((b) => t >= b.s && t < b.e).map((b, i) => <Bubble key={i} b={b} t={t} fps={fps} />)}
       {p.cta && enCta ? <Cta c={p.cta} t={t} fps={fps} /> : null}
       {w ? (
-        <div style={{ position: "absolute", left: 0, right: 0, top: enCta ? "86%" : "70%", textAlign: "center",
+        <div style={{ position: "absolute", left: 0, right: 0, top: enCta ? "86%" : `${(shot?.sub_y ?? 0.7) * 100}%`, textAlign: "center",
           transform: `scale(${1 + 0.12 * Math.max(0, 1 - (t - w.s) / 0.1)})` }}>
           <span style={{ fontFamily: FONT, fontWeight: 900, fontSize: 88, color: "#fff", WebkitTextStroke: "14px #000", paintOrder: "stroke fill",
             textShadow: "0 6px 18px rgba(0,0,0,0.5)", letterSpacing: -1 }}>{w.w.replace(/[.,;:]+$/, "")}</span>
