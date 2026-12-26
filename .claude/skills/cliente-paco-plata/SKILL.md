@@ -84,3 +84,15 @@ pregunta/interacción, música y efectos, posicionamiento como especialistas. Ap
   `jovianzm/Pexels-400k` y bajadas de images.pexels.com. **No usar Unsplash** (el usuario lo excluyó); Openverse,
   Commons y Burst bloquean esta IP. Tratamiento con `sfx/paco_fotos_bn.py` (curva S, grano, papel cálido, 4:5).
 - Cuidar choques: tarjetas (consejo, dureza…) contra el número de capítulo grande (~y 1450-1600).
+
+## v4 (dic 2026, correcciones: "que no se note IA") — EN CURSO
+- **Marca: "Paco 925"** (se pronuncia "Paco novecientos veinticinco"), nunca "Paco Plata" en guion/pantalla.
+- Guiones nuevos en `clientes/paco-plata/v4/` (habla mexicana, pausas con "…", sin "número uno…", "alberca", "Además").
+- **Voz (pedido explícito del usuario, excepción a "solo gratis")**: Higgsfield CLI, ElevenLabs v4 Turbo, voz preset
+  **Isabella** (`80924413-1ea8-4e64-9719-e00b86796f05`), `--stability 0.3`, un bloque por guion
+  (`higgsfield generate create elevenlabs_v4_turbo --dialogue @d.json --stability 0.3 --wait --json`; ~2–2.7 créditos c/u;
+  `generate cost` con `--stability` se cuelga: estimar sin él). Resultado en `d8j0ntlcm91z4.cloudfront.net`.
+- Imagen: fotos reales del catálogo (`https://joyeriapaco.com/products.json?limit=250&page=N`, 750 productos; acabado no
+  viene en datos → elegir por foto). **Excluir piezas con marcas ajenas** (p. ej. aretes con logo MK, oso tipo Tous).
+  Foto real antes/después de anillo oxidado enviada por el cliente. Menos 3D/efectos, sin fotos de banco, solo subtítulos
+  + un dato por escena, música baja al explicar; pedir al cliente tomas reales con celular (manos, empaque, taller).
