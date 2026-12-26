@@ -35,6 +35,7 @@ ap.add_argument("--cuadro", default="pieza")
 ap.add_argument("--logo", default="")
 ap.add_argument("--proyeccion", default="", help="galería: guardar JSON con el rectángulo del cuadro (px 1080x1920) por fotograma")
 ap.add_argument("--solo-proyeccion", action="store_true")
+ap.add_argument("--figaro", action="store_true", help="cadena = Cadena Figaro Diamantada 7mm del catálogo")
 ap.add_argument("--mascara", action="store_true", help="guardar máscara de la pieza (solo muro)")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
@@ -60,6 +61,7 @@ sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - Medium High Contrast"
 sc.render.fps = 30
 
+PZ.FIGARO = a.figaro
 PZ.init(a.oxido)
 PLATA = PZ.PLATA
 

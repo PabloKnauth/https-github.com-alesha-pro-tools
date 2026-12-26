@@ -5,6 +5,7 @@ import bpy
 from mathutils import Vector
 
 OXIDO0 = 0.0
+FIGARO = False  # True: la cadena es la "Cadena Figaro Diamantada 7mm" del catálogo de joyeriapaco.com (3 curb + 1 largo, diamantada)
 GOLD = (0.83, 0.62, 0.21)
 
 
@@ -49,6 +50,12 @@ def mat_plata():
     L.new(tc.outputs["Object"], stretch.inputs["Vector"]); L.new(stretch.outputs[0], sc_.inputs["Vector"])
     bump = N.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.035; bump.inputs["Distance"].default_value = 0.002
     L.new(sc_.outputs["Fac"], bump.inputs["Height"]); L.new(bump.outputs["Normal"], b.inputs["Normal"])
+    if FIGARO:  # acabado diamantado: facetas pequeñas que cortan la luz (Voronoi → relieve)
+        vo = N.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 22.0
+        L.new(tc.outputs["Object"], vo.inputs["Vector"])
+        b2 = N.new("ShaderNodeBump"); b2.inputs["Strength"].default_value = 0.3; b2.inputs["Distance"].default_value = 0.012
+        L.new(vo.outputs["Distance"], b2.inputs["Height"]); L.new(bump.outputs["Normal"], b2.inputs["Normal"])
+        L.new(b2.outputs["Normal"], b.inputs["Normal"])
     return m
 
 
@@ -61,12 +68,22 @@ def mat_emit(color, s):
 
 
 PLATA = None
+PLATA_LISO = None
 
 
 def init(oxido=0.0):
-    global PLATA, OXIDO0
+    global PLATA, PLATA_LISO, OXIDO0, FIGARO
     OXIDO0 = oxido
     PLATA = mat_plata()
+    if FIGARO:
+        FIGARO = False; PLATA_LISO = mat_plata(); FIGARO = True
+        PLATA_LISO.node_tree.nodes["oxido"].outputs[0].default_value = oxido
+        for nd in PLATA_LISO.node_tree.nodes:  # pulido espejo pero que agarre la luz (si no, refleja el fondo oscuro)
+            if nd.type == "MAP_RANGE" and abs(nd.inputs["To Min"].default_value - 0.075) < 1e-4: nd.inputs["To Min"].default_value = 0.16
+        # un solo control de óxido: el del liso sigue al del diamantado
+        d = PLATA_LISO.node_tree.nodes["oxido"].outputs[0].driver_add("default_value").driver
+        d.type = "AVERAGE"; v = d.variables.new(); v.targets[0].id_type = "MATERIAL"; v.targets[0].id = PLATA
+        v.targets[0].data_path = 'node_tree.nodes["oxido"].outputs[0].default_value'
     return PLATA
 
 
@@ -81,7 +98,39 @@ def eslabon(loc, rot, R=0.17, r=0.046, sx=1.45, parent=None):
     return o
 
 
+def figaro(parent, A=1.75, B=1.55, grupos=6):
+    """Figaro: 3 eslabones curb (planos, girados ±26° sobre la tangente para trabarse) + 1 largo (2,1×), cerrada en óvalo."""
+    R, r = 0.17, 0.068
+    tipos = (["c", "c", "c", "l"] * grupos)
+    largo = {"c": 2 * (R * 1.2 + r), "l": 2 * (R * 2.9 + r)}
+    paso = [(largo[tipos[i]] + largo[tipos[(i + 1) % len(tipos)]]) / 2 - 0.19 for i in range(len(tipos))]  # traslape ≈ 1,4 alambres
+    # óvalo muestreado por longitud de arco y escalado para que cierre exacto
+    M = 4000; pts = [Vector((math.cos(2 * math.pi * k / M) * A, math.sin(2 * math.pi * k / M) * B, 0)) for k in range(M + 1)]
+    acc = [0.0]
+    for k in range(M): acc.append(acc[-1] + (pts[k + 1] - pts[k]).length)
+    esc = sum(paso) / acc[-1]
+    def en(sv):
+        sv = sv / esc; lo, hi = 0, M
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if acc[mid] < sv: lo = mid
+            else: hi = mid
+        t = 2 * math.pi * lo / M
+        return Vector((math.cos(t) * A * esc, math.sin(t) * B * esc, 0)), math.atan2(math.cos(t) * B, -math.sin(t) * A)
+    sv = 0.0
+    for i, tp in enumerate(tipos):
+        p, ang = en(sv)
+        bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=72, minor_segments=14, location=p)
+        o = bpy.context.object; o.scale = (1.2 if tp == "c" else 2.9, 1.0, 0.55)   # sección aplanada (curb)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        bpy.ops.object.shade_smooth()
+        o.rotation_euler = (math.radians(9 if i % 2 else -9), 0, ang)  # curb prensado: casi todos de frente
+        o.data.materials.append(PLATA if tp == "c" or PLATA_LISO is None else PLATA_LISO); o.parent = parent
+        sv += paso[i]
+
+
 def cadena(parent, A=1.75, B=1.55, N=30):
+    if FIGARO: return figaro(parent, A, B)
     for i in range(N):
         t = i / N * 2 * math.pi
         p = Vector((math.cos(t) * A, math.sin(t) * B, 0.0))
