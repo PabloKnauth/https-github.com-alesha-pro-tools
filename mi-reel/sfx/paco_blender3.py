@@ -388,7 +388,8 @@ if a.mascara and a.escena == "muro":
     sc.cycles.samples = 8; sc.cycles.use_denoising = False
     sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"
     md = os.path.join(a.out, "mask"); os.makedirs(md, exist_ok=True)
-    for f in range(a.frames[0], a.frames[1] + 1):
+    for f in range(0, max(a.n, a.frames[1] + 1)):  # todas (al reanudar faltarían las primeras); salta las hechas
+        if os.path.exists(os.path.join(md, f"{f:04d}.png")): continue
         colocar(f)
         sc.render.filepath = os.path.join(md, f"{f:04d}.png")
         bpy.ops.render.render(write_still=True)
