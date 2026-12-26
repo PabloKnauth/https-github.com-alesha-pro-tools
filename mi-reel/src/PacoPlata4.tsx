@@ -165,11 +165,11 @@ const Cierre: React.FC<{ sc: Escena; logo: string }> = ({ sc, logo }) => {
   return (
     <AbsoluteFill>
       {(sc.piezas ?? []).map((p, i) => (
-        <PiezaImg key={i} p={{ ...p, at: sc.s + 0.2 + i * 0.15, w: 0.3, x: [0.2, 0.5, 0.8][i % 3], y: 0.69 }} s={sc.s} e={sc.e} n={3} i={i} />
+        <PiezaImg key={i} p={{ ...p, at: sc.s + 0.2 + i * 0.15, w: 0.25, x: [0.2, 0.5, 0.8][i % 3], y: 0.6 }} s={sc.s} e={sc.e} n={3} i={i} />
       ))}
-      <div style={{ position: "absolute", top: 330, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
+      <div style={{ position: "absolute", top: 240, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 34 }}>
         <div style={{ background: "#fff", borderRadius: 26, padding: "26px 40px", boxShadow: "0 20px 40px rgba(25,12,2,0.4)", opacity: a, transform: `scale(${0.92 + 0.08 * a})` }}>
-          <Img src={staticFile(logo)} style={{ width: 520, display: "block" }} />
+          <Img src={staticFile(logo)} style={{ width: 440, display: "block" }} />
         </div>
         <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 60, color: "#fff", textShadow: "0 3px 12px rgba(0,0,0,0.7)", opacity: b, transform: `translateY(${(1 - b) * 20}px)` }}>joyeriapaco.com</div>
         <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 46, color: INK, background: GOLD, borderRadius: 60, padding: "14px 46px", opacity: c, transform: `scale(${0.9 + 0.1 * c})` }}>SÍGUENOS</div>
