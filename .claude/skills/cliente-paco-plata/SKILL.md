@@ -85,7 +85,7 @@ pregunta/interacción, música y efectos, posicionamiento como especialistas. Ap
   Commons y Burst bloquean esta IP. Tratamiento con `sfx/paco_fotos_bn.py` (curva S, grano, papel cálido, 4:5).
 - Cuidar choques: tarjetas (consejo, dureza…) contra el número de capítulo grande (~y 1450-1600).
 
-## v4 (dic 2026, correcciones: "que no se note IA") — EN CURSO
+## v4 (dic 2026, correcciones: "que no se note IA") — USAR ESTA
 - **Marca: "Paco 925"** (se pronuncia "Paco novecientos veinticinco"), nunca "Paco Plata" en guion/pantalla.
 - Guiones nuevos en `clientes/paco-plata/v4/` (habla mexicana, pausas con "…", sin "número uno…", "alberca", "Además").
 - **Voz (pedido explícito del usuario, excepción a "solo gratis")**: Higgsfield CLI, ElevenLabs v4 Turbo, voz preset
@@ -96,3 +96,11 @@ pregunta/interacción, música y efectos, posicionamiento como especialistas. Ap
   viene en datos → elegir por foto). **Excluir piezas con marcas ajenas** (p. ej. aretes con logo MK, oso tipo Tous).
   Foto real antes/después de anillo oxidado enviada por el cliente. Menos 3D/efectos, sin fotos de banco, solo subtítulos
   + un dato por escena, música baja al explicar; pedir al cliente tomas reales con celular (manos, empaque, taller).
+- **Flujo v4**: `sfx/paco4_alinear.py guion.txt voz.mp3 voz.json --display clientes/paco-plata/v4/display.json`
+  (Whisper por palabra + difflib; NO pasar el guion entero como `initial_prompt`: Whisper se salta el inicio) →
+  `sfx/paco4_specs.py g1|g2|g3 voz.json paco4/voz/<g>.wav props.json` (una escena por línea; anclas por palabra en forma
+  escrita: ".925" se busca como "925") → `sfx/paco4_render.sh g1 <dir> salida.mp4` (música original 84 BPM, `--duck 14`).
+  Plantilla `src/PacoPlata4.tsx`: mesa de madera Poly Haven `oak_veneer_01` con deriva de "cámara en mano", pieza recortada
+  con sombra, foto del cliente impresa (foco antes/después/barrido), un dato en tarjeta crema, subtítulos top 1330, logo chico.
+  Recortes: `sfx/pk_recorte.py --tol 14` (+ `--huecos 0.4` en pulseras/cadenas cerradas); si queda sombra blanca, `--tol 34`
+  (solo en piezas sin placas lisas: en esclavas se come el brillo). Assets en `public/paco4/` (no versionado).

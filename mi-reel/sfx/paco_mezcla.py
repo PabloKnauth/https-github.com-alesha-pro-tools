@@ -12,6 +12,7 @@ from scipy.ndimage import maximum_filter1d, uniform_filter1d
 ap = argparse.ArgumentParser()
 ap.add_argument("props"); ap.add_argument("voz"); ap.add_argument("musica"); ap.add_argument("out")
 ap.add_argument("--musica-db", type=float, default=-4.0); ap.add_argument("--lufs", type=float, default=-14.0)
+ap.add_argument("--duck", type=float, default=9.0, help="dB que baja la música mientras habla la voz")
 a = ap.parse_args()
 SR = 48000
 P = json.load(open(a.props))
@@ -46,7 +47,7 @@ env = np.abs(voice).mean(1)
 env = maximum_filter1d(env, int(0.25 * SR))
 env = uniform_filter1d(env, int(0.18 * SR))
 talk = np.clip(env / 0.04, 0, 1)
-gain = 10 ** ((a.musica_db - 9 * talk) / 20)
+gain = 10 ** ((a.musica_db - a.duck * talk) / 20)
 mus *= gain[:, None]
 # efectos
 fx = np.zeros((N, 2), np.float32)

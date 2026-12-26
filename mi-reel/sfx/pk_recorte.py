@@ -11,6 +11,7 @@ from scipy import ndimage
 ap = argparse.ArgumentParser()
 ap.add_argument("foto"); ap.add_argument("salida")
 ap.add_argument("--tol", type=float, default=18, help="distancia máxima al color de fondo (0-255)")
+ap.add_argument("--huecos", type=float, default=0, help="también borra huecos interiores de fondo mayores a este %% de la imagen (pulseras, cadenas)")
 ap.add_argument("--caja", default="", help="recorte previo x0,y0,x1,y1 en píxeles")
 a = ap.parse_args()
 
@@ -25,7 +26,10 @@ cerca = np.linalg.norm(x - fondo, axis=2) < a.tol
 lab, _ = ndimage.label(cerca)
 ids = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); ids = ids[ids > 0]
 bg = np.isin(lab, ids)
-obj = ndimage.binary_fill_holes(ndimage.binary_opening(~bg, iterations=2))
+if a.huecos:  # huecos interiores grandes (dentro de una pulsera o cadena cerrada)
+    tam = ndimage.sum(cerca, lab, range(1, lab.max() + 1)); bg |= np.isin(lab, 1 + np.where(tam >= a.huecos / 100 * cerca.size)[0])
+obj = ndimage.binary_opening(~bg, iterations=2)
+if not a.huecos: obj = ndimage.binary_fill_holes(obj)
 lab2, n = ndimage.label(obj)  # quita motas sueltas: conserva piezas de al menos 2 % del mayor
 if n > 1:
     tam = ndimage.sum(obj, lab2, range(1, n + 1)); obj = np.isin(lab2, 1 + np.where(tam >= 0.02 * tam.max())[0])
