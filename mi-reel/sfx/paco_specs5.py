@@ -170,7 +170,7 @@ elif a.guion == "g3":
     shot(l2, l3, F("F4_clara_b"), depth={"text": "PURA", "at": A("pura", l2) - 0.1, "color": "#1d1a16", "sub": "¿por qué no plata"}, zoom=(1.0, 1.08))
     plate(l3, l4, "P_muro_claro", photos=[foto("K_ar_arracada_lisa", 230, 500, 620, l3 + 0.1, rot=-3)], zoom=(1.05, 1.0))
     item("dureza", A("blandita", l3) - 0.4, t_perf - 0.1, softAt=A("blandita", l3), resAt=A("resistente", l4), y=1150)
-    shot(l4, t_perf, F("F5_oscura"), depth={"text": "RESISTE", "at": A("resistente", l4) - 0.1, "sub": "se vuelve más"}, zoom=(1.0, 1.08))
+    shot(l4, t_perf, F("F3_clara"), depth={"text": "RESISTE", "at": A("resistente", l4) - 0.1, "color": "#1d1a16", "sub": "se vuelve más"}, zoom=(1.0, 1.08))
     plate(t_perf, l5, "P_muro_claro", photos=[
         foto("K_an_corazon_pave", 30, 470, 300, A("anillos", t_perf) - 0.1, rot=-6, frm="izq"),
         foto("K_es_figaro_placa", 280, 560, 300, A("cadenas", t_perf) - 0.1, rot=3, frm="abajo"),

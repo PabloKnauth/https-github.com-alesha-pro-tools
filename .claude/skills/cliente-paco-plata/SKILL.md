@@ -104,3 +104,17 @@ pregunta/interacción, música y efectos, posicionamiento como especialistas. Ap
   con sombra, foto del cliente impresa (foco antes/después/barrido), un dato en tarjeta crema, subtítulos top 1330, logo chico.
   Recortes: `sfx/pk_recorte.py --tol 14` (+ `--huecos 0.4` en pulseras/cadenas cerradas); si queda sombra blanca, `--tol 34`
   (solo en piezas sin placas lisas: en esclavas se come el brillo). Assets en `public/paco4/` (no versionado).
+
+## v5 (dic 2026) — USAR ESTA (v4 "mesa de madera + recortes" fue RECHAZADA)
+Pedido: base = v3 editorial, voz Isabella (Higgsfield, ver v4), modelo 3D idéntico a una pieza del catálogo, fotos con la
+pieza completa, animación profesional.
+- **3D**: Cadena Figaro Diamantada (3 eslabones cortos diamantados + 1 largo liso) en `sfx/paco_piezas.py` (`figaro()`),
+  activada con `paco_blender3.py --figaro`. Tomas en el script de la sesión (`shots_f.sh`): F1_negra, F2_oxida, F3_clara,
+  F4_clara_b, F5_oscura (muro + `--mascara`), G1_vitrina_figaro. 720p, 16 muestras ≈ 19 s/fotograma.
+  OJO al reanudar: si ya existen los 60 .jpg el script salta la toma aunque falten máscaras → revisar `mask/` = 60.
+- **Fotos de catálogo** `public/paco5/media/K_*.jpg` (4:5, pieza entera ~76 %, en marco, NO recortes) + foto real de la
+  clienta antes/después (`K_cliente_*`).
+- **Escenas** `sfx/paco_specs5.py g1|g2|g3 voz.json paco4/voz/<g>.wav props.json` (plantilla `PacoPlata3`, un elemento por
+  escena, sin capítulos/encuestas). En escenas de "resiste/brillo" usar cadena clara, no la oxidada.
+- **Post** `sfx/paco5_post.sh <dir>`: codifica tomas, recortes C_figaro_*, música, mezcla (`--duck 14 --musica-db -5`),
+  render por trozos y mux; salta videos hechos y borra trozos/temporales (la cuota de disco se llena: limpiar `/tmp/remotion-*`).
