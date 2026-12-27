@@ -31,6 +31,7 @@ PY
 [ -s $OUT/C_figaro_negra.png ] || rc "$D/3d/F1_negra/0030.jpg" "$D/3d/F1_negra/mask/0030.png" $OUT/C_figaro_negra.png
 cd $R
 for g in g1 g2 g3; do
+  [ -s "$D/out/Paco925_v5_$(case $g in g1) echo 1_oxidacion;; g2) echo 2_conservar_brillo;; g3) echo 3_que_significa_925;; esac).mp4" ] && continue
   P=$D/props/$g.json
   read DUR CORTE VOZ < <(python3 -c "import json;d=json.load(open('$P'));c=[i for i in d['items'] if i['type']=='cierre'][0];print(d['duration'],c['at'],d['voz'])")
   [ -s "$D/mus/$g.wav" ] || python3 -I sfx/paco_musica.py "$D/mus/$g.wav" --dur "$DUR" --corte "$CORTE" --seed $(( ${g#g} + 6 ))
@@ -45,6 +46,8 @@ for g in g1 g2 g3; do
   done
   case $g in g1) NM=1_oxidacion;; g2) NM=2_conservar_brillo;; g3) NM=3_que_significa_925;; esac
   ffmpeg -nostdin -v error -y -f concat -safe 0 -i "$CHD/list.txt" -i "$D/mus/mix_$g.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -shortest -movflags +faststart "$D/out/Paco925_v5_$NM.mp4"
+  [ -s "$D/out/Paco925_v5_$NM.mp4" ] && rm -rf "${CHD:?}"   # libera disco (cuota de la sesión)
+  find /tmp -maxdepth 1 -name 'remotion-*' -mmin +1 -exec rm -rf {} + 2>/dev/null
   echo "LISTO $g $(date +%T)"
 done
 echo POST_FIN
